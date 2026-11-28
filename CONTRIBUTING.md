@@ -170,3 +170,12 @@ git push origin HEAD v1.0.0
   dist-tag, the others under `latest`.
 - `@jaamd/create` installs JAAD and JAAB at its own version; `create-jaad` is
   its former name, kept until 2.0.
+- A prerelease tag does not deploy docs.jaamd.org, which documents `latest`.
+
+A new package cannot be published by the workflow at first: npm sets up a
+trusted publisher only for a package that exists. Publish a `0.0.0`
+placeholder by hand, with no code and a one-line README, then add its trusted
+publisher on npmjs.com as the other packages have it (repository
+`jaamd/jaamd`, workflow `publish.yml`, environment `npm`), and release within
+two days, before the configuration expires. Deprecate the placeholder once the
+first real version is out.
