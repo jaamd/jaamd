@@ -3,7 +3,6 @@ import Page from '../layouts/Page.astro'
 import { render } from '../markdown.ts'
 import { previewCss, previewThemes } from '../preview-styles.ts'
 import { SAMPLE } from '../sample.ts'
-import '@jaamd/core/styles.css'
 
 const INSTALL = 'npx astro add @jaamd/astro'
 
@@ -23,8 +22,9 @@ const projects = [
     },
     {
         name: 'JAAB',
-        status: 'Coming soon',
+        status: 'Available',
         what: 'A blog from a folder of markdown, on the same base as JAAD.',
+        href: 'https://docs.jaamd.org/jaab',
     },
     {
         name: '@jaamd/react',

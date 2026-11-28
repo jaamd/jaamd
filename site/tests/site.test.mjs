@@ -39,7 +39,32 @@ test('every JAAMD theme can dress the preview, and only the preview', () => {
     for (const slug of options.slice(1)) {
         assert.match(css, new RegExp(`\\.landing-preview\\[data-jaamd-theme='${slug}'\\]`), slug)
     }
-    assert.doesNotMatch(css, /(^|[^-\w])html\.dark\s*\{[^}]*--jaamd-/m, 'a JAAMD rule left on the whole page')
+
+    // The blog's JAAMD sets its variables on the whole page; the preview's own
+    // stylesheet declares every one of them on the preview, so none reaches it.
+    const previewStyle = [...home().matchAll(/<style>([\s\S]*?)<\/style>/g)]
+        .map((match) => {
+            return match[1]
+        })
+        .find((style) => {
+            return style.includes(".landing-preview[data-jaamd-theme='")
+        })
+    assert.ok(previewStyle, 'the preview has a stylesheet of its own')
+    assert.doesNotMatch(previewStyle, /(^|[^-\w])html\.dark\s*\{[^}]*--jaamd-/m, 'a JAAMD rule left on the whole page')
+})
+
+test('the blog lists each post with its description, and each post leads back to it', () => {
+    assert.match(home(), /<a href="\/blog\/">Blog<\/a>/)
+
+    const index = page('blog/index.html')
+    assert.match(index, /<title>Blog \| JAAMD<\/title>/)
+    assert.match(index, /class="blog-item-title" href="\/blog\/jaamd-1-2\/"/)
+    assert.match(index, /<p>JAAB turns a folder of Markdown into a blog/)
+
+    const post = page('blog/jaamd-1-2/index.html')
+    assert.match(post, /<link rel="canonical" href="https:\/\/jaamd\.org\/blog\/jaamd-1-2\/">/)
+    assert.match(post, /class="blog-back" href="\/blog\/"/)
+    assert.equal(post.match(/<title>/g)?.length, 1)
 })
 
 test('the related projects link to the documentation', () => {
@@ -49,10 +74,12 @@ test('the related projects link to the documentation', () => {
     }
     assert.match(related, /href="https:\/\/docs\.jaamd\.org\/jaamd"/)
     assert.match(related, /href="https:\/\/docs\.jaamd\.org\/jaad"/)
+    assert.match(related, /href="https:\/\/docs\.jaamd\.org\/jaab"/)
 })
 
 test('llms.txt points agents at the documentation', () => {
     assert.match(page('llms.txt'), /https:\/\/docs\.jaamd\.org\/llms\.txt/)
+    assert.match(page('llms.txt'), /https:\/\/jaamd\.org\/blog\/llms\.txt/)
 })
 
 test('a wrong url gets the site page, which names no url of its own', () => {

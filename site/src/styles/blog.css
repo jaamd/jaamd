@@ -1,0 +1,206 @@
+/* ── Blog ────────────────────────────────────────────────────── */
+
+/* As wide as the landing's sections. */
+.blog {
+    padding-block: 4rem;
+}
+
+.blog-head {
+    max-width: 48rem;
+}
+
+.blog-title {
+    margin: 0 0 1.5rem;
+    color: var(--identity-foreground-bright);
+    font-family: var(--identity-font-serif);
+    font-size: clamp(2.25rem, 6vw, 3rem);
+    font-style: italic;
+    font-weight: 300;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+}
+
+.blog-intro {
+    font-size: 1.0625rem;
+}
+
+.blog-intro > :first-child {
+    margin-top: 0;
+}
+
+.blog-day,
+.blog-post-meta {
+    color: var(--identity-foreground-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* ── Index ───────────────────────────────────────────────────── */
+
+/* Two columns where they fit, like the landing's related projects. */
+.blog-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+    gap: 0 3rem;
+    margin: 2.5rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.blog-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--identity-border);
+}
+
+.blog-item-title {
+    color: var(--identity-foreground-bright);
+    font-family: var(--identity-font-serif);
+    font-size: 1.375rem;
+    font-weight: 300;
+    line-height: 1.35;
+    text-decoration: none;
+}
+
+.blog-item-title:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+}
+
+.blog-item p {
+    margin: 0.25rem 0 0;
+    font-size: 0.9375rem;
+}
+
+.blog-pages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--identity-border);
+    font-size: 0.875rem;
+}
+
+.blog-feed,
+.blog-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 2rem;
+    font-size: 0.875rem;
+}
+
+.blog-feed {
+    margin-left: auto;
+}
+
+.blog-feed svg,
+.blog-back svg {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+/* ── Post ────────────────────────────────────────────────────── */
+
+/* The text, as wide as it reads well, and the headings beside it. */
+.blog-post-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 56rem) 14rem;
+    justify-content: space-between;
+    gap: 4rem;
+}
+
+.blog-toc {
+    position: sticky;
+    top: 2rem;
+    align-self: start;
+    font-size: 0.875rem;
+}
+
+.blog-toc p {
+    margin: 0 0 0.75rem;
+    color: var(--identity-foreground-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.blog-toc ul {
+    margin: 0;
+    padding: 0 0 0 1rem;
+    border-left: 1px solid var(--identity-border);
+    list-style: none;
+}
+
+.blog-toc li {
+    padding-block: 0.25rem;
+}
+
+.blog-toc .blog-toc-nested {
+    padding-left: 0.75rem;
+}
+
+.blog-toc a {
+    color: var(--identity-foreground-secondary);
+    text-decoration: none;
+}
+
+.blog-toc a:hover {
+    color: var(--identity-foreground-bright);
+}
+
+@media (max-width: 64rem) {
+    .blog-post-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .blog-toc {
+        display: none;
+    }
+}
+
+.blog-post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+}
+
+/* The Markdown is JAAMD's, in the site's type. */
+.blog-content {
+    --jaamd-font-sans: var(--identity-font-sans);
+    --jaamd-font-mono: var(--identity-font-mono);
+    --jaamd-font-size: 1.0625rem;
+}
+
+.blog-content > :first-child {
+    margin-top: 0;
+}
+
+/* A title the post writes itself, as `# Title`, looks like the layout's. */
+.blog-content > h1:first-child {
+    margin-bottom: 1.5rem;
+    border: 0;
+    font-family: var(--identity-font-serif);
+    font-size: clamp(2.25rem, 6vw, 3rem);
+    font-style: italic;
+    font-weight: 300;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+}
+
+.blog-content h2 {
+    font-family: var(--identity-font-serif);
+    font-weight: 300;
+}
+
+.blog-back {
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--identity-border);
+    width: 100%;
+}
