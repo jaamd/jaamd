@@ -70,7 +70,9 @@ test('an alias redirects below both bases, and stays out of the sitemap', async 
 })
 
 test('readingTime, editLink and llms false leave out the minutes, the edit link and the Markdown', async () => {
-    const defaults = (await blog({})).read('post-24/index.html')
+    // An edit URL of its own: the one from git needs a branch, which a CI
+    // checkout of a tag does not have.
+    const defaults = (await blog({ editLink: 'https://git.example.dev/edit/:path' })).read('post-24/index.html')
     assert.match(defaults, /1 min read/)
     assert.match(defaults, /Edit this page/)
 
