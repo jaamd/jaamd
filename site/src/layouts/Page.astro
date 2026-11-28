@@ -33,18 +33,21 @@ const darkScript = `(function () {
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>{pageTitle}</title>
-        <meta name="description" content={description} />
-        {canonical ? <link rel="canonical" href={canonical} /> : <meta name="robots" content="noindex" />}
+        {/* The blog's pages put their own metadata here. */}
+        <slot name="meta">
+            <title>{pageTitle}</title>
+            <meta name="description" content={description} />
+            {canonical ? <link rel="canonical" href={canonical} /> : <meta name="robots" content="noindex" />}
+            <meta property="og:type" content="website" />
+            <meta property="og:title" content={pageTitle} />
+            <meta property="og:description" content={description} />
+            {canonical && <meta property="og:url" content={canonical} />}
+            <meta property="og:image" content={ogImage} />
+            <meta name="twitter:card" content="summary_large_image" />
+        </slot>
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <Font cssVariable="--font-inter" preload />
         <Font cssVariable="--font-merriweather" preload />
-        <meta property="og:type" content="website" />
-        <meta property="og:title" content={pageTitle} />
-        <meta property="og:description" content={description} />
-        {canonical && <meta property="og:url" content={canonical} />}
-        <meta property="og:image" content={ogImage} />
-        <meta name="twitter:card" content="summary_large_image" />
         <script is:inline set:html={darkScript} />
         <slot name="head" />
     </head>
@@ -58,6 +61,7 @@ const darkScript = `(function () {
                 </svg>
             </a>
             <nav class="site-nav" aria-label="Main navigation">
+                <a href="/blog/">Blog</a>
                 <a href="https://docs.jaamd.org">Docs</a>
                 <a class="site-icon-link" href="https://github.com/jaamd/jaamd" aria-label="GitHub">
                     <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
