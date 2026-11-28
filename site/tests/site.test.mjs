@@ -74,6 +74,7 @@ test('the related projects link to the documentation', () => {
     }
     assert.match(related, /href="https:\/\/docs\.jaamd\.org\/jaamd"/)
     assert.match(related, /href="https:\/\/docs\.jaamd\.org\/jaad"/)
+    assert.match(related, /href="https:\/\/docs\.jaamd\.org\/jaab"/)
 })
 
 test('llms.txt points agents at the documentation', () => {
