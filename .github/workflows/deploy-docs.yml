@@ -1,10 +1,11 @@
 name: Deploy docs
 
-# docs.jaamd.org documents what is on npm, so it follows the release tags, as
-# publish.yml does. A fix to the docs alone ships by running this by hand on main.
+# docs.jaamd.org documents what is on npm as `latest`, so it follows the release
+# tags, but not a prerelease's, as `v1.2.0-rc.1`. A fix to the docs alone ships
+# by running this by hand on main.
 on:
     push:
-        tags: ['v*']
+        tags: ['v*', '!v*-*']
     workflow_dispatch:
 
 permissions:
