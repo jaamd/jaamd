@@ -1,7 +1,6 @@
 {
     "name": "@jaamd/create",
     "version": "1.1.0",
-    "private": true,
     "description": "Scaffold a site from folders of markdown: docs with JAAD, a blog with JAAB, or both.",
     "keywords": [
         "astro",
