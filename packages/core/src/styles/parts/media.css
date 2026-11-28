@@ -1,6 +1,8 @@
 .jaamd-content {
     & :is(img, video) {
         max-width: 100%;
+        /* Keeps the ratio of an image narrowed below its width and height attributes. */
+        height: auto;
         border-radius: 0.5rem;
         margin: 1.5rem auto;
     }
