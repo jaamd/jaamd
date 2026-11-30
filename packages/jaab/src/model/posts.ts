@@ -75,8 +75,20 @@ export function formatPostDay(day: string, language: string): string {
     return new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(day))
 }
 
-/** Newest first; on the same date, by slug. */
-export function comparePosts(a: { date: Date; slug: string }, b: { date: Date; slug: string }): number {
+/** What orders a post: the day it shows, its instant, its slug. */
+interface PostOrder {
+    day: string
+    date: Date
+    slug: string
+}
+
+/** Newest first by the day each post shows, as `writtenDay` gives it, so the
+ *  index never lists a day above a later one; on the same day by time, then
+ *  by slug. */
+export function comparePosts(a: PostOrder, b: PostOrder): number {
+    if (a.day !== b.day) {
+        return b.day.localeCompare(a.day)
+    }
     const difference = b.date.getTime() - a.date.getTime()
     if (difference !== 0) {
         return difference

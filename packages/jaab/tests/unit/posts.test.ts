@@ -54,16 +54,30 @@ test('a day reads the same in every zone', () => {
     assert.equal(formatPostDay('2026-11-22', 'it'), '22 nov 2026')
 })
 
-test('posts run newest first, and by slug on the same day', () => {
-    const posts = [
-        { slug: 'b', date: new Date('2026-11-20') },
-        { slug: 'c', date: new Date('2026-11-22') },
-        { slug: 'a', date: new Date('2026-11-20') },
-    ]
-    const order = posts.toSorted(comparePosts).map((post) => {
+const ordered = (posts: { slug: string; day: string; date: Date }[]) => {
+    return posts.toSorted(comparePosts).map((post) => {
         return post.slug
     })
-    assert.deepEqual(order, ['c', 'a', 'b'])
+}
+
+test('posts run newest first, and by slug on the same day', () => {
+    const posts = [
+        { slug: 'b', day: '2026-11-20', date: new Date('2026-11-20') },
+        { slug: 'c', day: '2026-11-22', date: new Date('2026-11-22') },
+        { slug: 'a', day: '2026-11-20', date: new Date('2026-11-20') },
+    ]
+    assert.deepEqual(ordered(posts), ['c', 'a', 'b'])
+})
+
+test('posts run by the day they show, then by time within it', () => {
+    // Late on the 21st in New York is already the 22nd in UTC: it still shows,
+    // and so sorts, as the 21st.
+    const posts = [
+        { slug: 'evening', day: '2026-11-21', date: new Date('2026-11-21T23:30:00-05:00') },
+        { slug: 'next-day', day: '2026-11-22', date: new Date('2026-11-22') },
+        { slug: 'morning', day: '2026-11-21', date: new Date('2026-11-21T08:00:00-05:00') },
+    ]
+    assert.deepEqual(ordered(posts), ['next-day', 'evening', 'morning'])
 })
 
 test('the index has one page even without posts, and slices the rest', () => {
