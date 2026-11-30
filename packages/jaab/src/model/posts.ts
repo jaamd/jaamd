@@ -135,10 +135,14 @@ const isReserved = (slug: string): boolean => {
     })
 }
 
-/** What is wrong with the posts, one line each with its remedy. */
-export function postErrors(posts: PostFile[]): string[] {
+/** What is wrong with the posts, one line each with its remedy. `base` is
+ *  the blog's, empty at the root, so each address reads as the site serves it. */
+export function postErrors(posts: PostFile[], base = ''): string[] {
     const errors: string[] = []
     const owners = new Map<string, string>()
+    const at = (slug: string): string => {
+        return `${base}/${slug}`
+    }
 
     for (const post of posts) {
         const { file, data } = post
@@ -157,11 +161,11 @@ export function postErrors(posts: PostFile[]): string[] {
                 `${file} would be served as the blog's index: its name has no letter or digit. Rename the file.`,
             )
         } else if (isReserved(post.slug)) {
-            errors.push(`${file} would be served at /${post.slug}, a route of the blog's own. Rename the file.`)
+            errors.push(`${file} would be served at ${at(post.slug)}, a route of the blog's own. Rename the file.`)
         }
         const owner = owners.get(post.slug)
         if (owner) {
-            errors.push(`${owner} and ${file} are both served at /${post.slug}. Rename one of them.`)
+            errors.push(`${owner} and ${file} are both served at ${at(post.slug)}. Rename one of them.`)
         } else {
             owners.set(post.slug, file)
         }
@@ -172,13 +176,13 @@ export function postErrors(posts: PostFile[]): string[] {
         for (const alias of aliasSlugs(post.data)) {
             const owner = owners.get(alias)
             if (alias === '') {
-                errors.push(`${post.file} has the alias /, the blog's index. Remove it.`)
+                errors.push(`${post.file} has the alias ${at('')}, the blog's index. Remove it.`)
             } else if (isReserved(alias)) {
-                errors.push(`${post.file} has the alias /${alias}, a route of the blog's own. Remove it.`)
+                errors.push(`${post.file} has the alias ${at(alias)}, a route of the blog's own. Remove it.`)
             } else if (owner && owner !== post.file) {
-                errors.push(`${post.file} has the alias /${alias}, which is where ${owner} is served. Remove it.`)
+                errors.push(`${post.file} has the alias ${at(alias)}, which is where ${owner} is served. Remove it.`)
             } else if (owner === post.file) {
-                errors.push(`${post.file} has its own address, /${alias}, as an alias. Remove it.`)
+                errors.push(`${post.file} has its own address, ${at(alias)}, as an alias. Remove it.`)
             } else {
                 owners.set(alias, post.file)
             }

@@ -47,6 +47,13 @@ test("a post or an alias inside another package's pages is found, with its file"
     ])
 })
 
+test("a trespass names the address below the blog's own base", () => {
+    const posts = [post('blog/docs/setup.md', 'docs/setup')]
+    assert.deepEqual(findTrespasses(posts, [{ path: 'docs', package: '@jaamd/jaad' }], '/blog'), [
+        'blog/docs/setup.md would be served at /blog/docs/setup, which @jaamd/jaad serves',
+    ])
+})
+
 // Astro puts the deployment base before the source of a redirect, not before its target.
 test('an alias redirects to its post, the deployment base on the target only', () => {
     const posts = [post('blog/new.md', 'new', ['/old/address/', 'older'])]

@@ -96,6 +96,16 @@ const errorsOf = (posts: PostFile[]) => {
     return postErrors(posts)
 }
 
+test("errors name each address below the blog's own base", () => {
+    const errors = postErrors([post('2026-01-01-hello.md'), post('hello.md', { aliases: ['page'] })], '/blog')
+    assert.ok(
+        errors.includes(
+            'blog/2026-01-01-hello.md and blog/hello.md are both served at /blog/hello. Rename one of them.',
+        ),
+    )
+    assert.ok(errors.includes("blog/hello.md has the alias /blog/page, a route of the blog's own. Remove it."))
+})
+
 test('well-formed posts pass', () => {
     const posts = [post('a.md', { authors: ['luca'], aliases: ['/old-a/'] }), post('b.md')]
     assert.deepEqual(errorsOf(posts), [])
