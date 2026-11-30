@@ -13,7 +13,7 @@ import config from 'virtual:jaab/config'
 import { absoluteUrls, feedContent } from './model/html.ts'
 import { getPosts } from './posts.ts'
 import { blogUrls } from './runtime.ts'
-import { blogFileHref } from './urls.ts'
+import { blogFileHref, indexPageHref } from './urls.ts'
 
 /** Where every post's Markdown is. */
 const markdownContext = oncePerBuild(async (site: URL | undefined): Promise<MarkdownExportContext> => {
@@ -104,8 +104,11 @@ function creators(post: BlogPost): string {
 
 /** `rss.xml`: the newest posts in full. Only routed when `site` is set. */
 export async function rssResponse(site: URL): Promise<Response> {
+    const urls = blogUrls()
     // Its own address, which feed validators ask for.
-    const self = new URL(blogFileHref('rss.xml', blogUrls()), site).href
+    const self = new URL(blogFileHref('rss.xml', urls), site).href
+    // The channel's link: what readers open for the blog itself.
+    const index = new URL(indexPageHref(1, urls), site).href
     const limit = config.blog.feed?.limit ?? 0
     const posts = (await getPosts()).slice(0, limit)
     const renderEntry = await entryRenderer()
@@ -127,7 +130,7 @@ export async function rssResponse(site: URL): Promise<Response> {
     return rss({
         title: config.title,
         description: config.description ?? config.title,
-        site,
+        site: index,
         items,
         customData:
             `<language>${config.lang}</language>` +

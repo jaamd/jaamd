@@ -69,6 +69,12 @@ test('an alias redirects below both bases, and stays out of the sitemap', async 
     assert.doesNotMatch(site.read('sitemap-0.xml'), /old\/address/)
 })
 
+test("the feed's channel links to the blog's index, below both bases", async () => {
+    const feed = (await blog({ routeBase: '/blog' }, { base: '/repo' })).read('blog/rss.xml')
+    const channel = feed.slice(0, feed.indexOf('<item>'))
+    assert.match(channel, /<link>https:\/\/example\.dev\/repo\/blog\/<\/link>/)
+})
+
 test('readingTime, editLink and llms false leave out the minutes, the edit link and the Markdown', async () => {
     // An edit URL of its own: the one from git needs a branch, which a CI
     // checkout of a tag does not have.
