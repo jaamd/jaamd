@@ -29,3 +29,17 @@ export const fonts = [
         },
     },
 ]
+
+/** The shell's fonts the project does not set itself. Astro keeps the last
+ *  family registered for a CSS variable, and the shell's come after the
+ *  project's: one of its own for `--font-inter` would be replaced in silence. */
+export function shellFonts(projectFonts: readonly { cssVariable: string }[] | undefined): typeof fonts {
+    const own = new Set(
+        (projectFonts ?? []).map((font) => {
+            return font.cssVariable
+        }),
+    )
+    return fonts.filter((font) => {
+        return !own.has(font.cssVariable)
+    })
+}

@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import sitemap from '@astrojs/sitemap'
 import jaamd from '@jaamd/astro'
 import { resolveSiteConfig, resolveStylesheets, shikiTheme } from './config.ts'
-import { fonts } from './fonts.ts'
+import { shellFonts } from './fonts.ts'
 import { inferRepo } from './infer.ts'
 import {
     assertOneVersion,
@@ -314,7 +314,7 @@ async function setupSite(
                 ],
             },
         },
-        fonts,
+        fonts: shellFonts(astroConfig.fonts),
     })
 
     injectRootFiles(params, members)
