@@ -54,16 +54,30 @@ test('a day reads the same in every zone', () => {
     assert.equal(formatPostDay('2026-11-22', 'it'), '22 nov 2026')
 })
 
-test('posts run newest first, and by slug on the same day', () => {
-    const posts = [
-        { slug: 'b', date: new Date('2026-11-20') },
-        { slug: 'c', date: new Date('2026-11-22') },
-        { slug: 'a', date: new Date('2026-11-20') },
-    ]
-    const order = posts.toSorted(comparePosts).map((post) => {
+const ordered = (posts: { slug: string; day: string; date: Date }[]) => {
+    return posts.toSorted(comparePosts).map((post) => {
         return post.slug
     })
-    assert.deepEqual(order, ['c', 'a', 'b'])
+}
+
+test('posts run newest first, and by slug on the same day', () => {
+    const posts = [
+        { slug: 'b', day: '2026-11-20', date: new Date('2026-11-20') },
+        { slug: 'c', day: '2026-11-22', date: new Date('2026-11-22') },
+        { slug: 'a', day: '2026-11-20', date: new Date('2026-11-20') },
+    ]
+    assert.deepEqual(ordered(posts), ['c', 'a', 'b'])
+})
+
+test('posts run by the day they show, then by time within it', () => {
+    // Late on the 21st in New York is already the 22nd in UTC: it still shows,
+    // and so sorts, as the 21st.
+    const posts = [
+        { slug: 'evening', day: '2026-11-21', date: new Date('2026-11-21T23:30:00-05:00') },
+        { slug: 'next-day', day: '2026-11-22', date: new Date('2026-11-22') },
+        { slug: 'morning', day: '2026-11-21', date: new Date('2026-11-21T08:00:00-05:00') },
+    ]
+    assert.deepEqual(ordered(posts), ['next-day', 'evening', 'morning'])
 })
 
 test('the index has one page even without posts, and slices the rest', () => {
@@ -81,6 +95,16 @@ const post = (file: string, data: Record<string, unknown> = {}): PostFile => {
 const errorsOf = (posts: PostFile[]) => {
     return postErrors(posts)
 }
+
+test("errors name each address below the blog's own base", () => {
+    const errors = postErrors([post('2026-01-01-hello.md'), post('hello.md', { aliases: ['page'] })], '/blog')
+    assert.ok(
+        errors.includes(
+            'blog/2026-01-01-hello.md and blog/hello.md are both served at /blog/hello. Rename one of them.',
+        ),
+    )
+    assert.ok(errors.includes("blog/hello.md has the alias /blog/page, a route of the blog's own. Remove it."))
+})
 
 test('well-formed posts pass', () => {
     const posts = [post('a.md', { authors: ['luca'], aliases: ['/old-a/'] }), post('b.md')]

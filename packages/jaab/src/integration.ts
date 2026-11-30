@@ -81,8 +81,9 @@ export function getInjectedRoutes(
     ]
 }
 
-/** Posts, or their aliases, inside the base of another package. */
-export function findTrespasses(posts: PostFile[], reserved: ReservedPath[]): string[] {
+/** Posts, or their aliases, inside the base of another package. `base` is
+ *  the blog's, empty at the root. */
+export function findTrespasses(posts: PostFile[], reserved: ReservedPath[], base = ''): string[] {
     return posts.flatMap((post) => {
         const paths = [post.slug, ...aliasSlugs(post.data)]
         return reserved.flatMap((other) => {
@@ -91,7 +92,7 @@ export function findTrespasses(posts: PostFile[], reserved: ReservedPath[]): str
             })
             return inside === undefined
                 ? []
-                : [`${post.file} would be served at /${inside}, which ${other.package} serves`]
+                : [`${post.file} would be served at ${base}/${inside}, which ${other.package} serves`]
         })
     })
 }
@@ -120,13 +121,13 @@ const indented = (lines: string[]): string => {
 }
 
 /** Stops the build on what the posts get wrong, each line with its remedy. */
-function assertPosts(posts: PostFile[], reserved: ReservedPath[]): void {
-    const errors = postErrors(posts)
+function assertPosts(posts: PostFile[], reserved: ReservedPath[], base: string): void {
+    const errors = postErrors(posts, base)
     if (errors.length > 0) {
         throw new Error(`jaab: the posts need fixing\n${indented(errors)}`)
     }
 
-    const trespasses = findTrespasses(posts, reserved)
+    const trespasses = findTrespasses(posts, reserved, base)
     if (trespasses.length > 0) {
         throw new Error(
             `jaab: posts inside the pages of another package\n${indented(trespasses)}\n` +
@@ -203,7 +204,7 @@ export function createJaabIntegration(options: JaabUserConfig, site: SiteIntegra
 
                 const member = siteMember(site)
                 const coordinator = siteCoordinator(site)
-                assertPosts(posts, coordinator.reservedInside(member))
+                assertPosts(posts, coordinator.reservedInside(member), config.blog.base)
 
                 const routes = getInjectedRoutes(config.blog.base, {
                     llms: config.blog.llms,

@@ -166,6 +166,8 @@ test('the blog has no search', () => {
 
 test('each post has its Markdown, and llms.txt lists them', () => {
     assert.match(built('introducing-jaab.md'), /^# Introducing JAAB/)
+    // The summary marker is for the index, not for readers of the Markdown.
+    assert.doesNotMatch(built('introducing-jaab.md'), /<!-- more -->/)
     const llms = built('llms.txt')
     assert.match(llms, /^# Fixture blog\n\n> Build fixture for the jaab package tests\./)
     assert.match(llms, /- \[Moving every site to oxlint\]\(https:\/\/blog\.example\.com\/oxlint\.md\): One linter/)
