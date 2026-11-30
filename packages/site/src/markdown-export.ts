@@ -178,6 +178,9 @@ const stringify = unified().use(remarkGfm).use(remarkStringify, {
 /** GFM alert markers written back the way the source had them. */
 const ALERT_ESCAPE = /^(>\s*)\\\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/gim
 
+/** An HTML node that is only a comment. */
+const HTML_COMMENT = /^<!--[\s\S]*-->$/
+
 export function exportMarkdown(page: ExportablePage, context: MarkdownExportContext): string {
     const tree = parse.parse(page.body) as Root
 
@@ -192,6 +195,16 @@ export function exportMarkdown(page: ExportablePage, context: MarkdownExportCont
         }
         ;(parent as Parent).children.splice(index, 1, ...replacement)
         // The replacement can hold directives of its own: visit it next.
+        return [SKIP, index]
+    })
+
+    // A comment, such as JAAB's `<!-- more -->`, is not on the page: it stays out
+    // here too. One inside a code block is text, and is kept.
+    visit(tree, 'html', (node, index, parent) => {
+        if (index === undefined || !parent || !HTML_COMMENT.test(node.value.trim())) {
+            return undefined
+        }
+        parent.children.splice(index, 1)
         return [SKIP, index]
     })
 

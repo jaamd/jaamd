@@ -100,3 +100,10 @@ test('a source file is the same key however its path is spelled', () => {
     assert.equal(sourceKey('docs\\guides\\a.md'), 'docs/guides/a.md')
     assert.equal(sourceKey('docs/guides/../a.md'), 'docs/a.md')
 })
+
+test('comments, which the page does not show, are left out, but not in code', () => {
+    const markdown = exported('Intro.\n\n<!-- more -->\n\nRest.\n\n```html\n<!-- kept -->\n```\n')
+    assert.doesNotMatch(markdown, /more/)
+    assert.match(markdown, /Intro\.\n\nRest\./)
+    assert.match(markdown, /```html\n<!-- kept -->\n```/)
+})
