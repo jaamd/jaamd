@@ -28,15 +28,23 @@ const LAYOUT_ID = 'virtual:jaab/layout'
 const RESOLVED_LAYOUT_ID = `\0${LAYOUT_ID}`
 const DEFAULT_LAYOUT = fileURLToPath(new URL('./layouts/Default.astro', import.meta.url))
 
-/** `virtual:jaab/layout`: the component every page of the blog renders in. */
+/** `virtual:jaab/layout`: the component every page of the blog renders in.
+ *  A project's layout leaves out the shell's stylesheets, but the Markdown
+ *  keeps the theme's palette, which JAAB's own layout loads among them. */
 function layoutModule(file: string) {
+    const isProjectLayout = file !== DEFAULT_LAYOUT
+    const lines = [
+        ...(isProjectLayout ? ["import 'virtual:jaamd/theme.css';"] : []),
+        `export { default } from ${JSON.stringify(file)};`,
+    ]
+
     return {
         name: 'jaab:layout',
         resolveId: (source: string) => {
             return source === LAYOUT_ID ? RESOLVED_LAYOUT_ID : null
         },
         load: (id: string) => {
-            return id === RESOLVED_LAYOUT_ID ? `export { default } from ${JSON.stringify(file)};` : null
+            return id === RESOLVED_LAYOUT_ID ? lines.join('\n') : null
         },
     }
 }

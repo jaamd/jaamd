@@ -66,7 +66,7 @@ describe("the project's layout", () => {
             'blog/index.md': '# Notes\n\nWhat I write.\n',
             'src/layouts/Blog.astro': LAYOUT,
         })
-        await build(inline(root, jaab(options()), SITE))
+        await build(inline(root, jaab(options({ theme: 'dracula' })), SITE))
         site = built(root)
     })
 
@@ -101,6 +101,10 @@ describe("the project's layout", () => {
     test('leaves out the shell: its stylesheets and its 404', () => {
         assert.doesNotMatch(allCss(join(root, 'dist')), /\.blog-list|\.site-header/)
         assert.equal(site.files.includes('/404.html'), false)
+    })
+
+    test("keeps the theme's palette for the Markdown", () => {
+        assert.match(allCss(join(root, 'dist')), /--jaamd-bg:\s*#282a36/)
     })
 
     test('keeps the rest of the blog: feed, Markdown and llms.txt', () => {
