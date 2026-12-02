@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { z } from 'astro/zod'
-import { isHidden } from './disk.ts'
+import { isHidden } from './disk.mjs'
 import { isLocale } from './locales.ts'
 
 /** The `locales` option of a package with a localised tree: only when

@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
-import { isHidden } from '@jaamd/site/disk.ts'
+import { isHidden } from '@jaamd/site/disk.mjs'
 import { readFrontmatter } from '@jaamd/site/frontmatter.ts'
 import { isBuiltPath, postSlug, splitPostLocale, type PostFile } from './posts.ts'
 
