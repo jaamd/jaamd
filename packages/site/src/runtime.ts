@@ -6,20 +6,15 @@ import config from 'virtual:jaamd/site'
 import * as locales from './locales.ts'
 import { uiString, type UiKey } from './ui.ts'
 
+/** Every package's languages, for a page's language tag. A package builds
+ *  from its own, which may be fewer: never iterate these to build pages. */
+const LOCALES: Locale[] = config.locales
+
 /** The virtual config, read once. */
-export const LOCALES: Locale[] = config.locales
 export const DEFAULT_LOCALE: string = config.defaultLocale
 
 export const localePrefix = (locale?: string) => {
     return locales.localePrefix(locale, DEFAULT_LOCALE)
-}
-
-export const buildLocales = () => {
-    return locales.routedLocales(LOCALES)
-}
-
-export const prefixedCodes = () => {
-    return locales.prefixedLocales(LOCALES, DEFAULT_LOCALE)
 }
 
 /** The language tag of a locale's pages; `lang` when the site is not localised. */

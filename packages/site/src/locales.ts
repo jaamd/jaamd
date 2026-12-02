@@ -233,3 +233,26 @@ export function prefixedLocales(locales: Locale[], defaultLocale: string): strin
             return localeSegment(code, defaultLocale) !== ''
         })
 }
+
+/** What a page's `<head>` says of its languages, from the switcher's
+ *  `alternates`: hreflang for its real translations alone, and as x-default
+ *  the default language's entry, a fallback when the page has no translation
+ *  into it. */
+export function hreflangLinks(
+    alternates: LocaleAlternate[],
+    defaultLocale: string,
+): { alternates: { code: string; tag: string; href: string }[]; xDefault: string | undefined } {
+    const translations = alternates
+        .filter((alternate) => {
+            return alternate.translated
+        })
+        .map((alternate) => {
+            return { code: alternate.locale.code, tag: alternate.locale.tag, href: alternate.href }
+        })
+
+    const xDefault = alternates.find((alternate) => {
+        return alternate.locale.code === defaultLocale
+    })?.href
+
+    return { alternates: translations, xDefault }
+}

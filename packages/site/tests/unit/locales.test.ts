@@ -14,6 +14,14 @@ import {
     routedLocales,
 } from '../../src/locales.ts'
 
+/** The names JAAD's errors give its tree. */
+const NAMES = {
+    product: 'jaad',
+    content: 'documentation',
+    dir: 'docs',
+    remedy: 'Move every page under a locale directory, or set locales: false.',
+}
+
 function docsTree(entries: string[]): string {
     const dir = mkdtempSync(join(tmpdir(), 'jaad-locales-'))
     for (const entry of entries) {
@@ -100,7 +108,7 @@ test('one locale left with content still owns the unprefixed urls', () => {
         const locales = detectLocales(dir, 'en')
         assert.deepEqual(locales, ['en'])
         assert.doesNotThrow(() => {
-            validateLocaleTree(dir, locales, 'en')
+            validateLocaleTree(dir, locales, 'en', NAMES)
         })
     } finally {
         rmSync(dir, { recursive: true })
@@ -111,7 +119,7 @@ test('lang naming a locale that has no pages is reported', () => {
     const dir = docsTree(['en/01-intro.md', 'it'])
     try {
         assert.throws(() => {
-            validateLocaleTree(dir, detectLocales(dir, 'en'), 'it')
+            validateLocaleTree(dir, detectLocales(dir, 'en'), 'it', NAMES)
         }, /lang is "it", which has no directory; found en/)
     } finally {
         rmSync(dir, { recursive: true })
@@ -163,7 +171,7 @@ test('a pinned list matches lang whatever its case', () => {
     const dir = docsTree(['en/01-intro.md', 'pt-BR/01-intro.md'])
     try {
         assert.doesNotThrow(() => {
-            return validateLocaleTree(dir, ['en', 'pt-BR'], 'pt-BR')
+            return validateLocaleTree(dir, ['en', 'pt-BR'], 'pt-BR', NAMES)
         })
     } finally {
         rmSync(dir, { recursive: true })
@@ -186,7 +194,7 @@ test('a stray directory beside locales stops the build and is named', () => {
     try {
         assert.throws(
             () => {
-                validateLocaleTree(dir, ['en', 'it'], 'en')
+                validateLocaleTree(dir, ['en', 'it'], 'en', NAMES)
             },
             (error: Error) => {
                 assert.match(error.message, /docs\/guides is not a locale/)
@@ -203,7 +211,7 @@ test('a page left outside the locale directories is reported too', () => {
     const dir = docsTree(['en/01-a.md', 'it/01-a.md', '01-orphan.md'])
     try {
         assert.throws(() => {
-            validateLocaleTree(dir, ['en', 'it'], 'en')
+            validateLocaleTree(dir, ['en', 'it'], 'en', NAMES)
         }, /01-orphan\.md is not a locale/)
     } finally {
         rmSync(dir, { recursive: true })
@@ -214,7 +222,7 @@ test('lang has to name one of the directories', () => {
     const dir = docsTree(['it/01-a.md', 'fr/01-a.md'])
     try {
         assert.throws(() => {
-            validateLocaleTree(dir, ['fr', 'it'], 'en')
+            validateLocaleTree(dir, ['fr', 'it'], 'en', NAMES)
         }, /lang is "en", which has no directory; found fr, it/)
     } finally {
         rmSync(dir, { recursive: true })
@@ -241,7 +249,7 @@ test('a localised tree with a matching lang passes', () => {
     const dir = docsTree(['en/01-a.md', 'it/01-a.md'])
     try {
         assert.doesNotThrow(() => {
-            validateLocaleTree(dir, ['en', 'it'], 'en')
+            validateLocaleTree(dir, ['en', 'it'], 'en', NAMES)
         })
     } finally {
         rmSync(dir, { recursive: true })
