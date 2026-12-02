@@ -4,7 +4,7 @@ import { assertDefaultAuthor } from '@jaamd/site/authors.ts'
 import { resolveSiteConfig, siteConfigShape, siteOptionsOf, type SiteResolvedConfig } from '@jaamd/site/config.ts'
 import { inferRepo, resolveEditBase } from '@jaamd/site/infer.ts'
 import { localesOption, resolveLocaleTree } from '@jaamd/site/locale-tree.ts'
-import { describeLocale } from '@jaamd/site/locales.ts'
+import { defaultLocaleOf, describeLocale } from '@jaamd/site/locales.ts'
 import { parseOptions } from '@jaamd/site/options.ts'
 import { toProjectPaths, type ProjectPaths } from '@jaamd/site/paths.ts'
 import { normaliseBasePath } from '@jaamd/site/urls.ts'
@@ -113,7 +113,7 @@ export function resolveConfig(
         ...resolveSiteConfig(siteOptions, repo, paths),
         // The blog's own languages: the site's may hold the docs' too.
         locales: locales.map(describeLocale),
-        defaultLocale: locales.length > 0 ? config.lang.toLowerCase() : config.lang,
+        defaultLocale: defaultLocaleOf(locales, config.lang),
         fonts: fontVariables(options),
         blog: {
             base: normaliseBasePath(config.routeBase),

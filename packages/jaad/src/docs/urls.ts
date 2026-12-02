@@ -1,4 +1,4 @@
-import { localeSegment } from '@jaamd/site/locales.ts'
+import { localisedPath } from '@jaamd/site/locales.ts'
 import { normaliseBasePath, withDeploymentBase } from '@jaamd/site/urls.ts'
 
 export interface DocsUrlOptions {
@@ -17,7 +17,7 @@ export interface DocsUrlOptions {
 /** Public href for a documentation page. Empty slug means the opening page. */
 export function docsPageHref(slug: string, urls: DocsUrlOptions): string {
     const mount = normaliseBasePath(urls.docsBase)
-    const path = localisedPath(slug, urls)
+    const path = localisedPath(slug, urls.locale, urls.defaultLocale)
     const slash = urls.trailingSlash ? '/' : ''
 
     // An empty path is the mount itself, or the site root.
@@ -28,14 +28,11 @@ export function docsPageHref(slug: string, urls: DocsUrlOptions): string {
 /** Public href for a file below the docs mount, such as `search-index.json`. */
 export function docsFileHref(file: string, urls: DocsUrlOptions): string {
     const mount = normaliseBasePath(urls.docsBase)
-    return withDeploymentBase(`${mount}/${localisedPath(file, urls)}`, urls.deploymentBase ?? '')
+    const path = localisedPath(file, urls.locale, urls.defaultLocale)
+    return withDeploymentBase(`${mount}/${path}`, urls.deploymentBase ?? '')
 }
 
 /** Raw Markdown keeps the page's named slug, including for the opener. */
 export function docsMarkdownHref(slug: string, urls: DocsUrlOptions): string {
     return docsFileHref(`${slug}.md`, urls)
-}
-
-function localisedPath(path: string, { locale, defaultLocale }: DocsUrlOptions): string {
-    return [localeSegment(locale, defaultLocale), path].filter(Boolean).join('/')
 }

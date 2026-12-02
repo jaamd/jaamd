@@ -5,7 +5,14 @@ import type { DocsPage } from './model/tree.ts'
 import type { FullPage } from '@jaamd/site/llms.ts'
 import type { MarkdownExportContext } from '@jaamd/site/markdown-export.ts'
 import { entryImageUrls } from '@jaamd/site/entry-html.ts'
-import { absoluteHref, llmsDocument, llmsFullDocument, llmsLine, textResponse } from '@jaamd/site/llms.ts'
+import {
+    absoluteHref,
+    llmsDocument,
+    llmsFullDocument,
+    llmsLine,
+    otherLanguagesBlock,
+    textResponse,
+} from '@jaamd/site/llms.ts'
 import { exportMarkdown, sourceKey } from '@jaamd/site/markdown-export.ts'
 import { pageDescription } from '@jaamd/site/rendered.ts'
 import { DEFAULT_LOCALE, oncePerBuild } from '@jaamd/site/runtime.ts'
@@ -152,23 +159,13 @@ async function llmsBlocks(site: URL | undefined, locale: string | undefined, lev
               ]
 
     // The default language's file points at the others.
-    const others = (locale ?? DEFAULT_LOCALE) === DEFAULT_LOCALE ? await getServedLocales() : []
-    const languages =
-        others.length > 0
-            ? [
-                  `${top} Other languages`,
-                  others
-                      .map((code) => {
-                          const name =
-                              DOCS_LOCALES.find((known) => {
-                                  return known.code === code
-                              })?.name ?? code
-                          const href = absoluteHref(docsFileHref('llms.txt', docsUrls(code)), site)
-                          return llmsLine(name, href)
-                      })
-                      .join('\n'),
-              ]
-            : []
+    const served = (locale ?? DEFAULT_LOCALE) === DEFAULT_LOCALE ? await getServedLocales() : []
+    const others = DOCS_LOCALES.filter((known) => {
+        return served.includes(known.code)
+    })
+    const languages = otherLanguagesBlock(others, level, (code) => {
+        return absoluteHref(docsFileHref('llms.txt', docsUrls(code)), site)
+    })
 
     return [...pageBlocks, ...languages]
 }

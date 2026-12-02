@@ -38,9 +38,7 @@ const articleAuthors = authors.map((author) => {
 })
 // The feed in the page's language, which a reader subscribing from it wants.
 const feed = feedOf(language)
-const feeds = (feed ? [feed] : []).map((shown) => {
-    return { title: shown.title, href: withDeploymentBase(shown.path, import.meta.env.BASE_URL) }
-})
+const feedHref = feed ? withDeploymentBase(feed.path, import.meta.env.BASE_URL) : null
 ---
 
 <meta name="description" content={description} />
@@ -59,9 +57,7 @@ const feeds = (feed ? [feed] : []).map((shown) => {
 {Astro.site && xDefault && <link rel="alternate" hreflang="x-default" href={new URL(xDefault, Astro.site).href} />}
 
 {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
-{feeds.map((feed) => (
-    <link rel="alternate" type="application/rss+xml" title={feed.title} href={feed.href} />
-))}
+{feed && <link rel="alternate" type="application/rss+xml" title={feed.title} href={feedHref} />}
 
 {canonical && <meta property="og:url" content={canonical} />}
 <meta property="og:type" content={article ? 'article' : 'website'} />

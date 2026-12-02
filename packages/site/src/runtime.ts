@@ -4,6 +4,7 @@ import type { SiteFeed } from './config.ts'
 import type { Locale } from './locales.ts'
 import config from 'virtual:jaamd/site'
 import * as locales from './locales.ts'
+import { feedFor } from './meta.ts'
 import { uiString, type UiKey } from './ui.ts'
 
 /** Every package's languages, for a page's language tag. A package builds
@@ -26,19 +27,11 @@ export function languageOf(locale: string = DEFAULT_LOCALE): string {
     )
 }
 
-/** The feed in the language tagged `language`, if a package writes one. */
-function feedIn(language: string): SiteFeed | undefined {
-    const tag = language.toLowerCase()
-    return config.feeds.find((feed) => {
-        return feed.language?.toLowerCase() === tag
-    })
-}
-
 /** The feed a page in `language` links: the one in its language, else the
  *  default language's, else the site's only one. None when no package
  *  writes a feed. */
 export function feedOf(language: string = languageOf()): SiteFeed | undefined {
-    return feedIn(language) ?? feedIn(languageOf()) ?? config.feeds[0]
+    return feedFor(config.feeds, language, languageOf())
 }
 
 /** The interface strings for a page, already resolved. */

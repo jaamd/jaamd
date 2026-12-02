@@ -1,5 +1,6 @@
 import { posix } from 'node:path'
 import { ucfirst } from '@jaamd/site/helpers.ts'
+import { splitLocale } from '@jaamd/site/locales.ts'
 import { slug as githubSlug } from 'github-slugger'
 
 /** A numeric order prefix, e.g. "01-" or "123-". */
@@ -46,20 +47,6 @@ export function namedSlug(path: string, section?: string): string {
     return section ? `${section}/${slug}` : slug
 }
 
-/** "it/02-guides/01-setup" becomes locale "it" and "02-guides/01-setup". */
-export function splitDocLocale(id: string, locales: string[]): { locale: string | null; id: string } {
-    const slash = id.indexOf('/')
-    if (slash === -1) {
-        return { locale: null, id }
-    }
-
-    const first = id.slice(0, slash)
-    if (!locales.includes(first)) {
-        return { locale: null, id }
-    }
-    return { locale: first, id: id.slice(slash + 1) }
-}
-
 /** Match the ids produced by Astro's glob loader, independently of the OS. */
 export function getDocCollectionId(filePath: string): string {
     return filePath
@@ -79,8 +66,8 @@ export function collectionName(section?: string): string {
 /** The id of a file given relative to its docs directory: its locale, the
  *  section that directory is, then its path. */
 export function collectionIdFor(filePath: string, section: string | undefined, locales: string[]): string {
-    const { locale, id } = splitDocLocale(getDocCollectionId(filePath), locales)
-    return [locale, section, id].filter(Boolean).join('/')
+    const { locale, path } = splitLocale(getDocCollectionId(filePath), locales)
+    return [locale, section, path].filter(Boolean).join('/')
 }
 
 /** "getting-started" → "Getting Started". */

@@ -13,7 +13,6 @@ import {
     parsePostDate,
     postErrors,
     postSlug,
-    splitPostLocale,
     writtenDay,
     type PostFile,
     type PostLocales,
@@ -153,16 +152,6 @@ test("an alias on another post's address is refused, wherever that post comes", 
 })
 
 // ── Languages ────────────────────────────────────────────────────────────────
-
-test('a path below the blog splits at its language directory', () => {
-    assert.deepEqual(splitPostLocale('it/2026-11-22-ciao.md', ['en', 'it']), {
-        locale: 'it',
-        path: '2026-11-22-ciao.md',
-    })
-    assert.deepEqual(splitPostLocale('pt-BR/ola.md', ['en', 'pt-br']), { locale: 'pt-br', path: 'ola.md' })
-    assert.deepEqual(splitPostLocale('it/ciao.md', []), { locale: undefined, path: 'it/ciao.md' })
-    assert.deepEqual(splitPostLocale('hello.md', ['en', 'it']), { locale: undefined, path: 'hello.md' })
-})
 
 test("each language's posts are read with it, and its own index.md is no post", () => {
     const root = mkdtempSync(join(tmpdir(), 'jaab-posts-'))

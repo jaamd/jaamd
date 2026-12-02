@@ -19,15 +19,15 @@ function hasMarkdown(dir: string): boolean {
     })
 }
 
-/** Locale directories under docs/, or none. Two mean the tree is organised by
+/** Locale directories under `dir`, or none. Two mean the tree is organised by
  *  language; one counts only when `lang` names it. */
-export function detectLocales(docsDir: string, lang: string): string[] {
-    if (!existsSync(docsDir)) {
+export function detectLocales(dir: string, lang: string): string[] {
+    if (!existsSync(dir)) {
         return []
     }
 
     // The directory as written, for the disk; the code in lower case, as collection ids spell it.
-    const candidates = readdirSync(docsDir, { withFileTypes: true })
+    const candidates = readdirSync(dir, { withFileTypes: true })
         .filter((entry) => {
             return entry.isDirectory() && isLocale(entry.name)
         })
@@ -46,7 +46,7 @@ export function detectLocales(docsDir: string, lang: string): string[] {
     // An empty directory would reach the switcher and answer 404.
     return candidates
         .filter((candidate) => {
-            return hasMarkdown(join(docsDir, candidate.directory))
+            return hasMarkdown(join(dir, candidate.directory))
         })
         .map((candidate) => {
             return candidate.code
@@ -65,12 +65,12 @@ export interface LocaleTreeNames {
     remedy: string
 }
 
-/** Once localised, every top-level entry is a locale and `lang` names one.
- *  Hidden entries, such as `.DS_Store`, are no part of the tree. */
-export function validateLocaleTree(docsDir: string, locales: string[], lang: string, names: LocaleTreeNames): void {
+/** Once localised, every top-level entry of `dir` is a locale and `lang` names
+ *  one. Hidden entries, such as `.DS_Store`, are no part of the tree. */
+export function validateLocaleTree(dir: string, locales: string[], lang: string, names: LocaleTreeNames): void {
     const issues: string[] = []
 
-    const strays = readdirSync(docsDir, { withFileTypes: true })
+    const strays = readdirSync(dir, { withFileTypes: true })
         .filter((entry) => {
             const localeDirectory = entry.isDirectory() && isLocale(entry.name)
             return !isHidden(entry.name) && !localeDirectory

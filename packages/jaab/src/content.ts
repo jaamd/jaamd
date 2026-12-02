@@ -7,11 +7,11 @@ import { z } from 'astro/zod'
 import { defineCollection } from 'astro:content'
 import config from 'virtual:jaab/config'
 import { postSlug } from './model/posts.ts'
+import { BLOG_LOCALISED } from './runtime.ts'
 
 /** Once localised, every entry below `blogDir` is a language directory, and
  *  each has an `index.md` of its own. */
-const LOCALISED = config.locales.length > 0
-const INDEX = LOCALISED ? '*/index.md' : 'index.md'
+const INDEX = BLOG_LOCALISED ? '*/index.md' : 'index.md'
 
 /** The posts, by slug, and the blog's own `index.md`, which introduces the
  *  index. A project with JAAD too spreads both packages' collections into one.

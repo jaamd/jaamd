@@ -9,7 +9,7 @@ import { relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { siteCoordinator, siteMember } from '@jaamd/site/integration.ts'
 import { installLinkPlugin } from '@jaamd/site/link-plugins.ts'
-import { prefixedLocales } from '@jaamd/site/locales.ts'
+import { localisedPath, prefixedLocales } from '@jaamd/site/locales.ts'
 import { setupRedirects } from '@jaamd/site/redirects.ts'
 import { normaliseBasePath, pageUrlsEndWithSlash } from '@jaamd/site/urls.ts'
 import { serialisedModule } from '@jaamd/site/virtual.ts'
@@ -17,7 +17,7 @@ import { resolveConfig } from './config.ts'
 import { resolvePostLink, type PostLinkContext } from './links.ts'
 import { readPostFiles } from './model/frontmatter.ts'
 import { aliasSlugs, postErrors, type PostLocales } from './model/posts.ts'
-import { blogFileHref, blogPageHref, localisedPath, type BlogUrlOptions } from './urls.ts'
+import { blogFileHref, blogPageHref, type BlogUrlOptions } from './urls.ts'
 
 type ServerParams = Parameters<NonNullable<AstroIntegration['hooks']['astro:server:setup']>>[0]
 type SetupParams = Parameters<NonNullable<AstroIntegration['hooks']['astro:config:setup']>>[0]
@@ -73,17 +73,20 @@ interface RouteOptions {
 /** The routes of the prefixed languages, each below its code: the posts
  *  carry theirs in their slug, and need none. */
 function localeRoutes(base: string, { llms, feed }: { llms: boolean; feed: boolean }): [string, string][] {
-    return [
+    const routes: [string, string][] = [
         [`${base}/[locale]`, 'index-locale.astro'],
         [`${base}/[locale]/page/[page]`, 'index-locale-page.astro'],
-        ...(feed ? ([[`${base}/[locale]/rss.xml`, 'rss-locale.xml.ts']] as [string, string][]) : []),
-        ...(llms
-            ? ([
-                  [`${base}/[locale]/llms.txt`, 'llms-locale.txt.ts'],
-                  [`${base}/[locale]/llms-full.txt`, 'llms-full-locale.txt.ts'],
-              ] as [string, string][])
-            : []),
     ]
+
+    if (feed) {
+        routes.push([`${base}/[locale]/rss.xml`, 'rss-locale.xml.ts'])
+    }
+    if (llms) {
+        routes.push([`${base}/[locale]/llms.txt`, 'llms-locale.txt.ts'])
+        routes.push([`${base}/[locale]/llms-full.txt`, 'llms-full-locale.txt.ts'])
+    }
+
+    return routes
 }
 
 /** The routes of the blog, by pattern, and the file serving each. `rootLlms`
@@ -91,21 +94,28 @@ function localeRoutes(base: string, { llms, feed }: { llms: boolean; feed: boole
  *  serves its own; `feed` false leaves out `rss.xml`. */
 export function getInjectedRoutes(base: string, options: RouteOptions): [string, string][] {
     const { llms, rootLlms, feed, prefixed } = options
-
-    return [
+    const routes: [string, string][] = [
         [base, 'index.astro'],
         [`${base}/page/[page]`, 'index-page.astro'],
-        ...(feed ? ([[`${base}/rss.xml`, 'rss.xml.ts']] as [string, string][]) : []),
-        ...(llms && (base !== '' || rootLlms)
-            ? ([
-                  [`${base}/llms.txt`, 'llms.txt.ts'],
-                  [`${base}/llms-full.txt`, 'llms-full.txt.ts'],
-              ] as [string, string][])
-            : []),
-        ...(prefixed ? localeRoutes(base, { llms, feed }) : []),
-        [`${base}/[...slug]`, 'post.astro'],
-        ...(llms ? ([[`${base}/[...slug].md`, 'post.md.ts']] as [string, string][]) : []),
     ]
+
+    if (feed) {
+        routes.push([`${base}/rss.xml`, 'rss.xml.ts'])
+    }
+    if (llms && (base !== '' || rootLlms)) {
+        routes.push([`${base}/llms.txt`, 'llms.txt.ts'])
+        routes.push([`${base}/llms-full.txt`, 'llms-full.txt.ts'])
+    }
+    if (prefixed) {
+        routes.push(...localeRoutes(base, { llms, feed }))
+    }
+
+    routes.push([`${base}/[...slug]`, 'post.astro'])
+    if (llms) {
+        routes.push([`${base}/[...slug].md`, 'post.md.ts'])
+    }
+
+    return routes
 }
 
 /** Posts, or their aliases, inside the base of another package. `base` is

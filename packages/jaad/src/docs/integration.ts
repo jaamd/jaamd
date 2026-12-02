@@ -9,13 +9,13 @@ import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isHidden } from '@jaamd/site/disk.mjs'
 import { installLinkPlugin } from '@jaamd/site/link-plugins.ts'
-import { prefixedLocales } from '@jaamd/site/locales.ts'
+import { prefixedLocales, splitLocale } from '@jaamd/site/locales.ts'
 import { setupRedirects } from '@jaamd/site/redirects.ts'
 import { normaliseBasePath } from '@jaamd/site/urls.ts'
 import { docsRoots } from './config.ts'
 import { resolveDocLink } from './links.ts'
 import { readOrder } from './model/frontmatter.ts'
-import { getDocCollectionId, splitDocLocale } from './model/ids.ts'
+import { getDocCollectionId } from './model/ids.ts'
 import { buildDocsTree, type DocsSource } from './model/tree.ts'
 import { docsPageHref, type DocsUrlOptions } from './urls.ts'
 
@@ -83,12 +83,12 @@ function readDocsTrees(
                 visit(root, file)
             } else if (entry.isFile() && entry.name.endsWith('.md')) {
                 const order = readOrder(readFileSync(file, 'utf8'))
-                const { locale, id } = splitDocLocale(getDocCollectionId(relative(root.dir, file)), locales)
+                const { locale, path } = splitLocale(getDocCollectionId(relative(root.dir, file)), locales)
                 sources.push({
                     file,
-                    id,
-                    path: id,
-                    locale: locale ?? undefined,
+                    id: path,
+                    path,
+                    locale,
                     section: root.section,
                     data: order === undefined ? {} : { order },
                 })

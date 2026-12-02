@@ -9,9 +9,13 @@ export const BLOG_LOCALES: string[] = config.locales.map((locale) => {
     return locale.code
 })
 
+/** Whether the blog is written in more than one language, each in its own
+ *  directory below `blogDir`. */
+export const BLOG_LOCALISED: boolean = config.locales.length > 0
+
 /** Every language the blog is built in: its own, or the site's one. */
 export function blogLocales(): string[] {
-    return BLOG_LOCALES.length > 0 ? BLOG_LOCALES : [config.defaultLocale]
+    return BLOG_LOCALISED ? BLOG_LOCALES : [config.defaultLocale]
 }
 
 /** The blog's languages whose urls carry a prefix. */

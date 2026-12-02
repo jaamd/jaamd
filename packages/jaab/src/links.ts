@@ -2,7 +2,8 @@ import type { BlogUrlOptions } from './urls.ts'
 import { existsSync } from 'node:fs'
 import { relative, sep } from 'node:path'
 import { markdownLinkTarget } from '@jaamd/site/link-plugins.ts'
-import { postSlug, splitPostLocale } from './model/posts.ts'
+import { splitLocale } from '@jaamd/site/locales.ts'
+import { postSlug } from './model/posts.ts'
 import { blogPageHref } from './urls.ts'
 
 export interface PostLinkContext {
@@ -33,7 +34,7 @@ export function resolvePostLink(href: string, fromFile: string, context: PostLin
         throw new Error(`jaab: ${fromFile} links to ${href}, which does not exist`)
     }
 
-    const { locale, path } = splitPostLocale(relative(context.dir, target).split(sep).join('/'), context.locales ?? [])
+    const { locale, path } = splitLocale(relative(context.dir, target).split(sep).join('/'), context.locales ?? [])
     const slug = postSlug(path)
     return blogPageHref(slug ?? '', { ...context.urls, locale }) + (hash ? `#${hash}` : '')
 }

@@ -2,7 +2,7 @@ import { ASTRO_OPTIONS, fontVariables, type AstroOptions } from '@jaamd/site/ast
 import { assertDefaultAuthor } from '@jaamd/site/authors.ts'
 import { resolveSiteConfig, siteConfigShape, siteOptionsOf, type SiteResolvedConfig } from '@jaamd/site/config.ts'
 import { inferRepo } from '@jaamd/site/infer.ts'
-import { describeLocale } from '@jaamd/site/locales.ts'
+import { defaultLocaleOf, describeLocale } from '@jaamd/site/locales.ts'
 import { parseOptions } from '@jaamd/site/options.ts'
 import { toProjectPaths, type ProjectPaths } from '@jaamd/site/paths.ts'
 import { z } from 'astro/zod'
@@ -43,7 +43,7 @@ export function resolveConfig(
         ...siteOptions,
         ...resolveSiteConfig(siteOptions, repo, paths),
         locales: locales.map(describeLocale),
-        defaultLocale: locales.length > 0 ? config.lang.toLowerCase() : config.lang,
+        defaultLocale: defaultLocaleOf(locales, config.lang),
         fonts: fontVariables(options),
         docs,
     }

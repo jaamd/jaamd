@@ -1,9 +1,8 @@
 /** What the posts' files say, before any collection exists: slugs, dates,
  *  order, pages and the errors a post can make. Pure, so it is tested alone. */
 
-import { localeSegment } from '@jaamd/site/locales.ts'
+import { localeSegment, localisedPath, splitLocale } from '@jaamd/site/locales.ts'
 import { slug as githubSlug } from 'github-slugger'
-import { localisedPath } from '../urls.ts'
 
 /** An optional date before the name, as in `2026-11-22-introducing-jaab.md`. */
 const DATE_PREFIX = /^\d{4}-\d{2}-\d{2}-(.+)$/
@@ -36,22 +35,6 @@ export function postSlug(path: string): string | null {
         .join('/')
 }
 
-/** A path below `blogDir` split at its language directory, when its first
- *  segment is one of `locales`: `it/hello.md` gives `it` and `hello.md`. */
-export function splitPostLocale(path: string, locales: string[]): { locale: string | undefined; path: string } {
-    const slash = path.indexOf('/')
-    if (slash === -1) {
-        return { locale: undefined, path }
-    }
-
-    // On disk as written, `pt-BR`; a code in lower case, as `locales` hold them.
-    const first = path.slice(0, slash).toLowerCase()
-    if (!locales.includes(first)) {
-        return { locale: undefined, path }
-    }
-    return { locale: first, path: path.slice(slash + 1) }
-}
-
 /** Whether a path below `blogDir` is built. A localised blog builds its
  *  listed languages only: a directory left out of a pinned `locales`, such as
  *  a translation under way, stays unpublished. */
@@ -59,7 +42,7 @@ export function isBuiltPath(path: string, locales: string[]): boolean {
     if (locales.length === 0) {
         return true
     }
-    return splitPostLocale(path, locales).locale !== undefined
+    return splitLocale(path, locales).locale !== undefined
 }
 
 /** The day of a date, as `2026-11-22`, in UTC. */
@@ -154,10 +137,10 @@ export interface PostLocales {
     prefixed: string[]
 }
 
-/** What pairs a post with its translations: `translationKey`, else its slug. */
-export function translationKeyOf(post: PostFile): string {
-    const key = post.data.translationKey
-    return typeof key === 'string' && key !== '' ? key : post.slug
+/** What pairs a post with its translations: its frontmatter's
+ *  `translationKey`, else its slug. */
+export function translationKeyOf(translationKey: unknown, slug: string): string {
+    return typeof translationKey === 'string' && translationKey !== '' ? translationKey : slug
 }
 
 /** The old addresses of a post, as slugs below the blog's base. */
@@ -180,13 +163,14 @@ const startsAt = (path: string, prefixes: string[]): boolean => {
     })
 }
 
-/** A slug, within its language, that a route of the blog takes: its own
- *  files, and, without a prefix, the other languages' pages. */
-const isReserved = (slug: string, post: PostFile, locales: PostLocales | undefined): boolean => {
+/** A slug, within `locale`, that a route of the blog takes: its own files,
+ *  and, without a prefix, the other languages' pages. */
+const isReserved = (slug: string, locale: string | undefined, locales: PostLocales | undefined): boolean => {
     if (startsAt(slug, RESERVED_PATHS)) {
         return true
     }
-    const unprefixed = localeSegment(post.locale, locales?.defaultLocale) === ''
+
+    const unprefixed = localeSegment(locale, locales?.defaultLocale) === ''
     return unprefixed && startsAt(slug, locales?.prefixed ?? [])
 }
 
@@ -220,7 +204,7 @@ export function postErrors(posts: PostFile[], base = '', locales?: PostLocales):
             errors.push(
                 `${file} would be served as the blog's index: its name has no letter or digit. Rename the file.`,
             )
-        } else if (isReserved(post.slug, post, locales)) {
+        } else if (isReserved(post.slug, post.locale, locales)) {
             errors.push(`${file} would be served at ${at(own)}, a route of the blog's own. Rename the file.`)
         }
         const owner = owners.get(own)
@@ -239,7 +223,7 @@ export function postErrors(posts: PostFile[], base = '', locales?: PostLocales):
             const owner = owners.get(path)
             if (alias === '') {
                 errors.push(`${post.file} has the alias ${at(path)}, the blog's index. Remove it.`)
-            } else if (isReserved(alias, post, locales)) {
+            } else if (isReserved(alias, post.locale, locales)) {
                 errors.push(`${post.file} has the alias ${at(path)}, a route of the blog's own. Remove it.`)
             } else if (owner && owner !== post.file) {
                 errors.push(`${post.file} has the alias ${at(path)}, which is where ${owner} is served. Remove it.`)
@@ -265,7 +249,7 @@ function pairingErrors(posts: PostFile[]): string[] {
             continue
         }
 
-        const key = translationKeyOf(post)
+        const key = translationKeyOf(post.data.translationKey, post.slug)
         const owner = owners.get(`${post.locale}/${key}`)
         if (owner) {
             errors.push(

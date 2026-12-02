@@ -8,14 +8,15 @@ import { join } from 'node:path'
 import { pageAuthors } from '@jaamd/site/authors.ts'
 import { readFrontmatter } from '@jaamd/site/frontmatter.ts'
 import { editUrl } from '@jaamd/site/infer.ts'
+import { localisedPath, splitLocale } from '@jaamd/site/locales.ts'
 import { htmlText, pageDescription, pageReadingMinutes, renderedTitle } from '@jaamd/site/rendered.ts'
 import { oncePerBuild } from '@jaamd/site/runtime.ts'
 import { getCollection } from 'astro:content'
 import config from 'virtual:jaab/config'
 import { withoutTitle } from './model/html.ts'
-import { comparePosts, isBuiltPath, isoDay, splitPostLocale, writtenDay } from './model/posts.ts'
-import { BLOG_LOCALES, blogLocales, blogUrls } from './runtime.ts'
-import { blogFileHref, blogPageHref, indexPageHref, localisedPath } from './urls.ts'
+import { comparePosts, isBuiltPath, isoDay, pageCount, translationKeyOf, writtenDay } from './model/posts.ts'
+import { BLOG_LOCALES, BLOG_LOCALISED, blogLocales, blogUrls } from './runtime.ts'
+import { blogFileHref, blogPageHref, indexPageHref } from './urls.ts'
 
 /** A post, with what its pages, the feed and the llms files need. */
 export interface BlogPost {
@@ -90,14 +91,14 @@ function writtenDays(entry: PostEntry): { day: string; updatedDay: string | null
 
 function toPost(entry: PostEntry): BlogPost {
     const title = entry.data.title ?? renderedTitle(entry.rendered) ?? entry.id
-    const { locale = config.defaultLocale, path: slug } = splitPostLocale(entry.id, BLOG_LOCALES)
+    const { locale = config.defaultLocale, path: slug } = splitLocale(entry.id, BLOG_LOCALES)
     const urls = blogUrls(locale)
 
     return {
         slug,
         path: localisedPath(slug, locale, config.defaultLocale),
         locale,
-        translationKey: entry.data.translationKey ?? slug,
+        translationKey: translationKeyOf(entry.data.translationKey, slug),
         title,
         description: describe(entry, title),
         date: entry.data.date,
@@ -154,11 +155,25 @@ export async function getPosts(locale: string = config.defaultLocale): Promise<B
     })
 }
 
+/** The numbers of the later index pages of `locale`, from 2: the first is
+ *  the index itself. */
+export async function laterIndexPages(locale: string = config.defaultLocale): Promise<number[]> {
+    const posts = await getPosts(locale)
+    const pages = pageCount(posts.length, config.blog.perPage)
+
+    const later: number[] = []
+    for (let page = 2; page <= pages; page++) {
+        later.push(page)
+    }
+
+    return later
+}
+
 /** The `index.md` of `locale`, shown above its list; none when it has no such file. */
 export async function getIntro(locale: string = config.defaultLocale): Promise<IntroEntry | undefined> {
     const code = locale.toLowerCase()
     const intros = (await getCollection('blogIndex' as never)) as unknown as IntroEntry[]
-    if (BLOG_LOCALES.length === 0) {
+    if (!BLOG_LOCALISED) {
         return intros[0]
     }
 
@@ -188,7 +203,11 @@ export async function getAlternates(post: BlogPost | null): Promise<LocaleAltern
     // Every language has its index, so an index always has its counterpart.
     if (post === null) {
         return config.locales.map((locale) => {
-            return { locale, translated: true, href: indexPageHref(1, blogUrls(locale.code)) }
+            return {
+                locale,
+                translated: true,
+                href: indexPageHref(1, blogUrls(locale.code)),
+            }
         })
     }
 

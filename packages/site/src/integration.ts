@@ -11,6 +11,7 @@ import jaamd from '@jaamd/astro'
 import { resolveSiteConfig, resolveStylesheets, shikiTheme } from './config.ts'
 import { shellFonts } from './fonts.ts'
 import { inferRepo } from './infer.ts'
+import { defaultLocaleOf } from './locales.ts'
 import {
     assertOneVersion,
     assertSameOptions,
@@ -284,7 +285,7 @@ async function setupSite(
             ...options,
             ...inferred,
             locales,
-            defaultLocale: locales.length > 0 ? options.lang.toLowerCase() : options.lang,
+            defaultLocale: defaultLocaleOf(locales, options.lang),
             fonts: fontVariables,
             feeds: [...contributions.values()].flatMap((contribution) => {
                 return contribution.feeds ?? []

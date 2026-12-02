@@ -189,6 +189,35 @@ export function localeSegment(locale?: string, defaultLocale?: string): string {
     return !locale || locale === defaultLocale ? '' : locale
 }
 
+/** `path` below a mount in `locale`: its prefix, then `path`. The default
+ *  locale has none. */
+export function localisedPath(path: string, locale: string | undefined, defaultLocale: string | undefined): string {
+    return [localeSegment(locale, defaultLocale), path].filter(Boolean).join('/')
+}
+
+/** A path split at its locale directory, when its first segment is one of
+ *  `locales`: `it/hello.md` gives `it` and `hello.md`. */
+export function splitLocale(path: string, locales: string[]): { locale: string | undefined; path: string } {
+    const slash = path.indexOf('/')
+    if (slash === -1) {
+        return { locale: undefined, path }
+    }
+
+    // On disk as written, `pt-BR`; a code in lower case, as `locales` hold them.
+    const first = path.slice(0, slash).toLowerCase()
+    if (!locales.includes(first)) {
+        return { locale: undefined, path }
+    }
+
+    return { locale: first, path: path.slice(slash + 1) }
+}
+
+/** The locale that owns the unprefixed urls: `lang` as a code, lower case,
+ *  once there are locales; as written otherwise. */
+export function defaultLocaleOf(locales: readonly (string | Locale)[], lang: string): string {
+    return locales.length > 0 ? lang.toLowerCase() : lang
+}
+
 /** The segment a generated slug carries, with its separator. */
 export function localePrefix(locale?: string, defaultLocale?: string): string {
     const segment = localeSegment(locale, defaultLocale)
@@ -215,20 +244,34 @@ export function prefixedLocales(locales: Locale[], defaultLocale: string): strin
         })
 }
 
+/** One `<link rel="alternate" hreflang>` of a page. */
+export interface HreflangLink {
+    code: string
+    tag: string
+    href: string
+}
+
+/** What a page's `<head>` says of its languages, as `MetaProps` takes it. */
+export interface HreflangLinks {
+    alternates: HreflangLink[]
+    xDefault: string | undefined
+}
+
 /** What a page's `<head>` says of its languages, from the switcher's
  *  `alternates`: hreflang for its real translations alone, and as x-default
  *  the default language's entry, a fallback when the page has no translation
  *  into it. */
-export function hreflangLinks(
-    alternates: LocaleAlternate[],
-    defaultLocale: string,
-): { alternates: { code: string; tag: string; href: string }[]; xDefault: string | undefined } {
+export function hreflangLinks(alternates: LocaleAlternate[], defaultLocale: string): HreflangLinks {
     const translations = alternates
         .filter((alternate) => {
             return alternate.translated
         })
         .map((alternate) => {
-            return { code: alternate.locale.code, tag: alternate.locale.tag, href: alternate.href }
+            return {
+                code: alternate.locale.code,
+                tag: alternate.locale.tag,
+                href: alternate.href,
+            }
         })
 
     const xDefault = alternates.find((alternate) => {

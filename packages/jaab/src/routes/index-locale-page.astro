@@ -1,9 +1,7 @@
 ---
-import config from 'virtual:jaab/config'
 import Layout from 'virtual:jaab/layout'
 import { indexPage } from '../layout.ts'
-import { pageCount } from '../model/posts.ts'
-import { getPosts } from '../posts.ts'
+import { laterIndexPages } from '../posts.ts'
 import { prefixedBlogLocales } from '../runtime.ts'
 
 /** The later pages of each prefixed language's index: the first is the index itself. */
@@ -11,8 +9,7 @@ export async function getStaticPaths() {
     const paths: { params: { locale: string; page: string } }[] = []
 
     for (const locale of prefixedBlogLocales()) {
-        const pages = pageCount((await getPosts(locale)).length, config.blog.perPage)
-        for (let page = 2; page <= pages; page++) {
+        for (const page of await laterIndexPages(locale)) {
             paths.push({ params: { locale, page: String(page) } })
         }
     }

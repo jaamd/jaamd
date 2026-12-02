@@ -6,13 +6,21 @@ import type { MarkdownExportContext } from '@jaamd/site/markdown-export.ts'
 import rss from '@astrojs/rss'
 import { entryImageUrls, entryRenderer, type EntryRenderer } from '@jaamd/site/entry-html.ts'
 import { escapeHtml } from '@jaamd/site/helpers.ts'
-import { absoluteHref, llmsDocument, llmsFullDocument, llmsLine, textResponse } from '@jaamd/site/llms.ts'
+import {
+    absoluteHref,
+    llmsDocument,
+    llmsFullDocument,
+    llmsLine,
+    otherLanguagesBlock,
+    textResponse,
+} from '@jaamd/site/llms.ts'
+import { localeSegment } from '@jaamd/site/locales.ts'
 import { exportMarkdown, sourceKey } from '@jaamd/site/markdown-export.ts'
 import { languageOf, oncePerBuild } from '@jaamd/site/runtime.ts'
 import config from 'virtual:jaab/config'
 import { absoluteUrls, feedContent } from './model/html.ts'
 import { getAllPosts, getPosts } from './posts.ts'
-import { blogUrls, prefixedBlogLocales } from './runtime.ts'
+import { blogUrls } from './runtime.ts'
 import { blogFileHref, indexPageHref } from './urls.ts'
 
 /** Where every post's Markdown is, in every language: a link may cross into another. */
@@ -54,19 +62,13 @@ async function postLines(site: URL | undefined, locale?: string): Promise<string
 
 /** The default language's file points at the others', headed at `level`. */
 function otherLanguages(site: URL | undefined, level: number): string[] {
-    const others = prefixedBlogLocales()
-    if (others.length === 0) {
-        return []
-    }
-
-    const lines = others.map((code) => {
-        const name =
-            config.locales.find((locale) => {
-                return locale.code === code
-            })?.name ?? code
-        return llmsLine(name, absoluteHref(blogFileHref('llms.txt', blogUrls(code)), site))
+    const others = config.locales.filter((locale) => {
+        return localeSegment(locale.code, config.defaultLocale) !== ''
     })
-    return [`${'#'.repeat(level)} Other languages`, lines.join('\n')]
+
+    return otherLanguagesBlock(others, level, (code) => {
+        return absoluteHref(blogFileHref('llms.txt', blogUrls(code)), site)
+    })
 }
 
 /** The blog's part of the site's `llms.txt`: the default language's posts,

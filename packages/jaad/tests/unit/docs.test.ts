@@ -10,7 +10,6 @@ import {
     getDocCollectionId,
     parseDocPath,
     slugToTitle,
-    splitDocLocale,
 } from '../../src/docs/model/ids.ts'
 import { buildDocsTree } from '../../src/docs/model/tree.ts'
 import { validateDocsStructure } from '../../src/docs/model/validate.ts'
@@ -340,20 +339,6 @@ test('navigation derives active, previous and next pages together', () => {
         }).length,
         1,
     )
-})
-
-// ── The locale directory is split off before anything else reads the id ──────
-
-test('a locale directory is split off the collection id', () => {
-    assert.deepEqual(splitDocLocale('it/02-guides/01-setup', ['en', 'it']), {
-        locale: 'it',
-        id: '02-guides/01-setup',
-    })
-})
-
-test('a directory that is not a configured locale is left in place', () => {
-    assert.deepEqual(splitDocLocale('guides/01-setup', ['en', 'it']), { locale: null, id: 'guides/01-setup' })
-    assert.deepEqual(splitDocLocale('it', ['en', 'it']), { locale: null, id: 'it' })
 })
 
 // ── Pairing translations ─────────────────────────────────────────────────────

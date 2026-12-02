@@ -2,7 +2,8 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { isHidden } from '@jaamd/site/disk.mjs'
 import { readFrontmatter } from '@jaamd/site/frontmatter.ts'
-import { isBuiltPath, postSlug, splitPostLocale, type PostFile } from './posts.ts'
+import { splitLocale } from '@jaamd/site/locales.ts'
+import { isBuiltPath, postSlug, type PostFile } from './posts.ts'
 
 /** Every post below `dir`, read from disk: the content collection is not
  *  available while the integration sets up. `root` makes the paths relative;
@@ -34,7 +35,7 @@ export function readPostFiles(dir: string, root: string, locales: string[] = [])
             }
 
             // Each language's own `index.md` introduces its index, as the blog's does.
-            const { locale, path } = splitPostLocale(relativePath, locales)
+            const { locale, path } = splitLocale(relativePath, locales)
             const slug = postSlug(path)
             if (slug === null) {
                 continue

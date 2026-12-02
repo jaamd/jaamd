@@ -3,6 +3,8 @@
  *  page of the shell has it through `Head`; a layout of a project's own can
  *  put it in its `<head>` alone. */
 import type { Author } from './authors.ts'
+import type { SiteFeed } from './config.ts'
+import type { HreflangLink } from './locales.ts'
 import { withDeploymentBase } from './urls.ts'
 
 export interface MetaProps {
@@ -17,13 +19,27 @@ export interface MetaProps {
     /** BCP-47 tag of this page's locale. */
     language?: string | undefined
     /** Every locale that has this page, for hreflang and og:locale:alternate. */
-    alternates?: { code: string; tag: string; href: string }[] | undefined
+    alternates?: HreflangLink[] | undefined
     /** Where a reader with no matching language should land. */
     xDefault?: string | undefined
     /** The page as Markdown, announced to agents. */
     markdown?: string | undefined
     /** A dated piece, such as a post: the page is an Open Graph article. */
     article?: { published: Date; tags: string[] } | undefined
+}
+
+/** The feed a page in `language` links: the one in its language, else the one
+ *  in `defaultLanguage`, else the first. None when no package writes a feed.
+ *  Tags match whatever their case. */
+export function feedFor(feeds: SiteFeed[], language: string, defaultLanguage: string): SiteFeed | undefined {
+    const feedIn = (tag: string): SiteFeed | undefined => {
+        const wanted = tag.toLowerCase()
+        return feeds.find((feed) => {
+            return feed.language?.toLowerCase() === wanted
+        })
+    }
+
+    return feedIn(language) ?? feedIn(defaultLanguage) ?? feeds[0]
 }
 
 /** A page's image, absolute: the page's own, else the site's. Open Graph and

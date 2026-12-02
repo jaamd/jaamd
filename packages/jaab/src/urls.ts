@@ -1,4 +1,4 @@
-import { localeSegment } from '@jaamd/site/locales.ts'
+import { localisedPath } from '@jaamd/site/locales.ts'
 import { normaliseBasePath, withDeploymentBase } from '@jaamd/site/urls.ts'
 
 export interface BlogUrlOptions {
@@ -12,12 +12,6 @@ export interface BlogUrlOptions {
     defaultLocale?: string | undefined
     /** Page urls end with a slash, as Astro builds them. */
     trailingSlash?: boolean | undefined
-}
-
-/** `path` below the blog's base in `locale`: its prefix, then `path`. The
- *  default language has none. */
-export function localisedPath(path: string, locale: string | undefined, defaultLocale: string | undefined): string {
-    return [localeSegment(locale, defaultLocale), path].filter(Boolean).join('/')
 }
 
 /** Public href for a page of the blog: a post's slug, `page/2`, or empty for

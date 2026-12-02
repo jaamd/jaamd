@@ -3,10 +3,11 @@
 import type { DocsSource, DocsTree } from './model/tree.ts'
 import type { DocsEntry } from './types.ts'
 import type { LocaleAlternate } from '@jaamd/site/locales.ts'
+import { splitLocale } from '@jaamd/site/locales.ts'
 import { DEFAULT_LOCALE } from '@jaamd/site/runtime.ts'
 import { getCollection } from 'astro:content'
 import config from 'virtual:jaad/config'
-import { collectionName, splitDocLocale } from './model/ids.ts'
+import { collectionName } from './model/ids.ts'
 import { buildDocsTree } from './model/tree.ts'
 import { validateDocsStructure } from './model/validate.ts'
 import { DOCS_LOCALES, SECTIONS, docsPrefixedCodes, docsUrls } from './runtime.ts'
@@ -27,12 +28,12 @@ const KEYS = SECTIONS.map((section) => {
 
 /** Attaches the locale, the section and the path, leaving `id` the collection id. */
 function place(entry: DocsEntry, section?: string): DocsSourceEntry {
-    const { locale, id } = splitDocLocale(entry.id, CODES)
+    const { locale, path } = splitLocale(entry.id, CODES)
     return {
         ...entry,
-        locale: locale ?? undefined,
+        locale,
         section,
-        path: section ? id.slice(section.length + 1) : id,
+        path: section ? path.slice(section.length + 1) : path,
     }
 }
 

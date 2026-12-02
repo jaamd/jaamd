@@ -3,15 +3,19 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { detectLocales, validateLocaleTree } from '../../src/locale-tree.ts'
+import { detectLocales, resolveLocaleTree, validateLocaleTree } from '../../src/locale-tree.ts'
 import {
+    defaultLocaleOf,
     describeLocale,
+    hreflangLinks,
     isLocale,
     localeTag,
+    localisedPath,
     openGraphLocale,
     localePrefix,
     prefixedLocales,
     routedLocales,
+    splitLocale,
 } from '../../src/locales.ts'
 
 /** The names JAAD's errors give its tree. */
@@ -276,6 +280,39 @@ test('a localised tree with a matching lang passes', () => {
     }
 })
 
+// ── Resolving a package's tree ───────────────────────────────────────────────
+
+test('locales: false leaves even a localised tree unlocalised', () => {
+    const dir = docsTree(['en/01-a.md', 'it/01-a.md'])
+    try {
+        assert.deepEqual(resolveLocaleTree(dir, false, 'en', NAMES), [])
+    } finally {
+        rmSync(dir, { recursive: true })
+    }
+})
+
+test('a pinned list wins over detection, in lower case and sorted', () => {
+    const dir = docsTree(['en/01-a.md', 'fr/01-a.md', 'it/01-a.md'])
+    try {
+        assert.deepEqual(resolveLocaleTree(dir, ['IT', 'en'], 'en', NAMES), ['en', 'it'])
+        assert.deepEqual(resolveLocaleTree(dir, undefined, 'en', NAMES), ['en', 'fr', 'it'])
+    } finally {
+        rmSync(dir, { recursive: true })
+    }
+})
+
+// The package warns about a missing directory itself.
+test('a missing directory resolves to no locales, pinned or not', () => {
+    const dir = docsTree([])
+    try {
+        const missing = join(dir, 'missing')
+        assert.deepEqual(resolveLocaleTree(missing, ['en', 'it'], 'en', NAMES), [])
+        assert.deepEqual(resolveLocaleTree(missing, undefined, 'en', NAMES), [])
+    } finally {
+        rmSync(dir, { recursive: true })
+    }
+})
+
 // ── The one place the default locale's missing prefix is decided ─────────────
 
 const locale = (code: string) => {
@@ -291,6 +328,32 @@ test('the default locale carries no prefix and the others do', () => {
 test('only the prefixed locales get a route of their own', () => {
     assert.deepEqual(prefixedLocales([locale('en'), locale('it')], 'en'), ['it'])
     assert.deepEqual(prefixedLocales([], 'en'), [])
+})
+
+test('a localised path carries the prefix of a locale other than the default', () => {
+    assert.equal(localisedPath('hello', 'it', 'en'), 'it/hello')
+    assert.equal(localisedPath('hello', 'en', 'en'), 'hello')
+    assert.equal(localisedPath('', 'it', 'en'), 'it')
+    assert.equal(localisedPath('', undefined, 'en'), '')
+})
+
+test('a path splits at its locale directory, matched in lower case', () => {
+    assert.deepEqual(splitLocale('it/2026-11-22-ciao.md', ['en', 'it']), {
+        locale: 'it',
+        path: '2026-11-22-ciao.md',
+    })
+    assert.deepEqual(splitLocale('pt-BR/ola.md', ['en', 'pt-br']), { locale: 'pt-br', path: 'ola.md' })
+})
+
+test('a first segment that is not a configured locale is left in place', () => {
+    assert.deepEqual(splitLocale('guides/01-setup', ['en', 'it']), { locale: undefined, path: 'guides/01-setup' })
+    assert.deepEqual(splitLocale('it/ciao.md', []), { locale: undefined, path: 'it/ciao.md' })
+    assert.deepEqual(splitLocale('it', ['en', 'it']), { locale: undefined, path: 'it' })
+})
+
+test('lang becomes the default locale in lower case once there are locales', () => {
+    assert.equal(defaultLocaleOf(['en', 'pt-br'], 'pt-BR'), 'pt-br')
+    assert.equal(defaultLocaleOf([], 'pt-BR'), 'pt-BR')
 })
 
 // An unlocalised site still has to be built once.
@@ -314,4 +377,30 @@ test('a code that names its own region keeps it', () => {
 
 test('a language with no listed region stays bare rather than invented', () => {
     assert.equal(openGraphLocale('aa'), 'aa')
+})
+
+// ── hreflang ─────────────────────────────────────────────────────────────────
+
+const alternate = (code: string, href: string, translated: boolean) => {
+    return { locale: locale(code), href, translated }
+}
+
+test('hreflang names only the real translations', () => {
+    const links = hreflangLinks(
+        [alternate('en', '/a/', true), alternate('it', '/it/', false), alternate('fr', '/fr/a/', true)],
+        'en',
+    )
+
+    assert.deepEqual(links.alternates, [
+        { code: 'en', tag: 'en', href: '/a/' },
+        { code: 'fr', tag: 'fr', href: '/fr/a/' },
+    ])
+})
+
+test("x-default is the default locale's entry, translated or not", () => {
+    const alternates = [alternate('en', '/a/', true), alternate('it', '/it/', false)]
+
+    assert.equal(hreflangLinks(alternates, 'en').xDefault, '/a/')
+    assert.equal(hreflangLinks(alternates, 'it').xDefault, '/it/')
+    assert.equal(hreflangLinks(alternates, 'fr').xDefault, undefined)
 })
