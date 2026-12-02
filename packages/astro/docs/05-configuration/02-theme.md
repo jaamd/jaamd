@@ -6,9 +6,9 @@ description: The Shiki theme of the code blocks, one or a light and dark pair.
 
 The [Shiki](https://shiki.style/themes) theme of the code blocks.
 
-| Type                                        | Default                       |
-| ------------------------------------------- | ----------------------------- |
-| `string \| { light: string; dark: string }` | `markdown.shikiConfig` as set |
+| Type                                        | Default                                     |
+| ------------------------------------------- | ------------------------------------------- |
+| `string \| { light: string; dark: string }` | `github-light`, or `markdown.shikiConfig`'s |
 
 ## Use cases
 
@@ -29,7 +29,9 @@ The code follows the page's dark mode: see
 
 ### Astro's own setting
 
-Leave it unset: `markdown.shikiConfig` stays as configured.
+Leave it unset. A `markdown.shikiConfig` you set stays as configured; Astro's
+untouched default, `github-dark`, becomes `github-light`, which suits JAAMD's
+light pages.
 
 ## Limits
 

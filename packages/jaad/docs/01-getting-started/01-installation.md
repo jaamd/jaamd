@@ -43,8 +43,8 @@ npm create @jaamd@latest -- --here --template docs
 ```
 
 npm passes the options on after `--`; pnpm, yarn and bun need no `--`. Without
-a terminal, as in CI, the command needs a directory or `--here`, `--title`, and
-`--install` or `--no-install`.
+a terminal, as in CI, the command needs a directory or `--here`, `--template`,
+`--title`, and `--install` or `--no-install`.
 
 `--here` keeps the existing `package.json` and Markdown files. It writes nothing
 when the project's Astro or content configuration has to be merged by hand:

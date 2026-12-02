@@ -33,7 +33,7 @@ interface BlogPageProps {
     /** The code of the page's language; the site's `lang` for a blog in one. */
     locale: string
     /** The page in each of the blog's languages, for a language switcher.
-     *  Empty for a blog in one language. */
+     *  Empty for a blog without language directories. */
     alternates: LocaleAlternate[]
     /** The blog's index, its first page. */
     indexHref: string

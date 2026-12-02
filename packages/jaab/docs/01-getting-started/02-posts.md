@@ -37,6 +37,7 @@ tags: [jaab, release]
 | `title`          | no       | otherwise the first `#` heading of the file                           |
 | `description`    | no       | in the index, the feed and the page's metadata                        |
 | `tags`           | no       | in the metadata and the feed only: never shown on the page            |
+| `keywords`       | no       | in the page's metadata only, beside the tags                          |
 | `authors`        | no       | keys of the site's `authors`, names, or `{ name, url }`               |
 | `aliases`        | no       | old addresses of the post, each redirected to it                      |
 | `lastUpdated`    | no       | shown as "Updated" at the end of the post                             |

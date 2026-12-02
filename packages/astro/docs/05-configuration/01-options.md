@@ -15,7 +15,7 @@ jaamd({
 
 | Option                                       | Type               | Default            | What it does                            |
 | -------------------------------------------- | ------------------ | ------------------ | --------------------------------------- |
-| [`theme`](02-theme.md)                       | `string \| object` | Astro's            | The Shiki theme of the code blocks      |
+| [`theme`](02-theme.md)                       | `string \| object` | `github-light`     | The Shiki theme of the code blocks      |
 | [`selector`](03-selector.md)                 | `string`           | `".jaamd-content"` | The elements the client script enhances |
 | [`defaultVariables`](04-defaultVariables.md) | `boolean`          | `true`             | The default CSS variables on every page |
 | [`features`](05-features.md)                 | `object`           | all on             | The features to turn off                |

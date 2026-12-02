@@ -346,15 +346,12 @@ test('ui overrides name strings JAAD has, in a locale code', () => {
     }, /ui\.italiano/)
 })
 
-test('the ui page lists every key JAAD shows, with its English text', () => {
+test('the ui page lists every key JAAD and JAAB show, with its English text', () => {
     const page = readFileSync(new URL('../../docs/03-configuration/26-ui.md', import.meta.url), 'utf8')
     const listed = [...page.matchAll(/^ {4}"?([\w.]+)"?: "(.*)",$/gm)].map(([, key, text]) => {
         return [key, text]
     })
-    const shown = Object.entries(ENGLISH_UI).filter(([key]) => {
-        return !key.startsWith('blog.')
-    })
-    assert.deepEqual(listed, shown)
+    assert.deepEqual(listed, Object.entries(ENGLISH_UI))
 })
 
 test('a link is a path or an http(s), mailto or tel URL', () => {

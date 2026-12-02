@@ -43,8 +43,6 @@ shared by both: see [Docs and a blog](../01-getting-started/01-installation.md#d
 | [`lang`](../../../jaad/docs/03-configuration/04-lang.md)               | The language                               |
 | [`logo`](../../../jaad/docs/03-configuration/05-logo.md)               | An image in place of the site name         |
 | [`homeLink`](../../../jaad/docs/03-configuration/06-homeLink.md)       | Where the site name leads                  |
-| [`site`](../../../jaad/docs/03-configuration/07-site.md)               | The public URL: the feed needs it          |
-| [`base`](../../../jaad/docs/03-configuration/08-base.md)               | The path the site is served below          |
 | [`nav`](../../../jaad/docs/03-configuration/14-nav.md)                 | Text links in the header                   |
 | [`social`](../../../jaad/docs/03-configuration/15-social.md)           | Icon links in the header                   |
 | [`footer`](../../../jaad/docs/03-configuration/16-footer.md)           | The footer, with `:feed` for the feed link |
@@ -55,7 +53,14 @@ shared by both: see [Docs and a blog](../01-getting-started/01-installation.md#d
 | [`appearance`](../../../jaad/docs/03-configuration/24-appearance.md)   | Light, dark, or the reader's choice        |
 | [`tailwind`](../../../jaad/docs/03-configuration/25-tailwind.md)       | Tailwind in your pages and styles          |
 | [`ui`](../../../jaad/docs/03-configuration/26-ui.md)                   | The interface strings, per language        |
-| [`astro`](../../../jaad/docs/03-configuration/27-astro.md)             | Astro options of your own                  |
+
+## Astro options
+
+[`site`](../../../jaad/docs/03-configuration/07-site.md), the public URL the
+feed needs, [`base`](../../../jaad/docs/03-configuration/08-base.md) and
+[`astro`](../../../jaad/docs/03-configuration/27-astro.md) set up Astro. On a
+blog alone, they go in `jaab.config.ts`. Beside JAAD, `site` and `base` go in
+`astro.config.mjs`'s `defineConfig`, with the rest of Astro's own options.
 
 Colours, fonts and widths are CSS custom properties in `src/jaamd.css`, as in
 JAAD: see [Styles](../../../jaad/docs/02-guides/04-styles.md).

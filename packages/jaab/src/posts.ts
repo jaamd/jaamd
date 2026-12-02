@@ -169,7 +169,7 @@ export async function getIntro(locale: string = config.defaultLocale): Promise<I
 
 /** Where a page of the blog is in each of its languages: a post's
  *  translation, else that language's index; for an index, the others'.
- *  Empty for a blog in one language, which has no switcher. */
+ *  Empty for a blog without language directories, which has no switcher. */
 export async function getAlternates(post: BlogPost | null): Promise<LocaleAlternate[]> {
     // Every language has its index, so an index always has its counterpart.
     if (post === null) {

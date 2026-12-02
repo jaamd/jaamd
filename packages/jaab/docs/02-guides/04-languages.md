@@ -19,8 +19,8 @@ blog/
     2026-11-22-hello.md         → /it/hello/
 ```
 
-Nothing needs configuring. With one language, or with no language directory at
-all, nothing changes.
+Nothing needs configuring. Without language directories, or with a lone one
+that `lang` does not name, nothing changes: see below.
 
 ## Detection
 

@@ -8,6 +8,7 @@ To start a project, alone or beside JAAD's docs:
 
 ```bash
 npm create @jaamd@latest -- --template blog
+npm create @jaamd@latest -- --template docs-blog
 ```
 
 To add it to one you have, install it with Astro and write three files:
