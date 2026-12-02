@@ -7,6 +7,7 @@ import { readPostFiles } from '../../src/model/frontmatter.ts'
 import {
     comparePosts,
     formatPostDay,
+    isBuiltPath,
     pageCount,
     pagePosts,
     parsePostDate,
@@ -184,6 +185,33 @@ test("each language's posts are read with it, and its own index.md is no post", 
     } finally {
         rmSync(root, { recursive: true, force: true })
     }
+})
+
+test('a language left out of a pinned list, and hidden entries, are not read', () => {
+    const root = mkdtempSync(join(tmpdir(), 'jaab-posts-'))
+    try {
+        const files = ['blog/en/hello.md', 'blog/en/.drafts/draft.md', 'blog/fr/index.md', 'blog/fr/bonjour.md']
+        for (const file of files) {
+            mkdirSync(dirname(join(root, file)), { recursive: true })
+            writeFileSync(join(root, file), '---\ndate: 2026-11-22\n---\n')
+        }
+
+        const posts = readPostFiles(join(root, 'blog'), root, ['en', 'it'])
+        assert.deepEqual(
+            posts.map(({ file }) => {
+                return file
+            }),
+            ['blog/en/hello.md'],
+        )
+    } finally {
+        rmSync(root, { recursive: true, force: true })
+    }
+})
+
+test('a blog in one language builds every path, a localised one its languages only', () => {
+    assert.equal(isBuiltPath('fr/bonjour.md', []), true)
+    assert.equal(isBuiltPath('it/ciao.md', ['en', 'it']), true)
+    assert.equal(isBuiltPath('fr/bonjour.md', ['en', 'it']), false)
 })
 
 const LOCALES: PostLocales = { defaultLocale: 'en', prefixed: ['it'] }

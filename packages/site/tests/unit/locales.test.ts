@@ -256,6 +256,15 @@ test('hidden entries, such as .DS_Store, are no part of the tree', () => {
     }
 })
 
+test('a locale directory with hidden pages only is not detected', () => {
+    const dir = docsTree(['en/01-a.md', 'it/.drafts/01-a.md'])
+    try {
+        assert.deepEqual(detectLocales(dir, 'en'), ['en'])
+    } finally {
+        rmSync(dir, { recursive: true })
+    }
+})
+
 test('a localised tree with a matching lang passes', () => {
     const dir = docsTree(['en/01-a.md', 'it/01-a.md'])
     try {

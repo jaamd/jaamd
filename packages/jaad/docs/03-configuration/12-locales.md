@@ -19,6 +19,9 @@ own: see [Languages](../02-guides/01-languages.md).
 locales: ['en', 'it'],
 ```
 
+Only the listed languages are built. A language directory left out, such as a
+translation still under way in `fr/`, stays unpublished, with its pages.
+
 ### Directories that look like languages
 
 A chapter named `it/` or `ar/` on a site in one language would be read as a

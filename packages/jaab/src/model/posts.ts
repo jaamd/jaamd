@@ -52,6 +52,16 @@ export function splitPostLocale(path: string, locales: string[]): { locale: stri
     return { locale: first, path: path.slice(slash + 1) }
 }
 
+/** Whether a path below `blogDir` is built. A localised blog builds its
+ *  listed languages only: a directory left out of a pinned `locales`, such as
+ *  a translation under way, stays unpublished. */
+export function isBuiltPath(path: string, locales: string[]): boolean {
+    if (locales.length === 0) {
+        return true
+    }
+    return splitPostLocale(path, locales).locale !== undefined
+}
+
 /** The day of a date, as `2026-11-22`, in UTC. */
 export function isoDay(date: Date): string {
     return date.toISOString().slice(0, 10)

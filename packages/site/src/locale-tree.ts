@@ -1,6 +1,7 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { z } from 'astro/zod'
+import { isHidden } from './disk.ts'
 import { isLocale } from './locales.ts'
 
 /** The `locales` option of a package with a localised tree: only when
@@ -11,6 +12,9 @@ export const localesOption = z
 
 function hasMarkdown(dir: string): boolean {
     return readdirSync(dir, { withFileTypes: true }).some((entry) => {
+        if (isHidden(entry.name)) {
+            return false
+        }
         return entry.isDirectory() ? hasMarkdown(join(dir, entry.name)) : entry.name.endsWith('.md')
     })
 }
@@ -68,8 +72,8 @@ export function validateLocaleTree(docsDir: string, locales: string[], lang: str
 
     const strays = readdirSync(docsDir, { withFileTypes: true })
         .filter((entry) => {
-            const hidden = entry.name.startsWith('.')
-            return !hidden && !(entry.isDirectory() && isLocale(entry.name))
+            const localeDirectory = entry.isDirectory() && isLocale(entry.name)
+            return !isHidden(entry.name) && !localeDirectory
         })
         .map((entry) => {
             return entry.name

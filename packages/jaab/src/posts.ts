@@ -13,7 +13,7 @@ import { oncePerBuild } from '@jaamd/site/runtime.ts'
 import { getCollection } from 'astro:content'
 import config from 'virtual:jaab/config'
 import { withoutTitle } from './model/html.ts'
-import { comparePosts, isoDay, splitPostLocale, writtenDay } from './model/posts.ts'
+import { comparePosts, isBuiltPath, isoDay, splitPostLocale, writtenDay } from './model/posts.ts'
 import { BLOG_LOCALES, blogLocales, blogUrls } from './runtime.ts'
 import { blogFileHref, blogPageHref, indexPageHref, localisedPath } from './urls.ts'
 
@@ -120,7 +120,11 @@ function toPost(entry: PostEntry): BlogPost {
  *  language: the order of that language's index. */
 async function readPosts(): Promise<BlogPost[]> {
     const entries = (await getCollection('blogPosts' as never)) as unknown as PostEntry[]
-    const posts = entries.map(toPost)
+    const posts = entries
+        .filter((entry) => {
+            return isBuiltPath(entry.id, BLOG_LOCALES)
+        })
+        .map(toPost)
 
     return blogLocales().flatMap((locale) => {
         const own = posts

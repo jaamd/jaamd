@@ -7,6 +7,7 @@ import type { AstroIntegration } from 'astro'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { isHidden } from '@jaamd/site/disk.ts'
 import { installLinkPlugin } from '@jaamd/site/link-plugins.ts'
 import { prefixedLocales } from '@jaamd/site/locales.ts'
 import { setupRedirects } from '@jaamd/site/redirects.ts'
@@ -73,6 +74,10 @@ function readDocsTrees(
         for (const entry of readdirSync(current, { withFileTypes: true }).toSorted((a, b) => {
             return a.name.localeCompare(b.name)
         })) {
+            if (isHidden(entry.name)) {
+                continue
+            }
+
             const file = join(current, entry.name)
             if (entry.isDirectory()) {
                 visit(root, file)

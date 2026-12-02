@@ -177,6 +177,36 @@ describe('a blog in two languages beside docs in one', () => {
     before(async () => {
         const root = project({
             ...BILINGUAL_BLOG,
+describe('a language left out of a pinned list', () => {
+    let site
+
+    before(async () => {
+        const root = project({
+            'blog/en/2026-11-20-hello.md': post('Hello', '2026-11-20'),
+            'blog/it/2026-11-20-hello.md': post('Ciao', '2026-11-20'),
+            // A translation under way: unlisted, so unpublished, its index and posts alike.
+            'blog/fr/index.md': '# Notes\n',
+            'blog/fr/2026-11-20-hello.md': post('Bonjour', '2026-11-20'),
+            // Hidden, as the collections leave it: an undated draft stops nothing.
+            'blog/en/.drafts/draft.md': '# Draft\n',
+        })
+        const options = { title: 'Blog', lang: 'en', routeBase: '/blog', locales: ['en', 'it'] }
+        await build(inline(root, jaab(options), { site: SITE }))
+        site = built(root)
+    })
+
+    test('builds the listed languages only', () => {
+        assert.deepEqual(listed(site.read('blog/index.html')), ['/blog/hello/'])
+        assert.deepEqual(listed(site.read('blog/it/index.html')), ['/blog/it/hello/'])
+        assert.ok(
+            !site.files.some((file) => {
+                return file.startsWith('/blog/fr/') || file.includes('draft')
+            }),
+            'an unlisted language or a hidden draft was built',
+        )
+    })
+})
+
             'src/content.config.ts': BOTH_COLLECTIONS,
             'docs/01-intro.md': '# Intro\n\nThe docs open here.\n',
             'docs/02-guide.md': '# Guide\n\nThe docs.\n',

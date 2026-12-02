@@ -19,6 +19,9 @@ own: see [Languages](../02-guides/04-languages.md).
 locales: ['en', 'it'],
 ```
 
+Only the listed languages are built. A language directory left out, such as a
+translation still under way in `fr/`, stays unpublished, with its posts.
+
 ### Directories that look like languages
 
 Directories of posts named `it/` and `id/` on a blog in one language would be
