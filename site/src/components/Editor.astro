@@ -1,0 +1,105 @@
+---
+import { render } from '../markdown.ts'
+import { previewThemes } from '../preview-styles.ts'
+import { SAMPLE } from '../sample.ts'
+---
+
+<section class="editor-section" aria-label="Try it">
+    <landing-editor class="editor" data-show="preview">
+        {/* Shown on a phone only, where the editor has room for one pane. */}
+        <div class="editor-tabs segmented" role="group" aria-label="Show">
+            <button type="button" data-show="source" aria-pressed="false">
+                Markdown
+            </button>
+            <button type="button" data-show="preview" aria-pressed="true">
+                Preview
+            </button>
+        </div>
+        <div class="editor-pane editor-source">
+            <div class="editor-bar">
+                <label for="source">Markdown</label>
+            </div>
+            <textarea id="source" spellcheck="false" autocomplete="off" set:text={SAMPLE} />
+        </div>
+        <div class="editor-pane editor-preview">
+            <div class="editor-bar">
+                <span>Preview</span>
+                <label class="editor-theme">
+                    <span>Theme</span>
+                    <select id="theme">
+                        {previewThemes.map((theme) => (
+                            <option value={theme.slug} data-mode={theme.mode}>
+                                {theme.name}
+                            </option>
+                        ))}
+                    </select>
+                </label>
+            </div>
+            <article id="preview" class="jaamd-content landing-preview" set:html={render(SAMPLE)} />
+        </div>
+    </landing-editor>
+    <p class="editor-note">Rendered in your browser by JAAMD itself.</p>
+</section>
+
+<script>
+    import { enhance } from '@jaamd/core/client'
+    import { render } from '../markdown.ts'
+
+    class LandingEditor extends HTMLElement {
+        connectedCallback(): void {
+            const preview = this.querySelector<HTMLElement>('#preview')!
+
+            this.#renderOnInput(preview)
+            this.#followTheme(preview)
+            this.#switchPanes()
+        }
+
+        /** The preview follows the source, once per frame. */
+        #renderOnInput(preview: HTMLElement): void {
+            const source = this.querySelector<HTMLTextAreaElement>('#source')!
+            let dispose = enhance(preview)
+            let frame = 0
+
+            source.addEventListener('input', () => {
+                cancelAnimationFrame(frame)
+                frame = requestAnimationFrame(() => {
+                    dispose()
+                    preview.innerHTML = render(source.value)
+                    dispose = enhance(preview)
+                })
+            })
+        }
+
+        #followTheme(preview: HTMLElement): void {
+            const theme = this.querySelector<HTMLSelectElement>('#theme')!
+
+            theme.addEventListener('change', () => {
+                const option = theme.selectedOptions[0]
+                preview.dataset.jaamdTheme = theme.value
+
+                if (option.dataset.mode === 'dark') {
+                    preview.dataset.mode = 'dark'
+                } else {
+                    delete preview.dataset.mode
+                }
+            })
+        }
+
+        /** The phone's tabs: the CSS shows the pane `data-show` names. */
+        #switchPanes(): void {
+            const buttons = this.querySelectorAll<HTMLButtonElement>('.editor-tabs button')
+
+            for (const button of buttons) {
+                button.addEventListener('click', () => {
+                    this.dataset.show = button.dataset.show
+
+                    for (const other of buttons) {
+                        other.setAttribute('aria-pressed', String(other === button))
+                    }
+                })
+            }
+        }
+    }
+
+    customElements.define('landing-editor', LandingEditor)
+</script>

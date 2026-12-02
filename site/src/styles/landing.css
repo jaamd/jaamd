@@ -1,0 +1,546 @@
+/* ── Controls ────────────────────────────────────────────────── */
+
+.icon-button {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--identity-foreground-muted);
+    cursor: pointer;
+}
+
+.icon-button:hover {
+    color: var(--identity-foreground-bright);
+}
+
+.icon-button svg {
+    width: 1.05rem;
+    height: 1.05rem;
+}
+
+/* A copied command shows a check for a moment. */
+.copy-button .copy-done,
+.copy-button[data-copied] .copy-idle {
+    display: none;
+}
+
+.copy-button[data-copied] .copy-done {
+    display: block;
+}
+
+/* A row of buttons where one is chosen: the editor's panes, the package managers, what to build. */
+.segmented {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.375rem;
+}
+
+.segmented button {
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--identity-foreground-muted);
+    font: inherit;
+    font-size: 0.8125rem;
+    cursor: pointer;
+}
+
+.segmented button:hover,
+.segmented button[aria-pressed='true'] {
+    color: var(--identity-foreground-bright);
+}
+
+.segmented button[aria-pressed='true'] {
+    background: var(--identity-surface-hover);
+}
+
+/* ── Hero ────────────────────────────────────────────────────── */
+
+/* Centered, and short enough that the top of the editor shows below it. */
+.hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(76svh - 4.5rem);
+    padding-block: 3rem;
+    text-align: center;
+}
+
+.hero-wordmark {
+    margin: 0;
+    color: var(--identity-foreground-bright);
+    font-family: var(--identity-font-serif);
+    font-size: clamp(3.5rem, 13vw, 7.5rem);
+    font-style: italic;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1;
+}
+
+.hero-rule {
+    width: 3rem;
+    height: 1px;
+    margin-block: 1.75rem 1.5rem;
+    background: var(--identity-foreground-bright);
+}
+
+.hero-tagline {
+    margin: 0 0 1rem;
+    color: var(--identity-foreground-bright);
+    font-family: var(--identity-font-serif);
+    font-size: clamp(1.375rem, 3.5vw, 1.75rem);
+    font-weight: 300;
+}
+
+.hero-lead {
+    max-width: 36rem;
+    margin: 0 0 2.25rem;
+    font-size: 1.0625rem;
+    text-wrap: pretty;
+}
+
+.install {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.625rem;
+    max-width: 100%;
+}
+
+.install-command {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 100%;
+    padding-left: 1rem;
+    border: 1px solid var(--identity-border);
+    border-radius: 10px;
+    background: var(--identity-surface);
+    color: var(--identity-foreground-bright);
+    font-family: var(--identity-font-mono);
+    font-size: 0.9rem;
+}
+
+.install-command code {
+    min-width: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+}
+
+.install-note {
+    color: var(--identity-foreground-muted);
+    font-size: 0.8125rem;
+}
+
+@media (max-width: 40rem) {
+    .hero {
+        min-height: calc(66svh - 4.5rem);
+        padding-block: 2.5rem;
+    }
+
+    .hero-lead {
+        font-size: 1rem;
+    }
+}
+
+/* ── Editor ──────────────────────────────────────────────────── */
+
+.editor-section {
+    padding-bottom: 5rem;
+}
+
+.editor {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: hidden;
+    border: 1px solid var(--identity-border);
+    border-radius: 14px;
+    background: var(--identity-surface);
+    box-shadow: 0 24px 60px -30px color-mix(in oklab, var(--identity-foreground) 12%, transparent);
+    animation: editor-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both;
+}
+
+/* Once, on load: the editor is whole and usable from the start. */
+@keyframes editor-rise {
+    from {
+        opacity: 0.55;
+        transform: translateY(1.125rem);
+    }
+}
+
+.editor-tabs {
+    display: none;
+}
+
+.editor-pane {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.editor-pane + .editor-pane {
+    border-left: 1px solid var(--identity-border);
+}
+
+.editor-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 3rem;
+    padding: 0 0.5rem 0 1rem;
+    border-bottom: 1px solid var(--identity-border);
+    color: var(--identity-foreground-muted);
+    font-size: 0.8125rem;
+}
+
+.editor-theme {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.editor-theme select {
+    min-height: 2rem;
+    padding: 0 0.5rem;
+    border: 1px solid var(--identity-border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--identity-foreground);
+    font: inherit;
+}
+
+#source {
+    flex: 1;
+    min-height: 30rem;
+    margin: 0;
+    padding: 1.25rem;
+    border: 0;
+    resize: none;
+    background: transparent;
+    color: var(--identity-foreground);
+    font-family: var(--identity-font-mono);
+    font-size: 0.85rem;
+    line-height: 1.7;
+    tab-size: 4;
+}
+
+#source:focus-visible {
+    outline-offset: -2px;
+}
+
+.editor-note {
+    margin: 0.875rem 0 0;
+    color: var(--identity-foreground-muted);
+    font-size: 0.8125rem;
+    text-align: center;
+}
+
+/* The preview is JAAMD's: its theme, the site's type. */
+.landing-preview {
+    --jaamd-font-sans: var(--identity-font-sans);
+    --jaamd-font-mono: var(--identity-font-mono);
+    --jaamd-font-size: 1rem;
+
+    flex: 1;
+    min-width: 0;
+    padding: 1.75rem 2rem 2.25rem;
+    background: var(--jaamd-bg);
+    color: var(--jaamd-color-fg);
+}
+
+.landing-preview:not([data-jaamd-theme]),
+.landing-preview[data-jaamd-theme='default'] {
+    --jaamd-bg: var(--identity-surface);
+    --jaamd-color-fg: var(--identity-foreground);
+    --jaamd-color-fg-bright: var(--identity-foreground-bright);
+    --jaamd-color-primary: var(--identity-primary);
+}
+
+/* On a phone, one pane at a time, chosen with the tabs. */
+@media (max-width: 56rem) {
+    .editor {
+        display: block;
+    }
+
+    .editor-pane + .editor-pane {
+        border-left: 0;
+    }
+
+    .editor-tabs {
+        display: flex;
+        border-bottom: 1px solid var(--identity-border);
+    }
+
+    .editor-tabs button {
+        flex: 1;
+        min-height: 2.25rem;
+    }
+
+    .editor[data-show='preview'] .editor-source,
+    .editor[data-show='source'] .editor-preview {
+        display: none;
+    }
+
+    .editor-source .editor-bar {
+        display: none;
+    }
+
+    #source {
+        min-height: 22rem;
+    }
+
+    .landing-preview {
+        padding: 1.25rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .editor {
+        animation: none;
+    }
+}
+
+/* ── What to build ───────────────────────────────────────────── */
+
+.start {
+    padding-block: 3.5rem 4rem;
+    border-top: 1px solid var(--identity-border);
+}
+
+.start h2 {
+    margin: 0 0 0.5rem;
+    color: var(--identity-foreground-bright);
+    font-family: var(--identity-font-serif);
+    font-size: clamp(1.5rem, 3vw, 1.875rem);
+    font-weight: 300;
+    text-align: center;
+    text-wrap: balance;
+}
+
+.start-lead {
+    max-width: 34rem;
+    margin: 0 auto 2.5rem;
+    color: var(--identity-foreground-muted);
+    text-align: center;
+}
+
+start-chooser {
+    display: block;
+}
+
+.start-choices {
+    flex-wrap: wrap;
+    justify-content: center;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto 2rem;
+    border: 1px solid var(--identity-border);
+    border-radius: 12px;
+    background: var(--identity-surface);
+}
+
+.start-choices button {
+    min-height: 2.5rem;
+    padding: 0 1rem;
+    font-size: 0.875rem;
+}
+
+.start-choices button[aria-selected='true'] {
+    background: var(--identity-foreground-bright);
+    color: var(--identity-background);
+}
+
+.start-soon {
+    margin-left: 0.375rem;
+    font-size: 0.625rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    vertical-align: 0.4em;
+}
+
+/* The one command, the first thing a choice shows. */
+.run {
+    max-width: 44rem;
+    margin: 0 auto 3rem;
+    overflow: hidden;
+    border: 1px solid var(--identity-border-dark);
+    border-radius: 12px;
+    background: var(--identity-surface);
+}
+
+.run-bar {
+    border-bottom: 1px solid var(--identity-border);
+}
+
+.run-bar button {
+    min-height: 1.875rem;
+    padding: 0 0.75rem;
+    font-family: var(--identity-font-mono);
+}
+
+.run-line {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding-left: 1.125rem;
+}
+
+/* Each command is written once per package manager; the chooser names the one shown. */
+start-chooser[data-pm='npm'] .run-line:not([data-pm-line='npm']),
+start-chooser[data-pm='pnpm'] .run-line:not([data-pm-line='pnpm']) {
+    display: none;
+}
+
+.run-prompt {
+    flex: none;
+    color: var(--identity-foreground-muted);
+    font-family: var(--identity-font-mono);
+    user-select: none;
+}
+
+.run-line code {
+    flex: 1;
+    min-width: 0;
+    padding-block: 1rem;
+    overflow-x: auto;
+    color: var(--identity-foreground);
+    font-family: var(--identity-font-mono);
+    font-size: 0.9375rem;
+    white-space: nowrap;
+}
+
+.run-line b {
+    color: var(--identity-foreground-bright);
+    font-weight: 600;
+}
+
+.start-body {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+    gap: 3rem;
+    max-width: 62rem;
+    margin-inline: auto;
+}
+
+.start-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.start-text p {
+    max-width: 28rem;
+    margin: 0;
+}
+
+.start-name {
+    color: var(--identity-foreground-bright);
+    font-family: var(--identity-font-serif);
+    font-size: 1.75rem;
+    font-weight: 300;
+    line-height: 1.2;
+}
+
+.start-package {
+    font-family: var(--identity-font-mono);
+    font-size: 1.5rem;
+    font-weight: 400;
+}
+
+.start-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+}
+
+.start-link svg {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+/* One picture fills the frame; two overlap, the second lower and to the right. */
+.start-art {
+    position: relative;
+    min-width: 0;
+    aspect-ratio: 16 / 11;
+}
+
+.start-shot,
+.start-snippet {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border: 1px solid var(--identity-border);
+    border-radius: 10px;
+    background: var(--identity-surface);
+    box-shadow: 0 18px 40px -28px color-mix(in oklab, var(--identity-foreground) 25%, transparent);
+}
+
+.start-art-pair .start-shot:first-child {
+    inset: 0 18% 18% 0;
+}
+
+.start-art-pair .start-shot:last-child {
+    inset: 18% 0 0 18%;
+}
+
+.start-shot img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+}
+
+.start-snippet {
+    inset: 12% 0;
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 1.5rem;
+    overflow-x: auto;
+    color: var(--identity-foreground);
+    font-family: var(--identity-font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.8;
+}
+
+@media (max-width: 56rem) {
+    .start-body {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+    }
+}
+
+@media (max-width: 40rem) {
+    .start-choices {
+        width: auto;
+    }
+
+    .start-choices button {
+        flex: 1 1 auto;
+        padding: 0 0.75rem;
+    }
+
+    .run {
+        margin-bottom: 2rem;
+    }
+
+    .run-line code {
+        padding-block: 0.75rem;
+        font-size: 0.8125rem;
+        line-height: 1.6;
+        white-space: normal;
+    }
+}

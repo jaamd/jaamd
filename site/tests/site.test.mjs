@@ -67,14 +67,52 @@ test('the blog lists each post with its description, and each post leads back to
     assert.equal(post.match(/<title>/g)?.length, 1)
 })
 
-test('the related projects link to the documentation', () => {
-    const related = home().match(/<section class="related"[\s\S]*?<\/section>/)?.[0] ?? ''
+const startSection = () => {
+    return home().match(/<section class="start"[\s\S]*?<\/section>/)?.[0] ?? ''
+}
+
+test('each thing to build names its project and links to its documentation', () => {
+    const start = startSection()
     for (const name of ['@jaamd/astro', 'JAAD', 'JAAB', '@jaamd/react']) {
-        assert.match(related, new RegExp(`>${name}<`))
+        assert.match(start, new RegExp(`>${name}<`))
     }
-    assert.match(related, /href="https:\/\/docs\.jaamd\.org\/jaamd"/)
-    assert.match(related, /href="https:\/\/docs\.jaamd\.org\/jaad"/)
-    assert.match(related, /href="https:\/\/docs\.jaamd\.org\/jaab"/)
+    assert.match(start, /href="https:\/\/docs\.jaamd\.org\/jaamd"/)
+    assert.match(start, /href="https:\/\/docs\.jaamd\.org\/jaad"/)
+    assert.match(start, /href="https:\/\/docs\.jaamd\.org\/jaab"/)
+})
+
+test('each thing to build starts with one command, for npm and for pnpm', () => {
+    const commands = [...startSection().matchAll(/data-copy="([^"]+)"/g)].map((match) => {
+        return match[1]
+    })
+
+    assert.deepEqual(commands, [
+        'npm create @jaamd@latest my-docs -- --template docs',
+        'pnpm create @jaamd my-docs --template docs',
+        'npm create @jaamd@latest my-blog -- --template blog',
+        'pnpm create @jaamd my-blog --template blog',
+        'npm create @jaamd@latest my-site -- --template docs-blog',
+        'pnpm create @jaamd my-site --template docs-blog',
+        'npx astro add @jaamd/astro',
+        'pnpm astro add @jaamd/astro',
+    ])
+})
+
+test('without scripts, the docs show first and the other choices are hidden', () => {
+    const start = startSection()
+    const selected = [...start.matchAll(/id="start-tab-([^"]+)"[^>]*aria-selected="true"/g)].map((match) => {
+        return match[1]
+    })
+    const panels = [...start.matchAll(/<div class="start-panel"[^>]*>/g)].map((match) => {
+        return match[0]
+    })
+
+    assert.deepEqual(selected, ['docs'])
+    assert.equal(panels.length, 5)
+    assert.doesNotMatch(panels[0], /\shidden/)
+    for (const panel of panels.slice(1)) {
+        assert.match(panel, /\shidden/)
+    }
 })
 
 test('llms.txt points agents at the documentation', () => {
