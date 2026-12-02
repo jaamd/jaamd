@@ -43,7 +43,19 @@ import { SAMPLE } from '../sample.ts'
 
 <script>
     import { enhance } from '@jaamd/core/client'
-    import { render } from '../markdown.ts'
+
+    type Render = (typeof import('../markdown.ts'))['render']
+
+    // The build rendered the sample: the Markdown pipeline, the bulk of the
+    // page's script, loads only once someone is about to edit.
+    let loadingRender: Promise<Render> | null = null
+
+    function loadRender(): Promise<Render> {
+        loadingRender ??= import('../markdown.ts').then((module) => {
+            return module.render
+        })
+        return loadingRender
+    }
 
     class LandingEditor extends HTMLElement {
         connectedCallback(): void {
@@ -60,9 +72,18 @@ import { SAMPLE } from '../sample.ts'
             let dispose = enhance(preview)
             let frame = 0
 
+            source.addEventListener(
+                'focus',
+                () => {
+                    void loadRender()
+                },
+                { once: true },
+            )
+
             source.addEventListener('input', () => {
                 cancelAnimationFrame(frame)
-                frame = requestAnimationFrame(() => {
+                frame = requestAnimationFrame(async () => {
+                    const render = await loadRender()
                     dispose()
                     preview.innerHTML = render(source.value)
                     dispose = enhance(preview)
