@@ -156,6 +156,9 @@
 }
 
 .editor {
+    /* Inside the 1px border: what `overflow: hidden` clips the panes to. */
+    --editor-inner-radius: calc(14px - 1px);
+
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     overflow: hidden;
@@ -222,6 +225,8 @@
     margin: 0;
     padding: 1.25rem;
     border: 0;
+    /* The editor's corner, so the focus ring follows its curve rather than being clipped there. */
+    border-bottom-left-radius: var(--editor-inner-radius);
     resize: none;
     background: transparent;
     color: var(--identity-foreground);
@@ -231,6 +236,7 @@
     tab-size: 4;
 }
 
+/* Inside the textarea: the editor clips anything outside it. */
 #source:focus-visible {
     outline-offset: -2px;
 }
@@ -292,8 +298,10 @@
         display: none;
     }
 
+    /* Full width on a phone: both bottom corners are the editor's. */
     #source {
         min-height: 22rem;
+        border-bottom-right-radius: var(--editor-inner-radius);
     }
 
     .landing-preview {
