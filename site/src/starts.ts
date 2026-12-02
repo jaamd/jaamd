@@ -2,13 +2,7 @@ import type { ImageMetadata } from 'astro'
 import jaabIndex from './assets/landing/jaab-index-catppuccin.png'
 import jaabPost from './assets/landing/jaab-post-catppuccin-dark.png'
 import jaadDocs from './assets/landing/jaad-docs-gruvbox.png'
-import {
-    type CommandLine,
-    type PackageManager,
-    astroAddCommand,
-    createCommand,
-    forEachPackageManager,
-} from './commands.ts'
+import { type CommandLine, type PackageManager, astroAddCommand, createCommand, byPackageManager } from './commands.ts'
 
 interface Shot {
     src: ImageMetadata
@@ -54,7 +48,7 @@ export const STARTS: Start[] = [
         name: 'JAAD',
         what: 'A documentation site from a folder of markdown, with search and languages.',
         link: { label: DOCUMENTATION, href: 'https://docs.jaamd.org/jaad' },
-        commands: forEachPackageManager((pm) => {
+        commands: byPackageManager((pm) => {
             return createCommand(pm, 'docs', 'my-docs')
         }),
         shots: [JAAD_DOCS],
@@ -65,7 +59,7 @@ export const STARTS: Start[] = [
         name: 'JAAB',
         what: 'A blog from a folder of markdown, on the same base as JAAD. Each post is a file with a date.',
         link: { label: DOCUMENTATION, href: 'https://docs.jaamd.org/jaab' },
-        commands: forEachPackageManager((pm) => {
+        commands: byPackageManager((pm) => {
             return createCommand(pm, 'blog', 'my-blog')
         }),
         shots: [{ src: jaabIndex, alt: 'The index of a JAAB blog in the Catppuccin theme' }],
@@ -76,7 +70,7 @@ export const STARTS: Start[] = [
         name: 'JAAD + JAAB',
         what: 'Docs at the root and a blog at /blog, with one header, one footer and one theme.',
         link: { label: DOCUMENTATION, href: 'https://docs.jaamd.org/jaab' },
-        commands: forEachPackageManager((pm) => {
+        commands: byPackageManager((pm) => {
             return createCommand(pm, 'docs-blog', 'my-site')
         }),
         shots: [JAAD_DOCS, { src: jaabPost, alt: 'A JAAB post in Catppuccin Mocha' }],
@@ -87,7 +81,7 @@ export const STARTS: Start[] = [
         name: '@jaamd/astro',
         what: 'JAAMD as an Astro integration, with a component to wrap the markdown of the site you already have.',
         link: { label: DOCUMENTATION, href: 'https://docs.jaamd.org/jaamd' },
-        commands: forEachPackageManager(astroAddCommand),
+        commands: byPackageManager(astroAddCommand),
         snippet: ASTRO_SNIPPET,
     },
     {

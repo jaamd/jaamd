@@ -43,6 +43,7 @@ import { SAMPLE } from '../sample.ts'
 
 <script>
     import { enhance } from '@jaamd/core/client'
+    import { pressOnly } from '../pressed.ts'
 
     type Render = (typeof import('../markdown.ts'))['render']
 
@@ -58,7 +59,15 @@ import { SAMPLE } from '../sample.ts'
     }
 
     class LandingEditor extends HTMLElement {
+        /** Moving the element in the page connects it again: its listeners stay. */
+        #setUp = false
+
         connectedCallback(): void {
+            if (this.#setUp) {
+                return
+            }
+            this.#setUp = true
+
             const preview = this.querySelector<HTMLElement>('#preview')!
 
             this.#renderOnInput(preview)
@@ -97,6 +106,7 @@ import { SAMPLE } from '../sample.ts'
 
             const apply = () => {
                 const option = theme.selectedOptions[0]
+
                 preview.dataset.jaamdTheme = theme.value
 
                 if (option.dataset.mode === 'dark') {
@@ -117,10 +127,9 @@ import { SAMPLE } from '../sample.ts'
             for (const button of buttons) {
                 button.addEventListener('click', () => {
                     this.dataset.show = button.dataset.show
-
-                    for (const other of buttons) {
-                        other.setAttribute('aria-pressed', String(other === button))
-                    }
+                    pressOnly(buttons, (other) => {
+                        return other === button
+                    })
                 })
             }
         }

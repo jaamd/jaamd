@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { TEMPLATES } from '../../packages/create/templates.mjs'
 import { allCss, brokenLinks, readBuilt } from '../../tests/dist.mjs'
 
 const DIST = fileURLToPath(new URL('../dist', import.meta.url))
@@ -96,6 +97,49 @@ test('each thing to build starts with one command, for npm and for pnpm', () => 
         'npx astro add @jaamd/astro',
         'pnpm astro add @jaamd/astro',
     ])
+})
+
+test("each command names a template of @jaamd/create, and that template's default directory", () => {
+    const creates = [...startSection().matchAll(/data-copy="[^"]*create @jaamd\S* (\S+) (?:-- )?--template (\S+)"/g)]
+    assert.ok(creates.length > 0, 'the landing offers no create command')
+
+    for (const [command, dir, template] of creates) {
+        assert.ok(Object.hasOwn(TEMPLATES, template), `${command}: no template ${template}`)
+        assert.equal(dir, TEMPLATES[template].dir, command)
+    }
+})
+
+test('each tab controls a panel that exists', () => {
+    const start = startSection()
+    const controlled = [...start.matchAll(/role="tab"[^>]*aria-controls="([^"]+)"/g)].map((match) => {
+        return match[1]
+    })
+    const panelIds = [...start.matchAll(/<div class="start-panel"[^>]*\sid="([^"]+)"/g)].map((match) => {
+        return match[1]
+    })
+
+    assert.ok(controlled.length > 0, 'the landing has no tabs')
+    assert.deepEqual(controlled, panelIds)
+})
+
+test('without scripts, the editor shows the pane its pressed button names', () => {
+    const editor = home().match(/<landing-editor\b[^>]*>/)?.[0] ?? ''
+    const shown = editor.match(/\sdata-show="([^"]+)"/)?.[1]
+
+    const tabs = home().match(/<div class="editor-tabs[\s\S]*?<\/div>/)?.[0] ?? ''
+    const pressed = [...tabs.matchAll(/<button\b[^>]*>/g)]
+        .map((match) => {
+            return match[0]
+        })
+        .filter((button) => {
+            return button.includes('aria-pressed="true"')
+        })
+        .map((button) => {
+            return button.match(/\sdata-show="([^"]+)"/)?.[1]
+        })
+
+    assert.ok(shown, 'the editor shows no pane')
+    assert.deepEqual(pressed, [shown])
 })
 
 test('without scripts, the docs show first and the other choices are hidden', () => {

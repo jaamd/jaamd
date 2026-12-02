@@ -19,9 +19,7 @@ export function commandText(command: CommandLine): string {
 }
 
 /** One command per package manager. */
-export function forEachPackageManager(
-    commandFor: (pm: PackageManager) => CommandLine,
-): Record<PackageManager, CommandLine> {
+export function byPackageManager(commandFor: (pm: PackageManager) => CommandLine): Record<PackageManager, CommandLine> {
     return {
         npm: commandFor('npm'),
         pnpm: commandFor('pnpm'),
