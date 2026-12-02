@@ -70,10 +70,11 @@ import { SAMPLE } from '../sample.ts'
             })
         }
 
+        /** Also on load: a browser may restore the last choice without a `change`. */
         #followTheme(preview: HTMLElement): void {
             const theme = this.querySelector<HTMLSelectElement>('#theme')!
 
-            theme.addEventListener('change', () => {
+            const apply = () => {
                 const option = theme.selectedOptions[0]
                 preview.dataset.jaamdTheme = theme.value
 
@@ -82,7 +83,10 @@ import { SAMPLE } from '../sample.ts'
                 } else {
                     delete preview.dataset.mode
                 }
-            })
+            }
+
+            apply()
+            theme.addEventListener('change', apply)
         }
 
         /** The phone's tabs: the CSS shows the pane `data-show` names. */

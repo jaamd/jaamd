@@ -33,6 +33,11 @@
     display: block;
 }
 
+/* Inside the button: it sits against the edge of a box that would clip or cross the ring. */
+.copy-button:focus-visible {
+    outline-offset: -2px;
+}
+
 /* A row of buttons where one is chosen: the editor's panes, the package managers, what to build. */
 .segmented {
     display: flex;
@@ -514,10 +519,11 @@ start-chooser[data-pm='pnpm'] .run-line:not([data-pm-line='pnpm']) {
 .start-snippet {
     inset: 12% 0;
     display: flex;
-    align-items: center;
+    /* Centred while it fits; from the top, scrolling, when it does not. */
+    align-items: safe center;
     margin: 0;
     padding: 1.5rem;
-    overflow-x: auto;
+    overflow: auto;
     color: var(--identity-foreground);
     font-family: var(--identity-font-mono);
     font-size: 0.8125rem;
@@ -534,6 +540,15 @@ start-chooser[data-pm='pnpm'] .run-line:not([data-pm-line='pnpm']) {
 @media (max-width: 40rem) {
     .start-choices {
         width: auto;
+    }
+
+    /* Too narrow for the frame: the snippet takes the height it needs. */
+    .start-art:has(.start-snippet) {
+        aspect-ratio: auto;
+    }
+
+    .start-snippet {
+        position: static;
     }
 
     .start-choices button {
