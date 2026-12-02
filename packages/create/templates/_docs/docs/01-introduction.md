@@ -1,3 +1,5 @@
 # Introduction
 
 Write markdown in `docs/`. The first page opens at `/`; numbers set the order and are stripped from later URLs, folders become chapters, and the first heading becomes the page title.
+
+`npx jaad new "Title of the page"` writes the next one.

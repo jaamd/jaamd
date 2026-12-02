@@ -57,6 +57,11 @@ Nothing needs changing. A blog of [JAAB](https://docs.jaamd.org/jaab) beside
 the docs can now be in several languages: see its
 [Upgrading](https://docs.jaamd.org/jaab/upgrading) page.
 
+### Adding a page
+
+`npx jaad new "Title"` writes a page numbered after the last of its folder:
+see [Adding a page](01-getting-started/02-pages.md#adding-a-page).
+
 ### Languages of their own
 
 The docs are built in their own languages, the directories under `docs/`, even

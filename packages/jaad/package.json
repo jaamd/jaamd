@@ -19,7 +19,11 @@
         "url": "git+https://github.com/jaamd/jaamd.git",
         "directory": "packages/jaad"
     },
+    "bin": {
+        "jaad": "./bin/jaad.mjs"
+    },
     "files": [
+        "bin",
         "index.ts",
         "site.ts",
         "src",

@@ -93,11 +93,16 @@ describe('a project that installed the published tarball', () => {
         writeFileSync(join(project, 'src/entries.ts'), ENTRIES)
 
         run('npm', ['install', '--no-audit', '--no-fund'], project)
+        run('npx', ['jaad', 'new', 'Written by the bin'], project)
         run('npx', ['astro', 'build'], project)
         built = snapshot(join(project, 'dist'))
     })
 
     after(cleanupTemporaryDirectories)
+
+    test('jaad new writes a page the build publishes', () => {
+        assert.match(built.read('written-by-the-bin/index.html'), /<title>Written by the bin \| Consumer Test<\/title>/)
+    })
 
     test('the published sources type-check under strictest', () => {
         run('npx', ['tsc', '--noEmit'], project)

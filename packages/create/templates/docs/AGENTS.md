@@ -32,6 +32,8 @@ into this project.
 
 ## Writing pages
 
+- `npx jaad new "Title of the page"` writes the next numbered page in `docs/`;
+  `--chapter guides` puts it in that chapter, made when missing.
 - A numeric prefix sets the order and is stripped from the URL:
   `02-guide.md` becomes `/guide/`.
 - A folder becomes a chapter. Only one level of nesting is supported,

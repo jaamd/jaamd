@@ -33,6 +33,24 @@ previous and next links.
 Invalid nesting and duplicate paths stop the build and name the conflicting
 files.
 
+## Adding a page
+
+`jaad new` writes one, numbered after the last page or chapter of its folder,
+with its title as the heading:
+
+```bash
+npx jaad new "Deployment"
+npx jaad new "Themes" --chapter guides
+```
+
+`--chapter` finds a chapter by its name in the URL, `guides` for
+`02-guides/`, and makes the next one when there is none. It writes in `docs/`
+and does not read the config: pass another
+[`docsDir`](../03-configuration/09-docsDir.md), or a section's `dir`, as
+`--docs-dir`. In docs of several [languages](../02-guides/01-languages.md),
+pass the page's as `--lang it`. It refuses a title that would take the URL of
+a page already in the folder.
+
 ## The opening page
 
 The file that sorts first opens the documentation at
