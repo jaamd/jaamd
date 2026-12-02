@@ -30,12 +30,7 @@ export function readPostFiles(dir: string, root: string, locales: string[] = [])
                 continue
             }
 
-            files.push({
-                file: relative(root, file),
-                ...(locale === undefined ? {} : { locale }),
-                slug,
-                data: readFrontmatter(readFileSync(file, 'utf8')),
-            })
+            files.push({ file: relative(root, file), locale, slug, data: readFrontmatter(readFileSync(file, 'utf8')) })
         }
     }
     visit(dir)

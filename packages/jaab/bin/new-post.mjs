@@ -51,27 +51,35 @@ export function parseArgs(args) {
     return { title, dir, lang, blogDir }
 }
 
-/** The language directories below `blogDir`, as written on disk. */
-function languageDirs(blogDir) {
+/** The language directories below `blogDir`, as written on disk, and
+ *  whether the blog has the shape of a localised one: every visible entry a
+ *  language directory. The config, which says so, is not read. */
+function languageTree(blogDir) {
     if (!existsSync(blogDir)) {
-        return []
+        return { languages: [], localised: false }
     }
-    return readdirSync(blogDir, { withFileTypes: true })
+
+    const entries = readdirSync(blogDir, { withFileTypes: true }).filter((entry) => {
+        return !entry.name.startsWith('.')
+    })
+    const languages = entries
         .filter((entry) => {
             return entry.isDirectory() && LOCALE.test(entry.name)
         })
         .map((entry) => {
             return entry.name
         })
+
+    return { languages, localised: languages.length > 0 && languages.length === entries.length }
 }
 
-/** Where the post goes: `blogDir`, or its directory for `lang`. Two language
- *  directories make the blog localised, as the build reads it; there, a post
- *  needs its language, which only the config knows by default. */
+/** Where the post goes: `blogDir`, or its directory for `lang`. In a
+ *  localised blog, a post outside the language directories stops the build,
+ *  so it needs its language. */
 function postDir(blogDir, lang) {
-    const languages = languageDirs(blogDir)
+    const { languages, localised } = languageTree(blogDir)
     if (lang === null) {
-        if (languages.length >= 2) {
+        if (localised) {
             throw new Error(`the blog is in ${languages.join(', ')}. Add --lang with the post's language.`)
         }
         return blogDir

@@ -36,7 +36,7 @@ export const collections = {
             /** Old addresses, redirected to the post. */
             aliases: z.array(z.string()).default([]),
             /** Pairs translations whose file names differ. */
-            translationKey: z.string().optional(),
+            translationKey: z.string().min(1).optional(),
         }),
     }),
     blogIndex: defineCollection({

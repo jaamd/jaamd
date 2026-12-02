@@ -212,3 +212,100 @@ describe('a blog in two languages beside docs in one', () => {
         ])
     })
 })
+
+// Astro's base, no trailing slash, and pages built as files.
+describe('a blog in two languages at the root, below a base', () => {
+    let site
+
+    before(async () => {
+        const root = project({
+            'blog/en/index.md': '# Notes\n',
+            'blog/it/index.md': '# Note\n',
+            'blog/en/2026-11-20-hello.md': post('Hello', '2026-11-20', 'aliases: [old]\n'),
+            'blog/en/2026-11-19-other.md': '---\ndate: 2026-11-19\n---\n\nSee [hello](2026-11-20-hello.md).\n',
+            'blog/it/2026-11-20-hello.md': post('Ciao', '2026-11-20', 'aliases: [vecchio]\n'),
+        })
+        await build(
+            inline(root, jaab({ title: 'Blog', lang: 'en' }), {
+                site: SITE,
+                base: '/sub',
+                trailingSlash: 'never',
+                build: { format: 'file' },
+            }),
+        )
+        site = built(root)
+    })
+
+    test('each language is built at its address, as files', () => {
+        for (const page of [
+            '/index.html',
+            '/it.html',
+            '/hello.html',
+            '/it/hello.html',
+            '/old.html',
+            '/it/vecchio.html',
+        ]) {
+            assert.ok(site.pages.includes(page), `${page} was not built`)
+        }
+    })
+
+    test('the links carry the base and no trailing slash', () => {
+        assert.deepEqual(switcher(site.read('hello.html')), { en: '/sub/hello', it: '/sub/it/hello' })
+        // The site's root below a base keeps its slash, as every package writes it.
+        assert.deepEqual(switcher(site.read('it.html')), { en: '/sub/', it: '/sub/it' })
+        assert.match(site.read('other.html'), /<a href="\/sub\/hello">hello<\/a>/)
+        assert.match(site.read('it/vecchio.html'), /url=\/sub\/it\/hello/)
+    })
+
+    test("the blog's llms.txt, the site's at the root, points at the other language's", () => {
+        assert.match(
+            site.read('llms.txt'),
+            /## Other languages\n\n- \[Italiano\]\(https:\/\/example\.dev\/sub\/it\/llms\.txt\)/,
+        )
+        assert.match(site.read('it/llms.txt'), /\(https:\/\/example\.dev\/sub\/it\/hello\.md\)/)
+    })
+})
+
+// The docs in English and French, the blog in English and German.
+describe('docs and a blog in different languages', () => {
+    let site
+
+    before(async () => {
+        const root = project({
+            'src/content.config.ts': BOTH_COLLECTIONS,
+            'blog/en/2026-11-20-hello.md': post('Hello', '2026-11-20'),
+            'blog/de/2026-11-20-hello.md': post('Hallo', '2026-11-20'),
+            'docs/en/01-intro.md': '# Intro\n\nThe docs.\n',
+            'docs/fr/01-intro.md': '# Intro\n\nLes docs.\n',
+        })
+        const options = { title: 'Both', lang: 'en' }
+        await build(
+            inline(root, [...jaad({ ...options, routeBase: '/docs' }), ...jaab(options)], {
+                site: SITE,
+            }),
+        )
+        site = built(root)
+    })
+
+    test("each package's switcher offers its own languages", () => {
+        assert.deepEqual(Object.keys(switcher(site.read('docs/fr/index.html'))), ['en', 'fr'])
+        assert.deepEqual(Object.keys(switcher(site.read('de/hello/index.html'))), ['de', 'en'])
+    })
+
+    test("a page in a language the blog lacks links the default language's feed", () => {
+        const french = site.read('docs/fr/index.html')
+        assert.match(french, /<link rel="alternate" type="application\/rss\+xml" title="Both" href="\/rss\.xml">/)
+        assert.doesNotMatch(french, /\/de\/rss\.xml/)
+        assert.match(
+            site.read('de/hello/index.html'),
+            /type="application\/rss\+xml" title="Both" href="\/de\/rss\.xml"/,
+        )
+    })
+
+    test("the site's llms.txt points at the blog's other language", () => {
+        assert.match(
+            site.read('llms.txt'),
+            /### Other languages\n\n- \[Deutsch\]\(https:\/\/example\.dev\/de\/llms\.txt\)/,
+        )
+    })
+})

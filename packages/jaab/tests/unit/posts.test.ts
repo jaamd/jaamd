@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
 import { test } from 'node:test'
+import { readPostFiles } from '../../src/model/frontmatter.ts'
 import {
     comparePosts,
     formatPostDay,
@@ -159,8 +163,27 @@ test('a path below the blog splits at its language directory', () => {
     assert.deepEqual(splitPostLocale('hello.md', ['en', 'it']), { locale: undefined, path: 'hello.md' })
 })
 
-test("a language's own index.md is no post", () => {
-    assert.equal(postSlug(splitPostLocale('it/index.md', ['en', 'it']).path), null)
+test("each language's posts are read with it, and its own index.md is no post", () => {
+    const root = mkdtempSync(join(tmpdir(), 'jaab-posts-'))
+    try {
+        for (const file of ['blog/en/index.md', 'blog/en/hello.md', 'blog/pt-BR/index.md', 'blog/pt-BR/ola/index.md']) {
+            mkdirSync(dirname(join(root, file)), { recursive: true })
+            writeFileSync(join(root, file), '---\ndate: 2026-11-22\n---\n')
+        }
+
+        const posts = readPostFiles(join(root, 'blog'), root, ['en', 'pt-br'])
+        assert.deepEqual(
+            posts.map(({ file, locale, slug }) => {
+                return { file, locale, slug }
+            }),
+            [
+                { file: 'blog/en/hello.md', locale: 'en', slug: 'hello' },
+                { file: 'blog/pt-BR/ola/index.md', locale: 'pt-br', slug: 'ola' },
+            ],
+        )
+    } finally {
+        rmSync(root, { recursive: true, force: true })
+    }
 })
 
 const LOCALES: PostLocales = { defaultLocale: 'en', prefixed: ['it'] }

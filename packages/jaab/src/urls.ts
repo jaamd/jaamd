@@ -14,8 +14,9 @@ export interface BlogUrlOptions {
     trailingSlash?: boolean | undefined
 }
 
-/** `path` below the language's prefix, when it has one. */
-function localisedPath(path: string, { locale, defaultLocale }: BlogUrlOptions): string {
+/** `path` below the blog's base in `locale`: its prefix, then `path`. The
+ *  default language has none. */
+export function localisedPath(path: string, locale: string | undefined, defaultLocale: string | undefined): string {
     return [localeSegment(locale, defaultLocale), path].filter(Boolean).join('/')
 }
 
@@ -23,7 +24,7 @@ function localisedPath(path: string, { locale, defaultLocale }: BlogUrlOptions):
  *  the index, in the language `urls` names. */
 export function blogPageHref(slug: string, urls: BlogUrlOptions): string {
     const mount = normaliseBasePath(urls.base)
-    const path = localisedPath(slug, urls)
+    const path = localisedPath(slug, urls.locale, urls.defaultLocale)
     const slash = urls.trailingSlash ? '/' : ''
 
     // An empty path is the mount itself, or the site root.
@@ -35,7 +36,8 @@ export function blogPageHref(slug: string, urls: BlogUrlOptions): string {
  *  language `urls` names. */
 export function blogFileHref(file: string, urls: BlogUrlOptions): string {
     const mount = normaliseBasePath(urls.base)
-    return withDeploymentBase(`${mount}/${localisedPath(file, urls)}`, urls.deploymentBase ?? '')
+    const path = localisedPath(file, urls.locale, urls.defaultLocale)
+    return withDeploymentBase(`${mount}/${path}`, urls.deploymentBase ?? '')
 }
 
 /** Index page `page`, counted from 1: the first is the index itself. */

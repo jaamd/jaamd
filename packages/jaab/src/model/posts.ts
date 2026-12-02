@@ -3,6 +3,7 @@
 
 import { localeSegment } from '@jaamd/site/locales.ts'
 import { slug as githubSlug } from 'github-slugger'
+import { localisedPath } from '../urls.ts'
 
 /** An optional date before the name, as in `2026-11-22-introducing-jaab.md`. */
 const DATE_PREFIX = /^\d{4}-\d{2}-\d{2}-(.+)$/
@@ -143,12 +144,6 @@ export interface PostLocales {
     prefixed: string[]
 }
 
-/** A path below the blog's base in `locale`: its prefix, then `path`. */
-export function localisedPostPath(path: string, locale: string | undefined, defaultLocale?: string): string {
-    const segment = localeSegment(locale, defaultLocale)
-    return [segment, path].filter(Boolean).join('/')
-}
-
 /** What pairs a post with its translations: `translationKey`, else its slug. */
 export function translationKeyOf(post: PostFile): string {
     const key = post.data.translationKey
@@ -192,7 +187,7 @@ export function postErrors(posts: PostFile[], base = '', locales?: PostLocales):
     const errors: string[] = []
     const owners = new Map<string, string>()
     const address = (post: PostFile, slug: string): string => {
-        return localisedPostPath(slug, post.locale, locales?.defaultLocale)
+        return localisedPath(slug, post.locale, locales?.defaultLocale)
     }
     const at = (path: string): string => {
         return `${base}/${path}`

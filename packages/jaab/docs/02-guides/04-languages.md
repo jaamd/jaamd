@@ -33,14 +33,17 @@ with `lang: "en"` is a first language about to be translated, while a lone
 `blog/it/` on an English blog stays a directory of posts, served at `/it/…`.
 
 Once the blog is localised, every entry under `blog/` has to be a language
-directory, `index.md` included: each language has its own. A stray one stops the
-build and is named:
+directory, `index.md` included: each language has its own. Hidden entries, such
+as `.DS_Store`, do not count. A stray one stops the build and is named:
 
 ```
 jaab: mixed blog tree
   blog/index.md is not a locale, but en, it are
-Move every post, and the index.md of the blog, under a language directory.
+Move every post, and the index.md of the blog, under a language directory, or set locales: false.
 ```
+
+When detection guesses wrong, as with directories of posts named `it/` and
+`id/`, set [`locales`](../03-configuration/11-locales.md).
 
 ## Addresses
 
@@ -115,8 +118,8 @@ switcher entries.
 
 ## Writing a post
 
-`jaab new` does not read the config, so in a blog of several languages it asks
-for the post's:
+`jaab new` does not read the config. When `blog/` holds only language
+directories, it asks for the post's language:
 
 ```bash
 npx jaab new "Ciao" --lang it

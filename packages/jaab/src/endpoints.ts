@@ -85,10 +85,10 @@ export async function llmsFullPages(site: URL | undefined, locale?: string): Pro
     )
 }
 
-/** The `llms.txt` of `locale`; the default language's points at the others. */
+/** The `llms.txt` of `locale`, prefixed; without one, the default language's,
+ *  which points at the others. */
 export async function llmsResponse(site: URL | undefined, locale?: string): Promise<Response> {
-    const isDefault = (locale ?? config.defaultLocale) === config.defaultLocale
-    const blocks = isDefault ? await llmsSection(site) : await postLines(site, locale)
+    const blocks = locale === undefined ? await llmsSection(site) : await postLines(site, locale)
     return textResponse(llmsDocument(config.title, config.description, blocks))
 }
 

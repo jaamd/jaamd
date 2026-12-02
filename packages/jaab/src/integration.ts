@@ -16,8 +16,8 @@ import { serialisedModule } from '@jaamd/site/virtual.ts'
 import { resolveConfig } from './config.ts'
 import { resolvePostLink, type PostLinkContext } from './links.ts'
 import { readPostFiles } from './model/frontmatter.ts'
-import { aliasSlugs, localisedPostPath, postErrors, type PostLocales } from './model/posts.ts'
-import { blogFileHref, blogPageHref, type BlogUrlOptions } from './urls.ts'
+import { aliasSlugs, postErrors, type PostLocales } from './model/posts.ts'
+import { blogFileHref, blogPageHref, localisedPath, type BlogUrlOptions } from './urls.ts'
 
 type ServerParams = Parameters<NonNullable<AstroIntegration['hooks']['astro:server:setup']>>[0]
 type SetupParams = Parameters<NonNullable<AstroIntegration['hooks']['astro:config:setup']>>[0]
@@ -65,13 +65,14 @@ interface RouteOptions {
     llms: boolean
     rootLlms: boolean
     feed: boolean
-    /** True for a blog in more than one language: the others' indexes and files. */
-    localised?: boolean | undefined
+    /** True when a language other than the default has posts below its code:
+     *  its index and files need routes of their own. */
+    prefixed: boolean
 }
 
-/** The routes of the other languages, each below its code: the posts carry
- *  theirs in their slug, and need none. */
-function localeRoutes(base: string, { llms, feed }: RouteOptions): [string, string][] {
+/** The routes of the prefixed languages, each below its code: the posts
+ *  carry theirs in their slug, and need none. */
+function localeRoutes(base: string, { llms, feed }: { llms: boolean; feed: boolean }): [string, string][] {
     return [
         [`${base}/[locale]`, 'index-locale.astro'],
         [`${base}/[locale]/page/[page]`, 'index-locale-page.astro'],
@@ -89,7 +90,7 @@ function localeRoutes(base: string, { llms, feed }: RouteOptions): [string, stri
  *  false leaves the llms files out of a blog at the root, where the site
  *  serves its own; `feed` false leaves out `rss.xml`. */
 export function getInjectedRoutes(base: string, options: RouteOptions): [string, string][] {
-    const { llms, rootLlms, feed, localised = false } = options
+    const { llms, rootLlms, feed, prefixed } = options
 
     return [
         [base, 'index.astro'],
@@ -101,7 +102,7 @@ export function getInjectedRoutes(base: string, options: RouteOptions): [string,
                   [`${base}/llms-full.txt`, 'llms-full.txt.ts'],
               ] as [string, string][])
             : []),
-        ...(localised ? localeRoutes(base, options) : []),
+        ...(prefixed ? localeRoutes(base, { llms, feed }) : []),
         [`${base}/[...slug]`, 'post.astro'],
         ...(llms ? ([[`${base}/[...slug].md`, 'post.md.ts']] as [string, string][]) : []),
     ]
@@ -118,7 +119,7 @@ export function findTrespasses(
 ): string[] {
     return posts.flatMap((post) => {
         const paths = [post.slug, ...aliasSlugs(post.data)].map((path) => {
-            return localisedPostPath(path, post.locale, defaultLocale)
+            return localisedPath(path, post.locale, defaultLocale)
         })
         return reserved.flatMap((other) => {
             const inside = paths.find((path) => {
@@ -276,7 +277,7 @@ export function createJaabIntegration(options: JaabUserConfig, site: SiteIntegra
                     llms: config.blog.llms,
                     rootLlms: coordinator.servesRootLlms(member),
                     feed,
-                    localised: codes.length > 0,
+                    prefixed: postLocales.prefixed.length > 0,
                 })
                 for (const [pattern, entrypoint] of routes) {
                     injectRoute({ pattern, entrypoint: routeEntrypoint(entrypoint), prerender: true })

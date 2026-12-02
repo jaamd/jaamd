@@ -13,9 +13,9 @@ import { oncePerBuild } from '@jaamd/site/runtime.ts'
 import { getCollection } from 'astro:content'
 import config from 'virtual:jaab/config'
 import { withoutTitle } from './model/html.ts'
-import { comparePosts, isoDay, localisedPostPath, splitPostLocale, writtenDay } from './model/posts.ts'
+import { comparePosts, isoDay, splitPostLocale, writtenDay } from './model/posts.ts'
 import { BLOG_LOCALES, blogLocales, blogUrls } from './runtime.ts'
-import { blogFileHref, blogPageHref, indexPageHref } from './urls.ts'
+import { blogFileHref, blogPageHref, indexPageHref, localisedPath } from './urls.ts'
 
 /** A post, with what its pages, the feed and the llms files need. */
 export interface BlogPost {
@@ -71,7 +71,7 @@ function editHrefOf(entry: PostEntry): string | null {
     if (!config.blog.editBase || !entry.filePath) {
         return null
     }
-    const dir = config.blog.dir.replace(/^\.\//, '').replace(/\/$/, '')
+    const { dir } = config.blog
     const path = entry.filePath.startsWith(`${dir}/`) ? entry.filePath.slice(dir.length + 1) : entry.filePath
     return editUrl(config.blog.editBase, path)
 }
@@ -95,7 +95,7 @@ function toPost(entry: PostEntry): BlogPost {
 
     return {
         slug,
-        path: localisedPostPath(slug, locale, config.defaultLocale),
+        path: localisedPath(slug, locale, config.defaultLocale),
         locale,
         translationKey: entry.data.translationKey ?? slug,
         title,
@@ -164,23 +164,22 @@ export async function getIntro(locale: string = config.defaultLocale): Promise<I
  *  translation, else that language's index; for an index, the others'.
  *  Empty for a blog in one language, which has no switcher. */
 export async function getAlternates(post: BlogPost | null): Promise<LocaleAlternate[]> {
-    const alternates: LocaleAlternate[] = []
-
-    for (const locale of config.locales) {
-        const posts = await getPosts(locale.code)
-        const match = post
-            ? posts.find((other) => {
-                  return other.translationKey === post.translationKey
-              })
-            : undefined
-
-        alternates.push({
-            locale,
-            // Every language has its index, so an index always has its counterpart.
-            translated: post === null || match !== undefined,
-            href: match ? match.href : indexPageHref(1, blogUrls(locale.code)),
+    // Every language has its index, so an index always has its counterpart.
+    if (post === null) {
+        return config.locales.map((locale) => {
+            return { locale, translated: true, href: indexPageHref(1, blogUrls(locale.code)) }
         })
     }
 
-    return alternates
+    const posts = await getAllPosts()
+    return config.locales.map((locale) => {
+        const match = posts.find((other) => {
+            return other.locale === locale.code && other.translationKey === post.translationKey
+        })
+        return {
+            locale,
+            translated: match !== undefined,
+            href: match ? match.href : indexPageHref(1, blogUrls(locale.code)),
+        }
+    })
 }

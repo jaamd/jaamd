@@ -3,7 +3,7 @@ import { ASTRO_OPTIONS, fontVariables, type AstroOptions } from '@jaamd/site/ast
 import { assertDefaultAuthor } from '@jaamd/site/authors.ts'
 import { resolveSiteConfig, siteConfigShape, siteOptionsOf, type SiteResolvedConfig } from '@jaamd/site/config.ts'
 import { inferRepo, resolveEditBase } from '@jaamd/site/infer.ts'
-import { detectLocales, validateLocaleTree } from '@jaamd/site/locale-tree.ts'
+import { localesOption, resolveLocaleTree } from '@jaamd/site/locale-tree.ts'
 import { describeLocale } from '@jaamd/site/locales.ts'
 import { parseOptions } from '@jaamd/site/options.ts'
 import { toProjectPaths, type ProjectPaths } from '@jaamd/site/paths.ts'
@@ -28,6 +28,8 @@ const blogConfigShape = {
     llms: z.boolean().default(true),
     /** A layout of the project's own, from its root, for a blog inside a site with its own look. */
     layout: z.string().optional(),
+    /** Only when detection guesses wrong: pin the languages, or false to switch them off. */
+    locales: localesOption,
 }
 
 /** Site options, then blog options: the order the error for an unknown one lists them. */
@@ -42,7 +44,8 @@ export interface BlogResolvedConfig {
     base: string
     /** The project's root, which the posts' `filePath` is relative to. */
     root: string
-    /** `blogDir` as configured, relative to the project. */
+    /** `blogDir`, relative to the project, without `./` or a trailing slash:
+     *  as the messages and the edit links name it. */
     dir: string
     perPage: number
     /** Null without a feed. */
@@ -80,22 +83,9 @@ function resolveFeed(feed: JaabConfig['feed']): { limit: number } | null {
     return feed === true ? { limit: FEED_LIMIT } : feed
 }
 
-/** The codes of the blog's language directories, as `docs/` has them in
- *  JAAD: none for a blog in one language. Once localised, every entry below
- *  `blogDir` has to be a language directory. */
-function resolveBlogLocales(dir: string, blogDir: string, lang: string): string[] {
-    const locales = detectLocales(dir, lang)
-    if (locales.length === 0) {
-        return []
-    }
-
-    validateLocaleTree(dir, locales, lang, {
-        product: 'jaab',
-        content: 'blog',
-        dir: blogDir.replace(/^\.\//, '').replace(/\/+$/, ''),
-        remedy: 'Move every post, and the index.md of the blog, under a language directory.',
-    })
-    return locales
+/** `blogDir` without `./` or a trailing slash. */
+function trimDir(dir: string): string {
+    return dir.replace(/^\.\//, '').replace(/\/+$/, '')
 }
 
 /** The config with what the project tells: repository, languages and public
@@ -108,7 +98,15 @@ export function resolveConfig(
     const config = parseConfig(options)
     const repo = inferRepo(paths.root)
     const siteOptions = siteOptionsOf(config)
-    const locales = resolveBlogLocales(resolve(paths.root, config.blogDir), config.blogDir, config.lang)
+    const dir = trimDir(config.blogDir)
+
+    // Language directories, detected as JAAD detects `docs/<code>/`: none for a blog in one language.
+    const locales = resolveLocaleTree(resolve(paths.root, dir), config.locales, config.lang, {
+        product: 'jaab',
+        content: 'blog',
+        dir,
+        remedy: 'Move every post, and the index.md of the blog, under a language directory, or set locales: false.',
+    })
 
     return {
         ...siteOptions,
@@ -120,7 +118,7 @@ export function resolveConfig(
         blog: {
             base: normaliseBasePath(config.routeBase),
             root: paths.root,
-            dir: config.blogDir,
+            dir,
             perPage: config.perPage,
             feed: resolveFeed(config.feed),
             readingTime: config.readingTime,

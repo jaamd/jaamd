@@ -1,11 +1,11 @@
 /// <reference path="./env.d.ts" />
 
 import type { BlogPost } from './posts.ts'
-import type { LocaleAlternate } from '@jaamd/site/locales.ts'
 import type { MetaProps } from '@jaamd/site/meta.ts'
 import type { StructuredDataProps } from '@jaamd/site/structured-data.ts'
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js'
 import { fill } from '@jaamd/site/helpers.ts'
+import { hreflangLinks, type LocaleAlternate } from '@jaamd/site/locales.ts'
 import { pageDescription, pageHeadings, renderedTitle, type PageHeading } from '@jaamd/site/rendered.ts'
 import { languageOf, ui } from '@jaamd/site/runtime.ts'
 import { render } from 'astro:content'
@@ -84,23 +84,9 @@ function documentText(title: string | undefined, description: string | undefined
     }
 }
 
-/** What `<head>` says of a page's languages: its own, hreflang for its real
- *  translations, and where a reader of none of them lands. */
+/** What `<head>` says of a page's languages: its own, and its translations. */
 function languageMeta(locale: string, alternates: LocaleAlternate[]) {
-    const translations = alternates
-        .filter((alternate) => {
-            return alternate.translated
-        })
-        .map((alternate) => {
-            return { code: alternate.locale.code, tag: alternate.locale.tag, href: alternate.href }
-        })
-
-    // A landing place: the default language's index when the page has no translation into it.
-    const xDefault = alternates.find((alternate) => {
-        return alternate.locale.code === config.defaultLocale
-    })?.href
-
-    return { language: languageOf(locale), alternates: translations, xDefault }
+    return { language: languageOf(locale), ...hreflangLinks(alternates, config.defaultLocale) }
 }
 
 const feedHref = (locale: string): string | null => {

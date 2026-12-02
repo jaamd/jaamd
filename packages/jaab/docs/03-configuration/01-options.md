@@ -29,6 +29,7 @@ export default defineJaabConfig({
 | [`editLink`](08-editLink.md)       | `boolean \| string` | `true`     | The link to edit a post              |
 | [`llms`](09-llms.md)               | `boolean`           | `true`     | Files for language models            |
 | [`layout`](10-layout.md)           | `string`            | none       | A layout of your own                 |
+| [`locales`](11-locales.md)         | `string[] \| false` | detected   | The languages, when detection errs   |
 
 ## Site options
 

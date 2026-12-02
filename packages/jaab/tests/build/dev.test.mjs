@@ -55,3 +55,28 @@ test('an alias added to a post redirects without restarting the server by hand',
         await server.stop()
     }
 })
+
+// `[locale]` and `[...slug]` both match a path of one segment: each serves its own.
+test('the dev server serves each language, its index and its posts', async () => {
+    const root = project({
+        'blog/en/hello.md': '---\ndate: 2026-11-20\n---\n\n# Hello\n',
+        'blog/pt-BR/ola.md': '---\ndate: 2026-11-20\naliases: [antigo]\n---\n\n# Olá\n',
+    })
+    const server = await dev(inline(root, jaab({ title: 'Blog', lang: 'en' }), { server: { port: 4518 } }))
+
+    try {
+        const base = `http://localhost:${server.address.port}`
+        const page = async (path) => {
+            const response = await fetch(new URL(path, base))
+            return { status: response.status, html: await response.text() }
+        }
+
+        assert.match((await page('/hello/')).html, /<html lang="en"/)
+        assert.match((await page('/pt-br/')).html, /<html lang="pt-BR"[\s\S]*href="\/pt-br\/ola\/"/)
+        assert.match((await page('/pt-br/ola/')).html, /<html lang="pt-BR"/)
+        assert.equal((await page('/ola/')).status, 404)
+        assert.equal(await locationOf(base, '/pt-br/antigo/'), '/pt-br/ola/')
+    } finally {
+        await server.stop()
+    }
+})

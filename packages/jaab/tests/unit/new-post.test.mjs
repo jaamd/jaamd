@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, test } from 'node:test'
@@ -67,4 +67,23 @@ test('a blog in several languages needs --lang', () => {
     }, /the blog is in en, it\. Add --lang with the post's language\./)
     assert.match(parseArgs(['new', 'Hello', '--lang']).error, /--lang needs a language code/)
     assert.match(parseArgs(['new', 'Hello', '--lang', 'italian']).error, /--lang needs a language code/)
+})
+
+test('one language directory alone is a localised blog too, and needs --lang', () => {
+    const blogDir = join('one-language', 'blog')
+    mkdirSync(join(cwd, blogDir, 'en'), { recursive: true })
+
+    assert.throws(() => {
+        return newPost(parseArgs(['new', 'Hello', '--blog-dir', blogDir]), cwd, TODAY)
+    }, /the blog is in en\. Add --lang/)
+})
+
+test('directories beside posts are directories of posts, whatever their names', () => {
+    const blogDir = join('topics', 'blog')
+    mkdirSync(join(cwd, blogDir, 'go'), { recursive: true })
+    mkdirSync(join(cwd, blogDir, 'js'), { recursive: true })
+    writeFileSync(join(cwd, blogDir, 'hello.md'), '')
+
+    const post = newPost(parseArgs(['new', 'Generics', '--blog-dir', blogDir]), cwd, TODAY)
+    assert.equal(post.file, join(cwd, blogDir, 'generics.md'))
 })

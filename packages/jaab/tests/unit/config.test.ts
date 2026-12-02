@@ -79,6 +79,33 @@ test('once localised, an entry outside the language directories stops the build'
     withProject(['blog/en/hello.md', 'blog/it/ciao.md', 'blog/index.md'], (root) => {
         assert.throws(() => {
             return resolveConfig({ title: 'Blog', lang: 'en' }, root)
-        }, /^Error: jaab: mixed blog tree\n {2}blog\/index\.md is not a locale, but en, it are\nMove every post, and the index\.md of the blog, under a language directory\.$/)
+        }, /^Error: jaab: mixed blog tree\n {2}blog\/index\.md is not a locale, but en, it are\nMove every post, and the index\.md of the blog, under a language directory, or set locales: false\.$/)
     })
+})
+
+test('locales: false keeps directories that look like languages as directories of posts', () => {
+    withProject(['blog/it/kubernetes.md', 'blog/id/passkeys.md'], (root) => {
+        assert.throws(() => {
+            return resolveConfig({ title: 'Blog', lang: 'en' }, root)
+        }, /or set locales: false\.$/)
+
+        const config = resolveConfig({ title: 'Blog', lang: 'en', locales: false }, root)
+        assert.deepEqual(config.locales, [])
+    })
+})
+
+test('a pinned locales list is the languages, whatever detection would find', () => {
+    withProject(['blog/en/hello.md', 'blog/pt-BR/ola.md'], (root) => {
+        const config = resolveConfig({ title: 'Blog', lang: 'en', locales: ['en', 'pt-BR'] }, root)
+        assert.deepEqual(
+            config.locales.map((locale) => {
+                return locale.code
+            }),
+            ['en', 'pt-br'],
+        )
+    })
+})
+
+test('the blog directory is named without ./ or a trailing slash', () => {
+    assert.equal(resolveConfig({ title: 'Blog', blogDir: './posts/' }).blog.dir, 'posts')
 })
