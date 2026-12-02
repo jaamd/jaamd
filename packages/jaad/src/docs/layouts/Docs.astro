@@ -9,6 +9,7 @@ import Footer from '@jaamd/site/components/Footer.astro'
 import Head from '@jaamd/site/components/Head.astro'
 import Header from '@jaamd/site/components/Header.astro'
 import TableOfContents from '@jaamd/site/components/TableOfContents.astro'
+import { hreflangLinks } from '@jaamd/site/locales.ts'
 import { pageDescription } from '@jaamd/site/rendered.ts'
 import { DEFAULT_LOCALE, languageOf } from '@jaamd/site/runtime.ts'
 import { ClientRouter } from 'astro:transitions'
@@ -54,25 +55,7 @@ const indexUrl = docsFileHref('search-index.json', docsUrls(locale))
 const markdown = config.docs.llms ? docsMarkdownHref(page.slug, docsUrls(locale)) : undefined
 
 const switcherAlternates = await getLocaleAlternates(page.translationKey)
-
-// x-default is a landing place, so it takes the fallback when this page has no
-// translation into the default locale.
-const xDefault = switcherAlternates.find((alternate) => {
-    return alternate.locale.code === DEFAULT_LOCALE
-})?.href
-
-// hreflang describes translations of this page, not the switcher's fallbacks.
-const alternates = switcherAlternates
-    .filter((alternate) => {
-        return alternate.translated
-    })
-    .map((alternate) => {
-        return {
-            code: alternate.locale.code,
-            tag: alternate.locale.tag,
-            href: alternate.href,
-        }
-    })
+const { alternates, xDefault } = hreflangLinks(switcherAlternates, DEFAULT_LOCALE)
 
 const frameProps: DocsFrameProps = {
     page: {

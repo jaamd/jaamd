@@ -25,6 +25,8 @@ in the folder: there are no drafts to hide and no dates to wait for.
 - **The shell of JAAD**: the same header, footer, themes and type. A site with
   docs and a blog installs both. See
   [Installation](01-getting-started/01-installation.md#docs-and-a-blog).
+- **Languages**: language directories under `blog/` make one blog per
+  language, with a switcher, as in JAAD. See [Languages](02-guides/04-languages.md).
 - **Your own layout** for a blog inside a site that already has its look: JAAB
   keeps the pages, the feed and the metadata, and your layout draws them. See
   [Layout](02-guides/03-layout.md).

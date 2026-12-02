@@ -31,6 +31,8 @@ only; on a post, the post. Its props are the data, told apart by `kind`:
 | `kind`                   | both  | `'index'` or `'post'`                                       |
 | `title`, `description`   | both  | the page's own, without the site's title                    |
 | `meta`                   | both  | the page's metadata, for `BlogMeta`                         |
+| `locale`                 | both  | the code of the page's language                             |
+| `alternates`             | both  | the page in each language, for a switcher; empty in one     |
 | `indexHref`, `feedHref`  | both  | the index, and `rss.xml` (`null` without a feed)            |
 | `posts`                  | index | the posts on this page, newest first                        |
 | `page`, `pages`          | index | this page and the count, from 1                             |
@@ -43,7 +45,14 @@ only; on a post, the post. Its props are the data, told apart by `kind`:
 Each post, in `posts` or as `post`, has `slug`, `title`, `description`,
 `href`, `day` (as written, `2026-11-22`) and `date`, `updatedDay` and `updated`,
 `readingTime` in minutes, `authors` (each a `name` and a `url` or null), `tags`,
-`keywords`, `markdownHref`, `editHref`, and its `older` and `newer` posts. The types are `BlogLayoutProps` and `BlogPost`, from `@jaamd/jaab/layout`.
+`keywords`, `markdownHref`, `editHref`, and its `older` and `newer` posts. In a
+blog of several [languages](04-languages.md), `locale` is its language, `path`
+its address below the blog with the language's prefix, and `translationKey`
+what pairs it with its translations. The types are `BlogLayoutProps` and `BlogPost`, from `@jaamd/jaab/layout`.
+
+Each entry of `alternates` has the language as `locale` (`code`, `tag`, `name`
+and `flag`), its `href`, and `translated`, false when the page has no
+counterpart there and `href` is that language's index.
 
 This layout sits inside the site's own `Layout.astro`, which gives its
 metadata a `head` slot:
@@ -132,7 +141,8 @@ loaded, and JAAB serves no 404 of its own, leaving it to the site's.
 
 The index is JAAB's: a page of the project's own at the blog's address stops the
 build. Elsewhere, `getPosts()` lists the posts, newest first, for a page such as
-the home's latest posts:
+the home's latest posts; in a blog of several languages, those of the default
+one, and `getPosts('it')` another's:
 
 ```astro
 ---

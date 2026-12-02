@@ -1,5 +1,6 @@
 import type { JaabResolvedConfig, JaabUserConfig } from './config.ts'
 import type { PostFile } from './model/posts.ts'
+import type { SiteFeed } from '@jaamd/site/config.ts'
 import type { SiteIntegration } from '@jaamd/site/integration.ts'
 import type { ReservedPath } from '@jaamd/site/members.ts'
 import type { AstroIntegration } from 'astro'
@@ -8,14 +9,15 @@ import { relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { siteCoordinator, siteMember } from '@jaamd/site/integration.ts'
 import { installLinkPlugin } from '@jaamd/site/link-plugins.ts'
+import { prefixedLocales } from '@jaamd/site/locales.ts'
 import { setupRedirects } from '@jaamd/site/redirects.ts'
 import { normaliseBasePath, pageUrlsEndWithSlash } from '@jaamd/site/urls.ts'
 import { serialisedModule } from '@jaamd/site/virtual.ts'
 import { resolveConfig } from './config.ts'
 import { resolvePostLink, type PostLinkContext } from './links.ts'
 import { readPostFiles } from './model/frontmatter.ts'
-import { aliasSlugs, postErrors } from './model/posts.ts'
-import { blogPageHref, type BlogUrlOptions } from './urls.ts'
+import { aliasSlugs, postErrors, type PostLocales } from './model/posts.ts'
+import { blogFileHref, blogPageHref, localisedPath, type BlogUrlOptions } from './urls.ts'
 
 type ServerParams = Parameters<NonNullable<AstroIntegration['hooks']['astro:server:setup']>>[0]
 type SetupParams = Parameters<NonNullable<AstroIntegration['hooks']['astro:config:setup']>>[0]
@@ -59,13 +61,37 @@ function assertLayout(options: JaabUserConfig, file: string | null): void {
     }
 }
 
+interface RouteOptions {
+    llms: boolean
+    rootLlms: boolean
+    feed: boolean
+    /** True when a language other than the default has posts below its code:
+     *  its index and files need routes of their own. */
+    prefixed: boolean
+}
+
+/** The routes of the prefixed languages, each below its code: the posts
+ *  carry theirs in their slug, and need none. */
+function localeRoutes(base: string, { llms, feed }: { llms: boolean; feed: boolean }): [string, string][] {
+    return [
+        [`${base}/[locale]`, 'index-locale.astro'],
+        [`${base}/[locale]/page/[page]`, 'index-locale-page.astro'],
+        ...(feed ? ([[`${base}/[locale]/rss.xml`, 'rss-locale.xml.ts']] as [string, string][]) : []),
+        ...(llms
+            ? ([
+                  [`${base}/[locale]/llms.txt`, 'llms-locale.txt.ts'],
+                  [`${base}/[locale]/llms-full.txt`, 'llms-full-locale.txt.ts'],
+              ] as [string, string][])
+            : []),
+    ]
+}
+
 /** The routes of the blog, by pattern, and the file serving each. `rootLlms`
  *  false leaves the llms files out of a blog at the root, where the site
  *  serves its own; `feed` false leaves out `rss.xml`. */
-export function getInjectedRoutes(
-    base: string,
-    { llms, rootLlms, feed }: { llms: boolean; rootLlms: boolean; feed: boolean },
-): [string, string][] {
+export function getInjectedRoutes(base: string, options: RouteOptions): [string, string][] {
+    const { llms, rootLlms, feed, prefixed } = options
+
     return [
         [base, 'index.astro'],
         [`${base}/page/[page]`, 'index-page.astro'],
@@ -76,16 +102,25 @@ export function getInjectedRoutes(
                   [`${base}/llms-full.txt`, 'llms-full.txt.ts'],
               ] as [string, string][])
             : []),
+        ...(prefixed ? localeRoutes(base, { llms, feed }) : []),
         [`${base}/[...slug]`, 'post.astro'],
         ...(llms ? ([[`${base}/[...slug].md`, 'post.md.ts']] as [string, string][]) : []),
     ]
 }
 
 /** Posts, or their aliases, inside the base of another package. `base` is
- *  the blog's, empty at the root. */
-export function findTrespasses(posts: PostFile[], reserved: ReservedPath[], base = ''): string[] {
+ *  the blog's, empty at the root; `defaultLocale`, the language whose posts
+ *  have no prefix. */
+export function findTrespasses(
+    posts: PostFile[],
+    reserved: ReservedPath[],
+    base = '',
+    defaultLocale?: string,
+): string[] {
     return posts.flatMap((post) => {
-        const paths = [post.slug, ...aliasSlugs(post.data)]
+        const paths = [post.slug, ...aliasSlugs(post.data)].map((path) => {
+            return localisedPath(path, post.locale, defaultLocale)
+        })
         return reserved.flatMap((other) => {
             const inside = paths.find((path) => {
                 return path === other.path || path.startsWith(`${other.path}/`)
@@ -97,14 +132,19 @@ export function findTrespasses(posts: PostFile[], reserved: ReservedPath[], base
     })
 }
 
-/** Each alias as one of Astro's `redirects`. The source goes without the
- *  deployment base, which Astro adds to it; the target, with it. */
+/** Each alias as one of Astro's `redirects`, below its post's language. The
+ *  source goes without the deployment base, which Astro adds to it; the
+ *  target, with it. */
 export function aliasRedirects(posts: PostFile[], urls: BlogUrlOptions): Record<string, string> {
     return Object.fromEntries(
         posts.flatMap((post) => {
-            const target = blogPageHref(post.slug, urls)
+            const target = blogPageHref(post.slug, { ...urls, locale: post.locale })
             return aliasSlugs(post.data).map((alias) => {
-                const source = blogPageHref(alias, { base: urls.base })
+                const source = blogPageHref(alias, {
+                    base: urls.base,
+                    locale: post.locale,
+                    defaultLocale: urls.defaultLocale,
+                })
                 return [source, target]
             })
         }),
@@ -121,19 +161,36 @@ const indented = (lines: string[]): string => {
 }
 
 /** Stops the build on what the posts get wrong, each line with its remedy. */
-function assertPosts(posts: PostFile[], reserved: ReservedPath[], base: string): void {
-    const errors = postErrors(posts, base)
+function assertPosts(posts: PostFile[], reserved: ReservedPath[], base: string, locales: PostLocales): void {
+    const errors = postErrors(posts, base, locales)
     if (errors.length > 0) {
         throw new Error(`jaab: the posts need fixing\n${indented(errors)}`)
     }
 
-    const trespasses = findTrespasses(posts, reserved, base)
+    const trespasses = findTrespasses(posts, reserved, base, locales.defaultLocale)
     if (trespasses.length > 0) {
         throw new Error(
             `jaab: posts inside the pages of another package\n${indented(trespasses)}\n` +
                 'Rename the file, or mount the blog elsewhere with routeBase.',
         )
     }
+}
+
+/** The blog's feeds, below the deployment base, which the site adds: one per
+ *  language, each tagged with it, or the one of a blog in one language. */
+function siteFeeds(config: JaabResolvedConfig): SiteFeed[] {
+    const urls = { base: config.blog.base, defaultLocale: config.defaultLocale }
+    if (config.locales.length === 0) {
+        return [{ title: config.title, path: blogFileHref('rss.xml', urls) }]
+    }
+
+    return config.locales.map((locale) => {
+        return {
+            title: config.title,
+            path: blogFileHref('rss.xml', { ...urls, locale: locale.code }),
+            language: locale.tag,
+        }
+    })
 }
 
 /** Until setup knows the posts, a dev server has nothing to watch. */
@@ -188,13 +245,23 @@ export function createJaabIntegration(options: JaabUserConfig, site: SiteIntegra
                         `${relative(root, dir)} does not exist, so the blog has no posts. Create it, or set blogDir.`,
                     )
                 }
-                const posts = hasDir ? readPostFiles(dir, root) : []
+
+                const codes = config.locales.map((locale) => {
+                    return locale.code
+                })
+                const postLocales: PostLocales = {
+                    defaultLocale: config.defaultLocale,
+                    prefixed: prefixedLocales(config.locales, config.defaultLocale),
+                }
+                const posts = hasDir ? readPostFiles(dir, root, codes) : []
 
                 const linkContext: PostLinkContext = {
                     dir,
+                    locales: codes,
                     urls: {
                         base: config.blog.base,
                         deploymentBase: normaliseBasePath(astroConfig.base),
+                        defaultLocale: config.defaultLocale,
                         trailingSlash: config.blog.trailingSlash,
                     },
                 }
@@ -204,12 +271,13 @@ export function createJaabIntegration(options: JaabUserConfig, site: SiteIntegra
 
                 const member = siteMember(site)
                 const coordinator = siteCoordinator(site)
-                assertPosts(posts, coordinator.reservedInside(member), config.blog.base)
+                assertPosts(posts, coordinator.reservedInside(member), config.blog.base, postLocales)
 
                 const routes = getInjectedRoutes(config.blog.base, {
                     llms: config.blog.llms,
                     rootLlms: coordinator.servesRootLlms(member),
                     feed,
+                    prefixed: postLocales.prefixed.length > 0,
                 })
                 for (const [pattern, entrypoint] of routes) {
                     injectRoute({ pattern, entrypoint: routeEntrypoint(entrypoint), prerender: true })
@@ -218,16 +286,16 @@ export function createJaabIntegration(options: JaabUserConfig, site: SiteIntegra
                 watchRedirects = setupRedirects(params, {
                     dirs: [dir],
                     read: () => {
-                        return aliasRedirects(existsSync(dir) ? readPostFiles(dir, root) : [], linkContext.urls)
+                        return aliasRedirects(existsSync(dir) ? readPostFiles(dir, root, codes) : [], linkContext.urls)
                     },
                 })
 
                 coordinator.register(member, {
-                    locales: [],
+                    locales: config.locales,
                     routes: routes.map(([pattern]) => {
                         return pattern
                     }),
-                    ...(feed ? { feed: { title: config.title, path: `${config.blog.base}/rss.xml` } } : {}),
+                    ...(feed ? { feeds: siteFeeds(config) } : {}),
                 })
             },
 

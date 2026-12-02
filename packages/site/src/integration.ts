@@ -76,8 +76,8 @@ export interface SiteContribution {
     locales: Locale[]
     /** Patterns of the routes it injected that a project page must not take. */
     routes: string[]
-    /** Its feed, linked from every page of the site. */
-    feed?: SiteFeed
+    /** Its feeds, one per language it serves; each page links its own language's. */
+    feeds?: SiteFeed[]
 }
 
 /** What the site knows once every package has registered: only the instance
@@ -287,7 +287,7 @@ async function setupSite(
             defaultLocale: locales.length > 0 ? options.lang.toLowerCase() : options.lang,
             fonts: fontVariables,
             feeds: [...contributions.values()].flatMap((contribution) => {
-                return contribution.feed ?? []
+                return contribution.feeds ?? []
             }),
             credits: members.map((member) => {
                 return member.credit

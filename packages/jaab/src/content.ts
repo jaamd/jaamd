@@ -8,12 +8,18 @@ import { defineCollection } from 'astro:content'
 import config from 'virtual:jaab/config'
 import { postSlug } from './model/posts.ts'
 
+/** Once localised, every entry below `blogDir` is a language directory, and
+ *  each has an `index.md` of its own. */
+const LOCALISED = config.locales.length > 0
+const INDEX = LOCALISED ? '*/index.md' : 'index.md'
+
 /** The posts, by slug, and the blog's own `index.md`, which introduces the
- *  index. A project with JAAD too spreads both packages' collections into one. */
+ *  index. A project with JAAD too spreads both packages' collections into one.
+ *  A localised blog's ids start with the language: `it/hello`. */
 export const collections = {
     blogPosts: defineCollection({
         loader: glob({
-            pattern: ['**/*.md', '!index.md'],
+            pattern: ['**/*.md', `!${INDEX}`],
             base: config.blog.dir,
             // Keep URLs file-driven even if markdown contains an unrelated slug field.
             generateId: ({ entry }) => {
@@ -29,10 +35,20 @@ export const collections = {
             authors: authorsField,
             /** Old addresses, redirected to the post. */
             aliases: z.array(z.string()).default([]),
+            /** Pairs translations whose file names differ. */
+            translationKey: z.string().min(1).optional(),
         }),
     }),
     blogIndex: defineCollection({
-        loader: glob({ pattern: 'index.md', base: config.blog.dir }),
+        loader: glob({
+            pattern: INDEX,
+            base: config.blog.dir,
+            // The language, in lower case as its code; `index` for a blog in one.
+            generateId: ({ entry }) => {
+                const slash = entry.indexOf('/')
+                return slash === -1 ? 'index' : entry.slice(0, slash).toLowerCase()
+            },
+        }),
         schema: z.object(frontmatterFields(z)),
     }),
 }

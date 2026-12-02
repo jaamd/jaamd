@@ -1,8 +1,6 @@
-import { existsSync } from 'node:fs'
 import { relative, resolve, sep } from 'node:path'
 import { resolveEditBase, type RepoInfo } from '@jaamd/site/infer.ts'
-import { detectLocales, validateLocaleTree } from '@jaamd/site/locale-tree.ts'
-import { isLocale } from '@jaamd/site/locales.ts'
+import { localesOption, resolveLocaleTree, type LocaleTreeNames } from '@jaamd/site/locale-tree.ts'
 import { normaliseBasePath } from '@jaamd/site/urls.ts'
 import { z } from 'astro/zod'
 import { slugToTitle } from './model/ids.ts'
@@ -35,9 +33,7 @@ export const docsConfigShape = {
     /** `llms.txt`, `llms-full.txt` and the Markdown alternate of each page; false leaves them out. */
     llms: z.boolean().default(true),
     /** Only when detection guesses wrong: pin the set, or false to switch it off. */
-    locales: z
-        .union([z.array(z.string().refine(isLocale, { message: 'not a locale code' })), z.literal(false)])
-        .optional(),
+    locales: localesOption,
 }
 
 const docsConfigSchema = z.object(docsConfigShape)
@@ -170,14 +166,18 @@ export function docsRoots(docs: Pick<DocsResolvedConfig, 'dir' | 'dirInUse' | 's
     ]
 }
 
+/** How a mixed documentation tree is named in its error. */
+const DOCS_TREE: LocaleTreeNames = {
+    product: 'jaad',
+    content: 'documentation',
+    dir: 'docs',
+    remedy: 'Move every page under a locale directory, or set locales: false.',
+}
+
 /** Directory names win; `locales` only overrides what detection found. */
 function resolveLocales(config: DocsConfig, lang: string, roots: DocsRoot[]): string[] {
-    if (config.locales === false) {
-        return []
-    }
-
     const perRoot = roots.map((root) => {
-        return resolveLocalesIn(root.dir, config, lang)
+        return resolveLocaleTree(root.dir, config.locales, lang, DOCS_TREE)
     })
     const [first = [], ...rest] = perRoot
     const differing = rest.find((locales) => {
@@ -191,20 +191,4 @@ function resolveLocales(config: DocsConfig, lang: string, roots: DocsRoot[]): st
         )
     }
     return first
-}
-
-function resolveLocalesIn(docsDir: string, config: DocsConfig, lang: string): string[] {
-    const locales = Array.isArray(config.locales) ? config.locales : detectLocales(docsDir, lang)
-    // A pinned list skips detection, and with it the missing-directory guard;
-    // the integration warns about that case with better words than readdir does.
-    if (locales.length === 0 || !existsSync(docsDir)) {
-        return []
-    }
-
-    validateLocaleTree(docsDir, locales, lang)
-    return locales
-        .map((locale) => {
-            return locale.toLowerCase()
-        })
-        .toSorted()
 }

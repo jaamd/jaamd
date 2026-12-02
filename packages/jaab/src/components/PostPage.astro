@@ -7,7 +7,7 @@ import PageActions from '@jaamd/site/components/PageActions.astro'
 import StructuredData from '@jaamd/site/components/StructuredData.astro'
 import TableOfContents from '@jaamd/site/components/TableOfContents.astro'
 import { fill } from '@jaamd/site/helpers.ts'
-import { ui } from '@jaamd/site/runtime.ts'
+import { languageOf, ui } from '@jaamd/site/runtime.ts'
 import config from 'virtual:jaab/config'
 import Layout from '../layouts/Blog.astro'
 import { formatPostDay } from '../model/posts.ts'
@@ -15,8 +15,9 @@ import PostNav from './PostNav.astro'
 
 type Props = BlogPostProps
 
-const { post, headings, ownHeading, indexHref, meta } = Astro.props
-const t = ui()
+const { post, headings, ownHeading, indexHref, locale, alternates, meta } = Astro.props
+const t = ui(locale)
+const language = languageOf(locale)
 
 // The shell writes the whole title and description from the page's own.
 const { title: _title, description: _description, ...head } = meta.head
@@ -24,7 +25,15 @@ const { title: _title, description: _description, ...head } = meta.head
 const contentAttrs = { id: 'content' }
 ---
 
-<Layout title={Astro.props.title} description={Astro.props.description} bare footer={false} {head}>
+<Layout
+    title={Astro.props.title}
+    description={Astro.props.description}
+    {locale}
+    {alternates}
+    {head}
+    bare
+    footer={false}
+>
     {meta.structuredData && <StructuredData slot="head" {...meta.structuredData} />}
 
     <div class="blog-container blog-post-layout">
@@ -33,7 +42,7 @@ const contentAttrs = { id: 'content' }
                 <p class="blog-post-meta">
                     <a href={indexHref}>{t('blog.label')}</a>
                     <span aria-hidden="true">·</span>
-                    <time datetime={post.day}>{formatPostDay(post.day, config.lang)}</time>
+                    <time datetime={post.day}>{formatPostDay(post.day, language)}</time>
                     {config.blog.readingTime && (
                         <>
                             <span aria-hidden="true">·</span>
@@ -44,7 +53,7 @@ const contentAttrs = { id: 'content' }
                         <>
                             <span aria-hidden="true">·</span>
                             <span>
-                                <Authors authors={post.authors} />
+                                <Authors authors={post.authors} {language} />
                             </span>
                         </>
                     )}
@@ -58,7 +67,7 @@ const contentAttrs = { id: 'content' }
                 {post.updatedDay && (
                     <p class="blog-post-updated">
                         {t('blog.updated')}{' '}
-                        <time datetime={post.updatedDay}>{formatPostDay(post.updatedDay, config.lang)}</time>
+                        <time datetime={post.updatedDay}>{formatPostDay(post.updatedDay, language)}</time>
                     </p>
                 )}
             </article>
@@ -67,9 +76,13 @@ const contentAttrs = { id: 'content' }
         </div>
 
         <aside class="blog-aside site-sidebar">
-            <TableOfContents {headings} />
-            <PageActions markdownHref={config.blog.llms ? post.markdownHref : undefined} editHref={post.editHref} />
+            <TableOfContents {headings} {locale} />
+            <PageActions
+                markdownHref={config.blog.llms ? post.markdownHref : undefined}
+                editHref={post.editHref}
+                {locale}
+            />
         </aside>
-        <Footer />
+        <Footer {locale} />
     </div>
 </Layout>

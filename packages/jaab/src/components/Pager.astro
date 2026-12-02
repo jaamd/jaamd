@@ -6,12 +6,14 @@ import { ui } from '@jaamd/site/runtime.ts'
 interface Props {
     page: number
     pages: number
+    /** The language of the index. */
+    locale?: string | undefined
     newer: string | null
     older: string | null
 }
 
-const { page, pages, newer, older } = Astro.props
-const t = ui()
+const { page, pages, locale, newer, older } = Astro.props
+const t = ui(locale)
 const label = fill(t('blog.page'), { page, pages })
 ---
 

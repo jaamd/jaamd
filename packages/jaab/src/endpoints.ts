@@ -8,17 +8,17 @@ import { entryImageUrls, entryRenderer, type EntryRenderer } from '@jaamd/site/e
 import { escapeHtml } from '@jaamd/site/helpers.ts'
 import { absoluteHref, llmsDocument, llmsFullDocument, llmsLine, textResponse } from '@jaamd/site/llms.ts'
 import { exportMarkdown, sourceKey } from '@jaamd/site/markdown-export.ts'
-import { oncePerBuild } from '@jaamd/site/runtime.ts'
+import { languageOf, oncePerBuild } from '@jaamd/site/runtime.ts'
 import config from 'virtual:jaab/config'
 import { absoluteUrls, feedContent } from './model/html.ts'
-import { getPosts } from './posts.ts'
-import { blogUrls } from './runtime.ts'
+import { getAllPosts, getPosts } from './posts.ts'
+import { blogUrls, prefixedBlogLocales } from './runtime.ts'
 import { blogFileHref, indexPageHref } from './urls.ts'
 
-/** Where every post's Markdown is. */
+/** Where every post's Markdown is, in every language: a link may cross into another. */
 const markdownContext = oncePerBuild(async (site: URL | undefined): Promise<MarkdownExportContext> => {
     const markdownUrls = new Map<string, string>()
-    for (const post of await getPosts()) {
+    for (const post of await getAllPosts()) {
         if (post.entry.filePath) {
             markdownUrls.set(sourceKey(post.entry.filePath), absoluteHref(post.markdownHref, site))
         }
@@ -40,9 +40,9 @@ export async function postMarkdown(post: BlogPost, site: URL | undefined): Promi
     )
 }
 
-/** The blog's part of an `llms.txt`: one line per post, newest first. */
-export async function llmsSection(site: URL | undefined): Promise<string[]> {
-    const posts = await getPosts()
+/** One line per post of `locale`, newest first. */
+async function postLines(site: URL | undefined, locale?: string): Promise<string[]> {
+    const posts = await getPosts(locale)
     if (posts.length === 0) {
         return []
     }
@@ -52,9 +52,32 @@ export async function llmsSection(site: URL | undefined): Promise<string[]> {
     return [lines.join('\n')]
 }
 
-/** Every post as Markdown, newest first. */
-export async function llmsFullPages(site: URL | undefined): Promise<FullPage[]> {
-    const posts = await getPosts()
+/** The default language's file points at the others', headed at `level`. */
+function otherLanguages(site: URL | undefined, level: number): string[] {
+    const others = prefixedBlogLocales()
+    if (others.length === 0) {
+        return []
+    }
+
+    const lines = others.map((code) => {
+        const name =
+            config.locales.find((locale) => {
+                return locale.code === code
+            })?.name ?? code
+        return llmsLine(name, absoluteHref(blogFileHref('llms.txt', blogUrls(code)), site))
+    })
+    return [`${'#'.repeat(level)} Other languages`, lines.join('\n')]
+}
+
+/** The blog's part of the site's `llms.txt`: the default language's posts,
+ *  newest first, then the other languages' files. */
+export async function llmsSection(site: URL | undefined, level = 2): Promise<string[]> {
+    return [...(await postLines(site)), ...otherLanguages(site, level)]
+}
+
+/** Every post of `locale` as Markdown, newest first. */
+export async function llmsFullPages(site: URL | undefined, locale?: string): Promise<FullPage[]> {
+    const posts = await getPosts(locale)
     return Promise.all(
         posts.map(async (post) => {
             return { markdown: await postMarkdown(post, site), source: absoluteHref(post.markdownHref, site) }
@@ -62,12 +85,15 @@ export async function llmsFullPages(site: URL | undefined): Promise<FullPage[]> 
     )
 }
 
-export async function llmsResponse(site: URL | undefined): Promise<Response> {
-    return textResponse(llmsDocument(config.title, config.description, await llmsSection(site)))
+/** The `llms.txt` of `locale`, prefixed; without one, the default language's,
+ *  which points at the others. */
+export async function llmsResponse(site: URL | undefined, locale?: string): Promise<Response> {
+    const blocks = locale === undefined ? await llmsSection(site) : await postLines(site, locale)
+    return textResponse(llmsDocument(config.title, config.description, blocks))
 }
 
-export async function llmsFullResponse(site: URL | undefined): Promise<Response> {
-    return textResponse(llmsFullDocument(await llmsFullPages(site)))
+export async function llmsFullResponse(site: URL | undefined, locale?: string): Promise<Response> {
+    return textResponse(llmsFullDocument(await llmsFullPages(site, locale)))
 }
 
 let warnedFallback = false
@@ -102,15 +128,15 @@ function creators(post: BlogPost): string {
         .join('')
 }
 
-/** `rss.xml`: the newest posts in full. Only routed when `site` is set. */
-export async function rssResponse(site: URL): Promise<Response> {
-    const urls = blogUrls()
+/** The `rss.xml` of `locale`: its newest posts in full. Only routed when `site` is set. */
+export async function rssResponse(site: URL, locale: string = config.defaultLocale): Promise<Response> {
+    const urls = blogUrls(locale)
     // Its own address, which feed validators ask for.
     const self = new URL(blogFileHref('rss.xml', urls), site).href
     // The channel's link: what readers open for the blog itself.
     const index = new URL(indexPageHref(1, urls), site).href
     const limit = config.blog.feed?.limit ?? 0
-    const posts = (await getPosts()).slice(0, limit)
+    const posts = (await getPosts(locale)).slice(0, limit)
     const renderEntry = await entryRenderer()
     const items = await Promise.all(
         posts.map(async (post) => {
@@ -133,7 +159,7 @@ export async function rssResponse(site: URL): Promise<Response> {
         site: index,
         items,
         customData:
-            `<language>${config.lang}</language>` +
+            `<language>${languageOf(locale)}</language>` +
             `<atom:link href="${escapeHtml(self)}" rel="self" type="application/rss+xml"/>`,
         xmlns: { dc: DUBLIN_CORE, atom: ATOM },
         trailingSlash: config.blog.trailingSlash,

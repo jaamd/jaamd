@@ -37,7 +37,8 @@ A locale directory with no Markdown in it is dropped, and its URLs keep their
 shape.
 
 Once the tree is localised, every entry under `docs/` has to be a locale
-directory. A stray one stops the build and is named:
+directory; hidden entries, such as `.DS_Store`, do not count. A stray one stops
+the build and is named:
 
 ```
 jaad: mixed documentation tree
