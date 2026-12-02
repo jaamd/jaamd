@@ -3,13 +3,13 @@
 import type { DocsSource, DocsTree } from './model/tree.ts'
 import type { DocsEntry } from './types.ts'
 import type { LocaleAlternate } from '@jaamd/site/locales.ts'
-import { DEFAULT_LOCALE, LOCALES, prefixedCodes } from '@jaamd/site/runtime.ts'
+import { DEFAULT_LOCALE } from '@jaamd/site/runtime.ts'
 import { getCollection } from 'astro:content'
 import config from 'virtual:jaad/config'
 import { collectionName, splitDocLocale } from './model/ids.ts'
 import { buildDocsTree } from './model/tree.ts'
 import { validateDocsStructure } from './model/validate.ts'
-import { SECTIONS, docsUrls } from './runtime.ts'
+import { DOCS_LOCALES, SECTIONS, docsPrefixedCodes, docsUrls } from './runtime.ts'
 import { docsPageHref } from './urls.ts'
 
 /** A collection entry, placed in its locale and section. */
@@ -17,7 +17,7 @@ export type DocsSourceEntry = DocsEntry & DocsSource
 
 const cached = new Map<string, DocsTree<DocsSourceEntry>>()
 
-const CODES = LOCALES.map((locale) => {
+const CODES = DOCS_LOCALES.map((locale) => {
     return locale.code
 })
 
@@ -95,7 +95,7 @@ export async function getSectionLinks(locale: string = DEFAULT_LOCALE): Promise<
 export async function getLocaleAlternates(key: string): Promise<LocaleAlternate[]> {
     const alternates: LocaleAlternate[] = []
 
-    for (const locale of LOCALES) {
+    for (const locale of DOCS_LOCALES) {
         const tree = await getDocsTree(locale.code)
         // A locale without pages has nothing to link to.
         if (tree.pages.length === 0) {
@@ -117,7 +117,7 @@ export async function getLocaleAlternates(key: string): Promise<LocaleAlternate[
 export async function getServedLocales(): Promise<string[]> {
     const served: string[] = []
 
-    for (const code of prefixedCodes()) {
+    for (const code of docsPrefixedCodes()) {
         const { pages } = await getDocsTree(code)
         if (pages.length > 0) {
             served.push(code)

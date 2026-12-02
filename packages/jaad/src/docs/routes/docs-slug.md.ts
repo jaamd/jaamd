@@ -1,7 +1,8 @@
 import type { APIRoute, GetStaticPaths } from 'astro'
-import { buildLocales, localePrefix } from '@jaamd/site/runtime.ts'
+import { localePrefix } from '@jaamd/site/runtime.ts'
 import { getDocsTree } from '../collection.ts'
 import { pageMarkdown } from '../endpoints.ts'
+import { docsBuildLocales } from '../runtime.ts'
 
 /** The page as Markdown at its own url plus `.md`, for readers and for LLMs. */
 export const getStaticPaths: GetStaticPaths = async () => {
@@ -10,7 +11,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
         props: { id: string; locale?: string | undefined }
     }[] = []
 
-    for (const locale of buildLocales()) {
+    for (const locale of docsBuildLocales()) {
         const { pages } = await getDocsTree(locale)
         const prefix = localePrefix(locale)
 

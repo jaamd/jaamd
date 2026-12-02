@@ -1,9 +1,10 @@
 ---
-import { buildLocales, localePrefix } from '@jaamd/site/runtime.ts'
+import { localePrefix } from '@jaamd/site/runtime.ts'
 import { withDeploymentBase } from '@jaamd/site/urls.ts'
 import { render } from 'astro:content'
 import { getDocsTree } from '../collection.ts'
 import DocsPage from '../components/DocsPage.astro'
+import { docsBuildLocales } from '../runtime.ts'
 
 interface DocsPath {
     params: { slug: string }
@@ -13,7 +14,7 @@ interface DocsPath {
 export async function getStaticPaths() {
     const paths: DocsPath[] = []
 
-    for (const locale of buildLocales()) {
+    for (const locale of docsBuildLocales()) {
         const { pages } = await getDocsTree(locale)
         const prefix = localePrefix(locale)
 

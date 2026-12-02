@@ -8,11 +8,11 @@ import { entryImageUrls } from '@jaamd/site/entry-html.ts'
 import { absoluteHref, llmsDocument, llmsFullDocument, llmsLine, textResponse } from '@jaamd/site/llms.ts'
 import { exportMarkdown, sourceKey } from '@jaamd/site/markdown-export.ts'
 import { pageDescription } from '@jaamd/site/rendered.ts'
-import { DEFAULT_LOCALE, LOCALES, buildLocales, oncePerBuild } from '@jaamd/site/runtime.ts'
+import { DEFAULT_LOCALE, oncePerBuild } from '@jaamd/site/runtime.ts'
 import config from 'virtual:jaad/config'
 import { getDocsTree, getServedLocales } from './collection.ts'
 import { slugToTitle } from './model/ids.ts'
-import { SECTIONS, docsUrls } from './runtime.ts'
+import { DOCS_LOCALES, SECTIONS, docsBuildLocales, docsUrls } from './runtime.ts'
 import { buildSearchIndex } from './search-index.ts'
 import { docsFileHref, docsMarkdownHref } from './urls.ts'
 
@@ -29,7 +29,7 @@ export async function searchIndexResponse(locale?: string): Promise<Response> {
 /** Where every page's Markdown is, in every locale. */
 const markdownContext = oncePerBuild(async (site: URL | undefined): Promise<MarkdownExportContext> => {
     const markdownUrls = new Map<string, string>()
-    for (const locale of buildLocales()) {
+    for (const locale of docsBuildLocales()) {
         const { pages } = await getDocsTree(locale)
         for (const page of pages) {
             if (!page.source.filePath) {
@@ -160,7 +160,7 @@ async function llmsBlocks(site: URL | undefined, locale: string | undefined, lev
                   others
                       .map((code) => {
                           const name =
-                              LOCALES.find((known) => {
+                              DOCS_LOCALES.find((known) => {
                                   return known.code === code
                               })?.name ?? code
                           const href = absoluteHref(docsFileHref('llms.txt', docsUrls(code)), site)
