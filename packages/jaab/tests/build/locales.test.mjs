@@ -132,6 +132,12 @@ describe('language directories under blog', () => {
         )
     })
 
+    test('a later index page has no translation, so its head names no alternates', () => {
+        const second = site.read('blog/page/2/index.html')
+        assert.doesNotMatch(second, /<link rel="alternate" hreflang=/)
+        assert.match(second, /<link rel="canonical" href="https:\/\/example\.dev\/blog\/page\/2\/">/)
+    })
+
     test('each language has its feed, which its pages link', () => {
         const italian = site.read('blog/it/rss.xml')
         assert.match(italian, /<language>it<\/language>/)
@@ -171,12 +177,6 @@ describe('language directories under blog', () => {
 })
 
 // The site's languages are every package's: docs in one language keep theirs.
-describe('a blog in two languages beside docs in one', () => {
-    let site
-
-    before(async () => {
-        const root = project({
-            ...BILINGUAL_BLOG,
 describe('a language left out of a pinned list', () => {
     let site
 
@@ -207,6 +207,12 @@ describe('a language left out of a pinned list', () => {
     })
 })
 
+describe('a blog in two languages beside docs in one', () => {
+    let site
+
+    before(async () => {
+        const root = project({
+            ...BILINGUAL_BLOG,
             'src/content.config.ts': BOTH_COLLECTIONS,
             'docs/01-intro.md': '# Intro\n\nThe docs open here.\n',
             'docs/02-guide.md': '# Guide\n\nThe docs.\n',

@@ -114,6 +114,9 @@ export async function indexPage(
     const pageLabel = fill(t('blog.page'), { page, pages })
     const title = page === 1 ? (introTitle ?? undefined) : `${heading} · ${pageLabel}`
     const description = intro?.data.description ?? pageDescription(intro?.rendered, heading) ?? undefined
+    // Each language's first page is the other's translation; a later page has none,
+    // so its head names no alternates, while the switcher still leads to each index.
+    const headAlternates = page === 1 ? alternates : []
 
     return {
         Content,
@@ -132,7 +135,7 @@ export async function indexPage(
             ownHeading,
             indexHref: indexPageHref(1, urls),
             feedHref: feedHref(locale),
-            meta: { head: { ...documentText(title, description), ...languageMeta(locale, alternates) } },
+            meta: { head: { ...documentText(title, description), ...languageMeta(locale, headAlternates) } },
         },
     }
 }
