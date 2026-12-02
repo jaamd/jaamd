@@ -167,6 +167,20 @@ export async function getIntro(locale: string = config.defaultLocale): Promise<I
     })
 }
 
+function translationId(locale: string, translationKey: string): string {
+    return `${locale}/${translationKey}`
+}
+
+/** Every post by its language and translation key, so each post page finds
+ *  its translations without a pass over every post per language. */
+const getTranslations = oncePerBuild(async (): Promise<Map<string, BlogPost>> => {
+    const translations = new Map<string, BlogPost>()
+    for (const post of await getAllPosts()) {
+        translations.set(translationId(post.locale, post.translationKey), post)
+    }
+    return translations
+})
+
 /** Where a page of the blog is in each of its languages: a post's
  *  translation, else that language's index; for an index, the others'.
  *  Empty for a blog without language directories, which has no switcher. */
@@ -178,11 +192,9 @@ export async function getAlternates(post: BlogPost | null): Promise<LocaleAltern
         })
     }
 
-    const posts = await getAllPosts()
+    const translations = await getTranslations()
     return config.locales.map((locale) => {
-        const match = posts.find((other) => {
-            return other.locale === locale.code && other.translationKey === post.translationKey
-        })
+        const match = translations.get(translationId(locale.code, post.translationKey))
         return {
             locale,
             translated: match !== undefined,
