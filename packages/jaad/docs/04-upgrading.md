@@ -51,6 +51,26 @@ bun add @jaamd/jaad@latest
 
 Then run a build and read below the changes since the version you upgrade from.
 
+## From 1.2
+
+Nothing needs changing. A blog of [JAAB](https://docs.jaamd.org/jaab) beside
+the docs can now be in several languages: see its
+[Upgrading](https://docs.jaamd.org/jaab/upgrading) page.
+
+### Languages of their own
+
+The docs are built in their own languages, the directories under `docs/`, even
+when a blog on the same site has others. Each page links the feed in its
+language, or the default language's, in `<head>` and in the footer's `:feed`;
+`<html lang>` is the page's language on custom pages too.
+
+### Pinned and hidden directories
+
+With [`locales`](03-configuration/12-locales.md) pinned, a language directory
+left out of the list is not built. Hidden entries, such as `.DS_Store` or a
+`.drafts/` directory, no longer stop a localised build: their pages were never
+published, and now they are not read either.
+
 ## From 1.1
 
 ### The Markdown of each page
