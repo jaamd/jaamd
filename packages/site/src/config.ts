@@ -145,6 +145,9 @@ export interface SiteFeed {
     title: string
     /** Below the deployment base, such as `/blog/rss.xml`. */
     path: string
+    /** BCP-47 tag of its posts' language, for a package with one feed per
+     *  language; none for a feed of a single language. */
+    language?: string | undefined
 }
 
 /** A package the footer credits. */

@@ -1,5 +1,6 @@
 /// <reference path="./env.d.ts" />
 
+import type { SiteFeed } from './config.ts'
 import type { Locale } from './locales.ts'
 import config from 'virtual:jaamd/site'
 import * as locales from './locales.ts'
@@ -28,6 +29,16 @@ export function languageOf(locale: string = DEFAULT_LOCALE): string {
             return known.code === locale
         })?.tag ?? config.lang
     )
+}
+
+/** The feed a page in `language` links: the one in its language, else the
+ *  site's first. None when no package writes a feed. */
+export function feedOf(language: string = languageOf()): SiteFeed | undefined {
+    const tag = language.toLowerCase()
+    const own = config.feeds.find((feed) => {
+        return feed.language?.toLowerCase() === tag
+    })
+    return own ?? config.feeds[0]
 }
 
 /** The interface strings for a page, already resolved. */

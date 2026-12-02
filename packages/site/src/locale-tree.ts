@@ -42,8 +42,33 @@ export function detectLocales(docsDir: string, lang: string): string[] {
         })
 }
 
+/** How the errors of a localised tree name it, per package. */
+export interface LocaleTreeNames {
+    /** The package, as the error starts: `jaad`. */
+    product: string
+    /** What the tree holds: `documentation`. */
+    content: string
+    /** The directory, as the lines name its entries: `docs`. */
+    dir: string
+    /** The remedy, the last line of the error. */
+    remedy: string
+}
+
+/** The documentation's tree, the one JAAD checks. */
+const DOCS_TREE: LocaleTreeNames = {
+    product: 'jaad',
+    content: 'documentation',
+    dir: 'docs',
+    remedy: 'Move every page under a locale directory, or set locales: false.',
+}
+
 /** Once localised, every top-level entry is a locale and `lang` names one. */
-export function validateLocaleTree(docsDir: string, locales: string[], lang: string): void {
+export function validateLocaleTree(
+    docsDir: string,
+    locales: string[],
+    lang: string,
+    names: LocaleTreeNames = DOCS_TREE,
+): void {
     const issues: string[] = []
 
     const strays = readdirSync(docsDir, { withFileTypes: true })
@@ -56,7 +81,7 @@ export function validateLocaleTree(docsDir: string, locales: string[], lang: str
         .toSorted()
 
     for (const stray of strays) {
-        issues.push(`docs/${stray} is not a locale, but ${locales.join(', ')} are`)
+        issues.push(`${names.dir}/${stray} is not a locale, but ${locales.join(', ')} are`)
     }
 
     const codes = locales.map((locale) => {
@@ -72,9 +97,6 @@ export function validateLocaleTree(docsDir: string, locales: string[], lang: str
                 return `  ${issue}`
             })
             .join('\n')
-        throw new Error(
-            `jaad: mixed documentation tree\n${list}\n` +
-                'Move every page under a locale directory, or set locales: false.',
-        )
+        throw new Error(`${names.product}: mixed ${names.content} tree\n${list}\n${names.remedy}`)
     }
 }

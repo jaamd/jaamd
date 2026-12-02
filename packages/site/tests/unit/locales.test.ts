@@ -221,6 +221,22 @@ test('lang has to name one of the directories', () => {
     }
 })
 
+test('a package names its own tree in the error', () => {
+    const dir = docsTree(['en/01-a.md', 'it/01-a.md', 'index.md'])
+    try {
+        assert.throws(() => {
+            validateLocaleTree(dir, ['en', 'it'], 'en', {
+                product: 'jaab',
+                content: 'blog',
+                dir: 'posts',
+                remedy: 'Move every post under a language directory.',
+            })
+        }, /^Error: jaab: mixed blog tree\n {2}posts\/index\.md is not a locale, but en, it are\nMove every post under a language directory\.$/)
+    } finally {
+        rmSync(dir, { recursive: true })
+    }
+})
+
 test('a localised tree with a matching lang passes', () => {
     const dir = docsTree(['en/01-a.md', 'it/01-a.md'])
     try {

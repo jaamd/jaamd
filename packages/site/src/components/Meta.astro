@@ -3,6 +3,7 @@ import config from 'virtual:jaamd/site'
 import { absoluteAuthorUrl, authorHref } from '../authors.ts'
 import { openGraphLocale } from '../locales.ts'
 import { pageImageUrl, type MetaProps } from '../meta.ts'
+import { feedOf } from '../runtime.ts'
 import { withDeploymentBase } from '../urls.ts'
 
 /** What a page tells search engines, social previews and agents about itself:
@@ -35,8 +36,10 @@ const authorLinks = authors.flatMap((author) => {
 const articleAuthors = authors.map((author) => {
     return absoluteAuthorUrl(author, import.meta.env.BASE_URL, Astro.site) ?? author.name
 })
-const feeds = config.feeds.map((feed) => {
-    return { title: feed.title, href: withDeploymentBase(feed.path, import.meta.env.BASE_URL) }
+// The feed in the page's language, which a reader subscribing from it wants.
+const feed = feedOf(language)
+const feeds = (feed ? [feed] : []).map((shown) => {
+    return { title: shown.title, href: withDeploymentBase(shown.path, import.meta.env.BASE_URL) }
 })
 ---
 

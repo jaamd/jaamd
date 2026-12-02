@@ -4,6 +4,7 @@ import config from 'virtual:jaamd/site'
 import Footer from '../components/Footer.astro'
 import Head from '../components/Head.astro'
 import Header from '../components/Header.astro'
+import { languageOf } from '../runtime.ts'
 // No stylesheets here: the page imports the site's, then its package's, then
 // the project's, so a project's CSS comes last.
 
@@ -28,7 +29,7 @@ const pageDescription = description ?? config.description ?? config.title
 ---
 
 <!doctype html>
-<html lang={config.lang} class={config.appearance === 'dark' ? 'dark' : undefined}>
+<html lang={languageOf(header.locale)} class={config.appearance === 'dark' ? 'dark' : undefined}>
     <head>
         <Head title={pageTitle} description={pageDescription} {...head} />
         <slot name="head" />
