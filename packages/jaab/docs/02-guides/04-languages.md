@@ -119,7 +119,7 @@ switcher entries.
 ## Writing a post
 
 `jaab new` does not read the config. When `blog/` holds only language
-directories, it asks for the post's language:
+directories, it needs the post's language, and stops without one:
 
 ```bash
 npx jaab new "Ciao" --lang it

@@ -64,9 +64,20 @@ test('a blog in several languages needs --lang', () => {
 
     assert.throws(() => {
         return newPost(parseArgs(['new', 'Hello', '--blog-dir', blogDir]), cwd, TODAY)
-    }, /the blog is in en, it\. Add --lang with the post's language\./)
+    }, /holds language directories only \(en, it\)\. Add --lang with the post's language\./)
     assert.match(parseArgs(['new', 'Hello', '--lang']).error, /--lang needs a language code/)
     assert.match(parseArgs(['new', 'Hello', '--lang', 'italian']).error, /--lang needs a language code/)
+    // Shaped like a code, but no language: a typo would make a directory the build refuses.
+    assert.match(parseArgs(['new', 'Hello', '--lang', 'iy']).error, /--lang needs a language code/)
+})
+
+test('two-letter directories that are no language are topics, not languages', () => {
+    const blogDir = join('topics', 'blog')
+    mkdirSync(join(cwd, blogDir, 'js'), { recursive: true })
+    mkdirSync(join(cwd, blogDir, 'go'), { recursive: true })
+
+    const post = newPost(parseArgs(['new', 'Hello', '--blog-dir', blogDir]), cwd, TODAY)
+    assert.equal(post.file, join(cwd, blogDir, 'hello.md'))
 })
 
 test('one language directory alone is a localised blog too, and needs --lang', () => {
@@ -75,7 +86,7 @@ test('one language directory alone is a localised blog too, and needs --lang', (
 
     assert.throws(() => {
         return newPost(parseArgs(['new', 'Hello', '--blog-dir', blogDir]), cwd, TODAY)
-    }, /the blog is in en\. Add --lang/)
+    }, /holds language directories only \(en\)\. Add --lang/)
 })
 
 test('directories beside posts are directories of posts, whatever their names', () => {

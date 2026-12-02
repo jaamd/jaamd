@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
+import { isLocale } from '@jaamd/site/locale-codes.mjs'
 import { slug } from 'github-slugger'
 
 const USAGE = `Usage: jaab new "Title of the post" [--dir] [--lang <code>] [--blog-dir <dir>]
@@ -7,9 +8,6 @@ const USAGE = `Usage: jaab new "Title of the post" [--dir] [--lang <code>] [--bl
   --dir             a directory with index.md, for images beside the post
   --lang <code>     the language directory of a blog in several, as it or en
   --blog-dir <dir>  where the posts are, ./blog by default: the config is not read`
-
-/** A language code, as the blog's directories name them: `it`, `pt-BR`, `zh-Hans`. */
-const LOCALE = /^[a-z]{2}(?:-[a-z]{4})?(?:-[a-z]{2})?$/i
 
 /** The arguments of `jaab`, or the message to print instead. */
 export function parseArgs(args) {
@@ -28,7 +26,7 @@ export function parseArgs(args) {
             dir = true
         } else if (arg === '--lang') {
             lang = rest[++at]
-            if (!lang || !LOCALE.test(lang)) {
+            if (!lang || !isLocale(lang)) {
                 return { error: '--lang needs a language code, as it or pt-BR' }
             }
         } else if (arg === '--blog-dir') {
@@ -64,7 +62,7 @@ function languageTree(blogDir) {
     })
     const languages = entries
         .filter((entry) => {
-            return entry.isDirectory() && LOCALE.test(entry.name)
+            return entry.isDirectory() && isLocale(entry.name)
         })
         .map((entry) => {
             return entry.name
@@ -75,12 +73,15 @@ function languageTree(blogDir) {
 
 /** Where the post goes: `blogDir`, or its directory for `lang`. In a
  *  localised blog, a post outside the language directories stops the build,
- *  so it needs its language. */
-function postDir(blogDir, lang) {
+ *  so it needs its language. `shownDir` names `blogDir` in the error. */
+function postDir(blogDir, lang, shownDir) {
     const { languages, localised } = languageTree(blogDir)
     if (lang === null) {
         if (localised) {
-            throw new Error(`the blog is in ${languages.join(', ')}. Add --lang with the post's language.`)
+            const found = languages.join(', ')
+            throw new Error(
+                `${shownDir} holds language directories only (${found}). Add --lang with the post's language.`,
+            )
         }
         return blogDir
     }
@@ -105,7 +106,7 @@ export function localDay(date) {
 /** The new post's file and its text, dated `today`. */
 export function newPost({ title, dir, lang = null, blogDir }, cwd, today) {
     const name = slug(title)
-    const parent = postDir(join(cwd, blogDir), lang)
+    const parent = postDir(join(cwd, blogDir), lang, blogDir)
     const file = join(parent, dir ? join(name, 'index.md') : `${name}.md`)
     const day = localDay(today)
     // JSON is YAML too: the title keeps its quotes and colons.
