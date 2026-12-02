@@ -3,6 +3,8 @@ import { ASTRO_OPTIONS, fontVariables, type AstroOptions } from '@jaamd/site/ast
 import { assertDefaultAuthor } from '@jaamd/site/authors.ts'
 import { resolveSiteConfig, siteConfigShape, siteOptionsOf, type SiteResolvedConfig } from '@jaamd/site/config.ts'
 import { inferRepo, resolveEditBase } from '@jaamd/site/infer.ts'
+import { detectLocales, validateLocaleTree } from '@jaamd/site/locale-tree.ts'
+import { describeLocale } from '@jaamd/site/locales.ts'
 import { parseOptions } from '@jaamd/site/options.ts'
 import { toProjectPaths, type ProjectPaths } from '@jaamd/site/paths.ts'
 import { normaliseBasePath } from '@jaamd/site/urls.ts'
@@ -78,8 +80,26 @@ function resolveFeed(feed: JaabConfig['feed']): { limit: number } | null {
     return feed === true ? { limit: FEED_LIMIT } : feed
 }
 
-/** The config with what the project tells: repository and public assets.
- *  `project` is a root, or the directories Astro resolved. */
+/** The codes of the blog's language directories, as `docs/` has them in
+ *  JAAD: none for a blog in one language. Once localised, every entry below
+ *  `blogDir` has to be a language directory. */
+function resolveBlogLocales(dir: string, blogDir: string, lang: string): string[] {
+    const locales = detectLocales(dir, lang)
+    if (locales.length === 0) {
+        return []
+    }
+
+    validateLocaleTree(dir, locales, lang, {
+        product: 'jaab',
+        content: 'blog',
+        dir: blogDir.replace(/^\.\//, '').replace(/\/+$/, ''),
+        remedy: 'Move every post, and the index.md of the blog, under a language directory.',
+    })
+    return locales
+}
+
+/** The config with what the project tells: repository, languages and public
+ *  assets. `project` is a root, or the directories Astro resolved. */
 export function resolveConfig(
     options: JaabUserConfig,
     project: ProjectPaths | string = process.cwd(),
@@ -88,12 +108,14 @@ export function resolveConfig(
     const config = parseConfig(options)
     const repo = inferRepo(paths.root)
     const siteOptions = siteOptionsOf(config)
+    const locales = resolveBlogLocales(resolve(paths.root, config.blogDir), config.blogDir, config.lang)
 
     return {
         ...siteOptions,
         ...resolveSiteConfig(siteOptions, repo, paths),
-        locales: [],
-        defaultLocale: config.lang,
+        // The blog's own languages: the site's may hold the docs' too.
+        locales: locales.map(describeLocale),
+        defaultLocale: locales.length > 0 ? config.lang.toLowerCase() : config.lang,
         fonts: fontVariables(options),
         blog: {
             base: normaliseBasePath(config.routeBase),

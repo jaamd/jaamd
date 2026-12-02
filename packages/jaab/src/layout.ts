@@ -1,16 +1,17 @@
 /// <reference path="./env.d.ts" />
 
 import type { BlogPost } from './posts.ts'
+import type { LocaleAlternate } from '@jaamd/site/locales.ts'
 import type { MetaProps } from '@jaamd/site/meta.ts'
 import type { StructuredDataProps } from '@jaamd/site/structured-data.ts'
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js'
 import { fill } from '@jaamd/site/helpers.ts'
 import { pageDescription, pageHeadings, renderedTitle, type PageHeading } from '@jaamd/site/rendered.ts'
-import { ui } from '@jaamd/site/runtime.ts'
+import { languageOf, ui } from '@jaamd/site/runtime.ts'
 import { render } from 'astro:content'
 import config from 'virtual:jaab/config'
 import { pageCount, pagePosts } from './model/posts.ts'
-import { getIntro, getPosts } from './posts.ts'
+import { getAlternates, getIntro, getPosts } from './posts.ts'
 import { blogUrls } from './runtime.ts'
 import { blogFileHref, blogPageHref, indexPageHref } from './urls.ts'
 
@@ -29,6 +30,11 @@ interface BlogPageProps {
     /** The page's own title, without the site's; none on an index with no title of its own. */
     title?: string | undefined
     description?: string | undefined
+    /** The code of the page's language; the site's `lang` for a blog in one. */
+    locale: string
+    /** The page in each of the blog's languages, for a language switcher.
+     *  Empty for a blog in one language. */
+    alternates: LocaleAlternate[]
     /** The blog's index, its first page. */
     indexHref: string
     /** `rss.xml`, when the blog writes one. */
@@ -78,19 +84,42 @@ function documentText(title: string | undefined, description: string | undefined
     }
 }
 
-const feedHref = (): string | null => {
-    return config.blog.feed ? blogFileHref('rss.xml', blogUrls()) : null
+/** What `<head>` says of a page's languages: its own, hreflang for its real
+ *  translations, and where a reader of none of them lands. */
+function languageMeta(locale: string, alternates: LocaleAlternate[]) {
+    const translations = alternates
+        .filter((alternate) => {
+            return alternate.translated
+        })
+        .map((alternate) => {
+            return { code: alternate.locale.code, tag: alternate.locale.tag, href: alternate.href }
+        })
+
+    // A landing place: the default language's index when the page has no translation into it.
+    const xDefault = alternates.find((alternate) => {
+        return alternate.locale.code === config.defaultLocale
+    })?.href
+
+    return { language: languageOf(locale), alternates: translations, xDefault }
 }
 
-/** Index page `page`, counted from 1. */
-export async function indexPage(page: number): Promise<BlogPage<BlogIndexProps>> {
-    const t = ui()
-    const posts = await getPosts()
+const feedHref = (locale: string): string | null => {
+    return config.blog.feed ? blogFileHref('rss.xml', blogUrls(locale)) : null
+}
+
+/** Index page `page` of `locale`, counted from 1. */
+export async function indexPage(
+    page: number,
+    locale: string = config.defaultLocale,
+): Promise<BlogPage<BlogIndexProps>> {
+    const t = ui(locale)
+    const posts = await getPosts(locale)
     const pages = pageCount(posts.length, config.blog.perPage)
-    const urls = blogUrls()
+    const urls = blogUrls(locale)
+    const alternates = await getAlternates(null)
 
     // `blog/index.md` introduces the first page; the others carry its title only.
-    const intro = await getIntro()
+    const intro = await getIntro(locale)
     const introTitle = intro ? (intro.data.title ?? renderedTitle(intro.rendered)) : null
     const heading = introTitle ?? t('blog.label')
     const Content = intro && page === 1 ? (await render(intro as never)).Content : null
@@ -106,6 +135,8 @@ export async function indexPage(page: number): Promise<BlogPage<BlogIndexProps>>
             kind: 'index',
             title,
             description,
+            locale,
+            alternates,
             posts: pagePosts(posts, page, config.blog.perPage),
             page,
             pages,
@@ -114,18 +145,19 @@ export async function indexPage(page: number): Promise<BlogPage<BlogIndexProps>>
             heading,
             ownHeading,
             indexHref: indexPageHref(1, urls),
-            feedHref: feedHref(),
-            meta: { head: documentText(title, description) },
+            feedHref: feedHref(locale),
+            meta: { head: { ...documentText(title, description), ...languageMeta(locale, alternates) } },
         },
     }
 }
 
-/** The page of `post`. */
+/** The page of `post`, in its language. */
 export async function postPage(post: BlogPost): Promise<BlogPage<BlogPostProps>> {
-    const t = ui()
-    const { entry } = post
+    const { entry, locale } = post
+    const t = ui(locale)
     const site = import.meta.env.SITE
-    const urls = blogUrls()
+    const urls = blogUrls(locale)
+    const alternates = await getAlternates(post)
 
     const keywords = [...post.keywords, ...post.tags]
     const description = post.description ?? config.description ?? config.title
@@ -150,14 +182,17 @@ export async function postPage(post: BlogPost): Promise<BlogPage<BlogPostProps>>
             kind: 'post',
             title: post.title,
             description,
+            locale,
+            alternates,
             post,
             headings: pageHeadings(entry.rendered),
             ownHeading: renderedTitle(entry.rendered) !== null,
             indexHref: indexPageHref(1, urls),
-            feedHref: feedHref(),
+            feedHref: feedHref(locale),
             meta: {
                 head: {
                     ...documentText(post.title, description),
+                    ...languageMeta(locale, alternates),
                     keywords,
                     authors: post.authors,
                     image: entry.data.ogImage,

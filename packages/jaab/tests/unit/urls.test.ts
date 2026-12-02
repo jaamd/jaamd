@@ -17,3 +17,12 @@ test('the first index page is the index itself', () => {
 test('files take the deployment base, and no slash', () => {
     assert.equal(blogFileHref('rss.xml', { base: '/blog', deploymentBase: '/repo/' }), '/repo/blog/rss.xml')
 })
+
+test('a language other than the default is below its code', () => {
+    const urls = { base: '/blog', defaultLocale: 'en', trailingSlash: true }
+    assert.equal(blogPageHref('hello', { ...urls, locale: 'en' }), '/blog/hello/')
+    assert.equal(blogPageHref('ciao', { ...urls, locale: 'it' }), '/blog/it/ciao/')
+    assert.equal(indexPageHref(1, { ...urls, locale: 'it' }), '/blog/it/')
+    assert.equal(indexPageHref(2, { ...urls, locale: 'it' }), '/blog/it/page/2/')
+    assert.equal(blogFileHref('rss.xml', { base: '', defaultLocale: 'en', locale: 'it' }), '/it/rss.xml')
+})

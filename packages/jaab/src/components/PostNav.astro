@@ -7,8 +7,8 @@ interface Props {
     post: BlogPost
 }
 
-const { older, newer } = Astro.props.post
-const t = ui()
+const { older, newer, locale } = Astro.props.post
+const t = ui(locale)
 ---
 
 {(older || newer) && (

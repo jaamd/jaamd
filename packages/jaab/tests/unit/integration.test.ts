@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { aliasRedirects, findTrespasses, getInjectedRoutes } from '../../src/integration.ts'
 
-const post = (file: string, slug: string, aliases: string[] = []) => {
-    return { file, slug, data: { aliases } }
+const post = (file: string, slug: string, aliases: string[] = [], locale?: string) => {
+    return { file, slug, data: { aliases }, ...(locale === undefined ? {} : { locale }) }
 }
 
 const patterns = (routes: [string, string][]) => {
@@ -60,5 +60,35 @@ test('an alias redirects to its post, the deployment base on the target only', (
     assert.deepEqual(aliasRedirects(posts, { base: '/blog', deploymentBase: '/repo', trailingSlash: true }), {
         '/blog/old/address': '/repo/blog/new/',
         '/blog/older': '/repo/blog/new/',
+    })
+})
+
+test("a blog in more than one language serves the others' indexes and files below their codes", () => {
+    assert.deepEqual(
+        patterns(getInjectedRoutes('/blog', { llms: true, rootLlms: true, feed: true, localised: true })),
+        [
+            '/blog',
+            '/blog/page/[page]',
+            '/blog/rss.xml',
+            '/blog/llms.txt',
+            '/blog/llms-full.txt',
+            '/blog/[locale]',
+            '/blog/[locale]/page/[page]',
+            '/blog/[locale]/rss.xml',
+            '/blog/[locale]/llms.txt',
+            '/blog/[locale]/llms-full.txt',
+            '/blog/[...slug]',
+            '/blog/[...slug].md',
+        ],
+    )
+})
+
+test("a trespass and an alias are below their post's language", () => {
+    const posts = [post('blog/it/docs.md', 'docs', ['vecchio'], 'it'), post('blog/en/docs.md', 'docs', [], 'en')]
+    assert.deepEqual(findTrespasses(posts, [{ path: 'docs', package: '@jaamd/jaad' }], '', 'en'), [
+        'blog/en/docs.md would be served at /docs, which @jaamd/jaad serves',
+    ])
+    assert.deepEqual(aliasRedirects(posts, { base: '/blog', defaultLocale: 'en', trailingSlash: true }), {
+        '/blog/it/vecchio': '/blog/it/docs/',
     })
 })

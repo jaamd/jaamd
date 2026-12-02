@@ -8,8 +8,10 @@ import {
     parsePostDate,
     postErrors,
     postSlug,
+    splitPostLocale,
     writtenDay,
     type PostFile,
+    type PostLocales,
 } from '../../src/model/posts.ts'
 
 test('a slug is the file name, without its date prefix', () => {
@@ -143,4 +145,77 @@ test("an empty slug or alias would take the blog's index", () => {
 test("an alias on another post's address is refused, wherever that post comes", () => {
     const [error] = errorsOf([post('a.md', { aliases: ['/b/'] }), post('b.md')])
     assert.match(error, /blog\/a\.md has the alias \/b, which is where blog\/b\.md is served/)
+})
+
+// ── Languages ────────────────────────────────────────────────────────────────
+
+test('a path below the blog splits at its language directory', () => {
+    assert.deepEqual(splitPostLocale('it/2026-11-22-ciao.md', ['en', 'it']), {
+        locale: 'it',
+        path: '2026-11-22-ciao.md',
+    })
+    assert.deepEqual(splitPostLocale('pt-BR/ola.md', ['en', 'pt-br']), { locale: 'pt-br', path: 'ola.md' })
+    assert.deepEqual(splitPostLocale('it/ciao.md', []), { locale: undefined, path: 'it/ciao.md' })
+    assert.deepEqual(splitPostLocale('hello.md', ['en', 'it']), { locale: undefined, path: 'hello.md' })
+})
+
+test("a language's own index.md is no post", () => {
+    assert.equal(postSlug(splitPostLocale('it/index.md', ['en', 'it']).path), null)
+})
+
+const LOCALES: PostLocales = { defaultLocale: 'en', prefixed: ['it'] }
+
+const localised = (locale: string, file: string, data: Record<string, unknown> = {}): PostFile => {
+    return { ...post(`${locale}/${file}`, data), locale, slug: postSlug(file)! }
+}
+
+test('one slug in two languages is two addresses, the default without a prefix', () => {
+    const posts = [localised('en', 'hello.md'), localised('it', 'hello.md')]
+    assert.deepEqual(postErrors(posts, '/blog', LOCALES), [])
+
+    const [twice] = postErrors([...posts, localised('it', '2026-01-01-hello.md')], '/blog', LOCALES)
+    assert.match(twice, /blog\/it\/hello\.md and blog\/it\/2026-01-01-hello\.md are both served at \/blog\/it\/hello\./)
+})
+
+test("an alias is below its post's language", () => {
+    const [error] = postErrors(
+        [localised('it', 'nuovo.md', { aliases: ['page'] }), localised('it', 'vecchio.md', { aliases: ['/nuovo/'] })],
+        '',
+        LOCALES,
+    )
+    assert.match(error, /blog\/it\/nuovo\.md has the alias \/it\/page, a route of the blog's own/)
+    assert.ok(
+        postErrors([localised('it', 'a.md', { aliases: ['/b/'] }), localised('it', 'b.md')], '', LOCALES).some(
+            (message) => {
+                return message.includes('has the alias /it/b, which is where blog/it/b.md is served')
+            },
+        ),
+    )
+})
+
+test("a default-language post may not take another language's prefix", () => {
+    const [slug] = postErrors([localised('en', 'it/notes.md')], '', LOCALES)
+    assert.match(slug, /blog\/en\/it\/notes\.md would be served at \/it\/notes, a route of the blog's own/)
+
+    const [alias] = postErrors([localised('en', 'a.md', { aliases: ['it'] })], '', LOCALES)
+    assert.match(alias, /blog\/en\/a\.md has the alias \/it, a route of the blog's own/)
+
+    // Below its own prefix, the code of the default language is a slug like any other.
+    assert.deepEqual(postErrors([localised('it', 'en.md')], '', LOCALES), [])
+})
+
+test('two posts of one language pairing as the same key name both files', () => {
+    const [error] = postErrors(
+        [localised('it', 'setup.md'), localised('it', 'installazione.md', { translationKey: 'setup' })],
+        '',
+        LOCALES,
+    )
+    assert.match(
+        error,
+        /blog\/it\/setup\.md and blog\/it\/installazione\.md both pair with their translations as "setup"/,
+    )
+
+    // Across languages, a key is what pairs them.
+    const paired = [localised('en', 'setup.md'), localised('it', 'installazione.md', { translationKey: 'setup' })]
+    assert.deepEqual(postErrors(paired, '', LOCALES), [])
 })

@@ -14,6 +14,7 @@ export interface PostData {
     author?: string
     ogImage?: string | false
     lastUpdated?: Date
+    translationKey?: string
 }
 
 /** The shape JAAB requires of a collection entry. Astro generates collection

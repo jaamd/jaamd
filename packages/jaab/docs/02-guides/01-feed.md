@@ -17,6 +17,10 @@ places the link with `:feed`.
 The feed needs absolute URLs: without [`site`](../../../jaad/docs/03-configuration/07-site.md),
 the build warns and writes none.
 
+In a blog of several [languages](04-languages.md), each has its own feed, as
+`/it/rss.xml`, with its own posts and its `<language>`; each page links the one
+in its language.
+
 ## Search engines
 
 Each post is an Open Graph article, with its date, its update and its tags, and
@@ -27,4 +31,5 @@ the posts, but not their aliases.
 
 As in JAAD, each post is served as Markdown at its address plus `.md`, and
 `llms.txt` lists the posts with a link to each. Beside JAAD, the site writes the
-root `llms.txt`, with a section for the docs and one for the blog.
+root `llms.txt`, with a section for the docs and one for the blog. Each language
+of the blog has its own `llms.txt`, and the default language's links the others'.

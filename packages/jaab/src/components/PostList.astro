@@ -1,6 +1,6 @@
 ---
 import type { BlogPost } from '../posts.ts'
-import config from 'virtual:jaab/config'
+import { languageOf } from '@jaamd/site/runtime.ts'
 import { formatPostDay } from '../model/posts.ts'
 
 interface Props {
@@ -14,7 +14,7 @@ const { posts } = Astro.props
     {posts.map((post) => (
         <li class="blog-list-item">
             <time class="blog-list-date" datetime={post.day}>
-                {formatPostDay(post.day, config.lang)}
+                {formatPostDay(post.day, languageOf(post.locale))}
             </time>
             <a class="blog-list-title" href={post.href}>
                 {post.title}

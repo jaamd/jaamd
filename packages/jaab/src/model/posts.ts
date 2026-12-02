@@ -1,6 +1,7 @@
 /** What the posts' files say, before any collection exists: slugs, dates,
  *  order, pages and the errors a post can make. Pure, so it is tested alone. */
 
+import { localeSegment } from '@jaamd/site/locales.ts'
 import { slug as githubSlug } from 'github-slugger'
 
 /** An optional date before the name, as in `2026-11-22-introducing-jaab.md`. */
@@ -32,6 +33,22 @@ export function postSlug(path: string): string | null {
             return githubSlug(part)
         })
         .join('/')
+}
+
+/** A path below `blogDir` split at its language directory, when its first
+ *  segment is one of `locales`: `it/hello.md` gives `it` and `hello.md`. */
+export function splitPostLocale(path: string, locales: string[]): { locale: string | undefined; path: string } {
+    const slash = path.indexOf('/')
+    if (slash === -1) {
+        return { locale: undefined, path }
+    }
+
+    // On disk as written, `pt-BR`; a code in lower case, as `locales` hold them.
+    const first = path.slice(0, slash).toLowerCase()
+    if (!locales.includes(first)) {
+        return { locale: undefined, path }
+    }
+    return { locale: first, path: path.slice(slash + 1) }
 }
 
 /** The day of a date, as `2026-11-22`, in UTC. */
@@ -111,8 +128,31 @@ export function pagePosts<Post>(posts: Post[], page: number, perPage: number): P
 export interface PostFile {
     /** Relative to the project, for the messages. */
     file: string
+    /** The code of its language directory, when the blog is localised. */
+    locale?: string | undefined
+    /** Within its language: `it/hello.md` and `en/hello.md` are both `hello`. */
     slug: string
     data: Record<string, unknown>
+}
+
+/** The languages of a localised blog, as the checks on its posts need them. */
+export interface PostLocales {
+    /** The language whose posts keep the unprefixed addresses. */
+    defaultLocale: string
+    /** The codes of the others, each the first segment of its posts' addresses. */
+    prefixed: string[]
+}
+
+/** A path below the blog's base in `locale`: its prefix, then `path`. */
+export function localisedPostPath(path: string, locale: string | undefined, defaultLocale?: string): string {
+    const segment = localeSegment(locale, defaultLocale)
+    return [segment, path].filter(Boolean).join('/')
+}
+
+/** What pairs a post with its translations: `translationKey`, else its slug. */
+export function translationKeyOf(post: PostFile): string {
+    const key = post.data.translationKey
+    return typeof key === 'string' && key !== '' ? key : post.slug
 }
 
 /** The old addresses of a post, as slugs below the blog's base. */
@@ -129,23 +169,38 @@ export function aliasSlugs(data: Record<string, unknown>): string[] {
         })
 }
 
-const isReserved = (slug: string): boolean => {
-    return RESERVED_PATHS.some((path) => {
-        return slug === path || slug.startsWith(`${path}/`)
+const startsAt = (path: string, prefixes: string[]): boolean => {
+    return prefixes.some((prefix) => {
+        return path === prefix || path.startsWith(`${prefix}/`)
     })
 }
 
+/** A slug, within its language, that a route of the blog takes: its own
+ *  files, and, without a prefix, the other languages' pages. */
+const isReserved = (slug: string, post: PostFile, locales: PostLocales | undefined): boolean => {
+    if (startsAt(slug, RESERVED_PATHS)) {
+        return true
+    }
+    const unprefixed = localeSegment(post.locale, locales?.defaultLocale) === ''
+    return unprefixed && startsAt(slug, locales?.prefixed ?? [])
+}
+
 /** What is wrong with the posts, one line each with its remedy. `base` is
- *  the blog's, empty at the root, so each address reads as the site serves it. */
-export function postErrors(posts: PostFile[], base = ''): string[] {
+ *  the blog's, empty at the root, so each address reads as the site serves
+ *  it; `locales`, those of a localised blog. */
+export function postErrors(posts: PostFile[], base = '', locales?: PostLocales): string[] {
     const errors: string[] = []
     const owners = new Map<string, string>()
-    const at = (slug: string): string => {
-        return `${base}/${slug}`
+    const address = (post: PostFile, slug: string): string => {
+        return localisedPostPath(slug, post.locale, locales?.defaultLocale)
+    }
+    const at = (path: string): string => {
+        return `${base}/${path}`
     }
 
     for (const post of posts) {
         const { file, data } = post
+        const own = address(post, post.slug)
 
         if (data.date === undefined || data.date === null) {
             errors.push(`${file} has no date. Add one to its frontmatter, as date: 2026-11-22.`)
@@ -160,32 +215,60 @@ export function postErrors(posts: PostFile[], base = ''): string[] {
             errors.push(
                 `${file} would be served as the blog's index: its name has no letter or digit. Rename the file.`,
             )
-        } else if (isReserved(post.slug)) {
-            errors.push(`${file} would be served at ${at(post.slug)}, a route of the blog's own. Rename the file.`)
+        } else if (isReserved(post.slug, post, locales)) {
+            errors.push(`${file} would be served at ${at(own)}, a route of the blog's own. Rename the file.`)
         }
-        const owner = owners.get(post.slug)
+        const owner = owners.get(own)
         if (owner) {
-            errors.push(`${owner} and ${file} are both served at ${at(post.slug)}. Rename one of them.`)
+            errors.push(`${owner} and ${file} are both served at ${at(own)}. Rename one of them.`)
         } else {
-            owners.set(post.slug, file)
+            owners.set(own, file)
         }
     }
 
     // After every slug is known, so an alias may name a post that comes later.
+    // An alias is below its post's language, as its address is.
     for (const post of posts) {
         for (const alias of aliasSlugs(post.data)) {
-            const owner = owners.get(alias)
+            const path = address(post, alias)
+            const owner = owners.get(path)
             if (alias === '') {
-                errors.push(`${post.file} has the alias ${at('')}, the blog's index. Remove it.`)
-            } else if (isReserved(alias)) {
-                errors.push(`${post.file} has the alias ${at(alias)}, a route of the blog's own. Remove it.`)
+                errors.push(`${post.file} has the alias ${at(path)}, the blog's index. Remove it.`)
+            } else if (isReserved(alias, post, locales)) {
+                errors.push(`${post.file} has the alias ${at(path)}, a route of the blog's own. Remove it.`)
             } else if (owner && owner !== post.file) {
-                errors.push(`${post.file} has the alias ${at(alias)}, which is where ${owner} is served. Remove it.`)
+                errors.push(`${post.file} has the alias ${at(path)}, which is where ${owner} is served. Remove it.`)
             } else if (owner === post.file) {
-                errors.push(`${post.file} has its own address, ${at(alias)}, as an alias. Remove it.`)
+                errors.push(`${post.file} has its own address, ${at(path)}, as an alias. Remove it.`)
             } else {
-                owners.set(alias, post.file)
+                owners.set(path, post.file)
             }
+        }
+    }
+
+    return [...errors, ...pairingErrors(posts)]
+}
+
+/** Two posts of one language with the same pairing key: the switcher could
+ *  link only one of them. A blog with no languages pairs nothing. */
+function pairingErrors(posts: PostFile[]): string[] {
+    const errors: string[] = []
+    const owners = new Map<string, string>()
+
+    for (const post of posts) {
+        if (post.locale === undefined) {
+            continue
+        }
+
+        const key = translationKeyOf(post)
+        const owner = owners.get(`${post.locale}/${key}`)
+        if (owner) {
+            errors.push(
+                `${owner} and ${post.file} both pair with their translations as "${key}". ` +
+                    'Give one of them a translationKey of its own.',
+            )
+        } else {
+            owners.set(`${post.locale}/${key}`, post.file)
         }
     }
 

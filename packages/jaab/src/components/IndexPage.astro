@@ -8,12 +8,16 @@ import PostList from './PostList.astro'
 
 type Props = BlogIndexProps
 
-const { title, description, posts, page, pages, newerHref, olderHref, heading, ownHeading } = Astro.props
+const { title, description, locale, alternates, posts, page, pages, newerHref, olderHref, heading, ownHeading, meta } =
+    Astro.props
+
+// The shell writes the whole title and description from the page's own.
+const { title: _title, description: _description, ...head } = meta.head
 // Passed through to the element; the component's props name only `as` and `class`.
 const contentAttrs = { id: 'content' }
 ---
 
-<Layout {title} {description} bare footer={false}>
+<Layout {title} {description} {locale} {alternates} {head} bare footer={false}>
     <div class="blog-container">
         <div class="blog-main">
             <MarkdownContent {...contentAttrs} class="blog-content">
@@ -22,8 +26,8 @@ const contentAttrs = { id: 'content' }
             </MarkdownContent>
 
             <PostList {posts} />
-            <Pager {page} {pages} newer={newerHref} older={olderHref} />
+            <Pager {page} {pages} {locale} newer={newerHref} older={olderHref} />
         </div>
-        <Footer />
+        <Footer {locale} />
     </div>
 </Layout>

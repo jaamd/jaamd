@@ -1,11 +1,12 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { readFrontmatter } from '@jaamd/site/frontmatter.ts'
-import { postSlug, type PostFile } from './posts.ts'
+import { postSlug, splitPostLocale, type PostFile } from './posts.ts'
 
 /** Every post below `dir`, read from disk: the content collection is not
- *  available while the integration sets up. `root` makes the paths relative. */
-export function readPostFiles(dir: string, root: string): PostFile[] {
+ *  available while the integration sets up. `root` makes the paths relative;
+ *  `locales`, the codes of a localised blog's language directories. */
+export function readPostFiles(dir: string, root: string, locales: string[] = []): PostFile[] {
     const files: PostFile[] = []
 
     const visit = (current: string) => {
@@ -22,11 +23,19 @@ export function readPostFiles(dir: string, root: string): PostFile[] {
                 continue
             }
 
-            const slug = postSlug(relative(dir, file).split(sep).join('/'))
+            // Each language's own `index.md` introduces its index, as the blog's does.
+            const { locale, path } = splitPostLocale(relative(dir, file).split(sep).join('/'), locales)
+            const slug = postSlug(path)
             if (slug === null) {
                 continue
             }
-            files.push({ file: relative(root, file), slug, data: readFrontmatter(readFileSync(file, 'utf8')) })
+
+            files.push({
+                file: relative(root, file),
+                ...(locale === undefined ? {} : { locale }),
+                slug,
+                data: readFrontmatter(readFileSync(file, 'utf8')),
+            })
         }
     }
     visit(dir)

@@ -1,6 +1,8 @@
 ---
+import type { LocaleAlternate } from '@jaamd/site/locales.ts'
 import type { ComponentProps } from 'astro/types'
 import Shell from '@jaamd/site/layouts/Shell.astro'
+import config from 'virtual:jaab/config'
 // The site's rules, the blog's, the type of the Markdown, then the project's own.
 import '@jaamd/site/site.css'
 import '../../dist/jaab.css'
@@ -11,11 +13,21 @@ import 'virtual:jaamd/bridge.css'
 import 'virtual:jaamd/user.css'
 import 'virtual:jaamd/tailwind.css'
 
-// The blog has no search index, and one language: the header offers neither.
-type Props = Omit<ComponentProps<typeof Shell>, 'header'>
+// The blog has no search index: the header offers its languages alone.
+type Props = Omit<ComponentProps<typeof Shell>, 'header'> & {
+    /** The page's language; the site's default when unset. */
+    locale?: string | undefined
+    /** The page in each of the blog's languages, for the switcher. */
+    alternates?: LocaleAlternate[] | undefined
+}
+
+const { locale, alternates = [], ...shell } = Astro.props
+// A blog in one language leaves the header in the site's default language,
+// so its pages share the docs' header across a view transition.
+const headerLocale = config.locales.length > 0 ? locale : undefined
 ---
 
-<Shell {...Astro.props} header={{ alternates: [] }}>
+<Shell {...shell} header={{ locale: headerLocale, alternates }}>
     <slot name="head" slot="head" />
     <slot />
 </Shell>

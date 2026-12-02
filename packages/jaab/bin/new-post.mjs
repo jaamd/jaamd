@@ -1,11 +1,15 @@
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { slug } from 'github-slugger'
 
-const USAGE = `Usage: jaab new "Title of the post" [--dir] [--blog-dir <dir>]
+const USAGE = `Usage: jaab new "Title of the post" [--dir] [--lang <code>] [--blog-dir <dir>]
 
   --dir             a directory with index.md, for images beside the post
+  --lang <code>     the language directory of a blog in several, as it or en
   --blog-dir <dir>  where the posts are, ./blog by default: the config is not read`
+
+/** A language code, as the blog's directories name them: `it`, `pt-BR`, `zh-Hans`. */
+const LOCALE = /^[a-z]{2}(?:-[a-z]{4})?(?:-[a-z]{2})?$/i
 
 /** The arguments of `jaab`, or the message to print instead. */
 export function parseArgs(args) {
@@ -16,11 +20,17 @@ export function parseArgs(args) {
 
     let title = null
     let dir = false
+    let lang = null
     let blogDir = 'blog'
     for (let at = 0; at < rest.length; at++) {
         const arg = rest[at]
         if (arg === '--dir') {
             dir = true
+        } else if (arg === '--lang') {
+            lang = rest[++at]
+            if (!lang || !LOCALE.test(lang)) {
+                return { error: '--lang needs a language code, as it or pt-BR' }
+            }
         } else if (arg === '--blog-dir') {
             blogDir = rest[++at]
             if (!blogDir) {
@@ -38,7 +48,40 @@ export function parseArgs(args) {
     if (!title || !slug(title)) {
         return { error: USAGE }
     }
-    return { title, dir, blogDir }
+    return { title, dir, lang, blogDir }
+}
+
+/** The language directories below `blogDir`, as written on disk. */
+function languageDirs(blogDir) {
+    if (!existsSync(blogDir)) {
+        return []
+    }
+    return readdirSync(blogDir, { withFileTypes: true })
+        .filter((entry) => {
+            return entry.isDirectory() && LOCALE.test(entry.name)
+        })
+        .map((entry) => {
+            return entry.name
+        })
+}
+
+/** Where the post goes: `blogDir`, or its directory for `lang`. Two language
+ *  directories make the blog localised, as the build reads it; there, a post
+ *  needs its language, which only the config knows by default. */
+function postDir(blogDir, lang) {
+    const languages = languageDirs(blogDir)
+    if (lang === null) {
+        if (languages.length >= 2) {
+            throw new Error(`the blog is in ${languages.join(', ')}. Add --lang with the post's language.`)
+        }
+        return blogDir
+    }
+
+    // The directory as written, so `pt-br` finds `pt-BR`.
+    const existing = languages.find((language) => {
+        return language.toLowerCase() === lang.toLowerCase()
+    })
+    return join(blogDir, existing ?? lang)
 }
 
 const pad = (value) => {
@@ -52,9 +95,10 @@ export function localDay(date) {
 }
 
 /** The new post's file and its text, dated `today`. */
-export function newPost({ title, dir, blogDir }, cwd, today) {
+export function newPost({ title, dir, lang = null, blogDir }, cwd, today) {
     const name = slug(title)
-    const file = join(cwd, blogDir, dir ? join(name, 'index.md') : `${name}.md`)
+    const parent = postDir(join(cwd, blogDir), lang)
+    const file = join(parent, dir ? join(name, 'index.md') : `${name}.md`)
     const day = localDay(today)
     // JSON is YAML too: the title keeps its quotes and colons.
     const source = `---\ntitle: ${JSON.stringify(title)}\ndate: ${day}\n---\n\n`

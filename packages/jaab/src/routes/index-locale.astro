@@ -1,0 +1,16 @@
+---
+import Layout from 'virtual:jaab/layout'
+import { indexPage } from '../layout.ts'
+import { prefixedBlogLocales } from '../runtime.ts'
+
+/** The index of each language with a prefix; the default one's is `index.astro`. */
+export function getStaticPaths() {
+    return prefixedBlogLocales().map((locale) => {
+        return { params: { locale } }
+    })
+}
+
+const { props, Content } = await indexPage(1, Astro.params.locale)
+---
+
+<Layout {...props}>{Content && <Content />}</Layout>
