@@ -12,27 +12,67 @@ const { text } = Astro.props
     <Icon name="copy" class="copy-idle" />
     <Icon name="check" class="copy-done" />
 </button>
+{/* The check mark is not announced: a screen reader hears the outcome here. */}
+<span class="visually-hidden" role="status" data-copy-status></span>
 
 <script>
     // One listener for every copy button of the page; a copied one shows a check for a moment.
     const SHOWN_FOR = 1500
     const timers = new WeakMap<HTMLElement, number>()
 
-    async function copy(button: HTMLElement): Promise<void> {
-        await navigator.clipboard.writeText(button.dataset.copy ?? '')
+    function announce(button: HTMLElement, message: string): void {
+        const status = button.nextElementSibling
+        if (status instanceof HTMLElement && status.matches('[data-copy-status]')) {
+            status.textContent = message
+        }
+    }
 
+    function showCopied(button: HTMLElement): void {
         clearTimeout(timers.get(button))
         button.dataset.copied = ''
+        announce(button, 'Copied')
+
         const timer = window.setTimeout(() => {
             delete button.dataset.copied
+            announce(button, '')
         }, SHOWN_FOR)
         timers.set(button, timer)
+    }
+
+    /** Without the clipboard (an insecure context, a refused permission), the
+     *  command is selected, ready for the reader's own copy. */
+    function selectInstead(button: HTMLElement): void {
+        const code = button.parentElement?.querySelector('code')
+        if (!code) {
+            return
+        }
+
+        const range = document.createRange()
+        range.selectNodeContents(code)
+        const selection = window.getSelection()
+        selection?.removeAllRanges()
+        selection?.addRange(range)
+        announce(button, 'Selected: press Ctrl+C, or ⌘C, to copy')
+    }
+
+    async function copy(button: HTMLElement): Promise<void> {
+        if (!navigator.clipboard) {
+            selectInstead(button)
+            return
+        }
+
+        try {
+            await navigator.clipboard.writeText(button.dataset.copy ?? '')
+            showCopied(button)
+        } catch {
+            selectInstead(button)
+        }
     }
 
     document.addEventListener('click', (event) => {
         const target = event.target as Element
         const button = target.closest<HTMLElement>('[data-copy]')
-        if (!button || !navigator.clipboard) {
+        if (!button) {
             return
         }
 

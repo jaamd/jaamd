@@ -35,6 +35,16 @@ a:hover {
     outline-offset: 2px;
 }
 
+/* Read by screen readers, never shown. */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
 main > section,
 .site-bar {
     max-width: var(--site-width);
