@@ -1,7 +1,9 @@
 ---
 import type { Author } from '@jaamd/site/authors.ts'
+import type { Crumb } from '@jaamd/site/structured-data.ts'
 import StructuredData from '@jaamd/site/components/StructuredData.astro'
 import config from 'virtual:jaad/config'
+import { getSectionLinks } from '../collection.ts'
 import { slugToTitle } from '../model/ids.ts'
 import { docsUrls } from '../runtime.ts'
 import { docsPageHref } from '../urls.ts'
@@ -9,6 +11,8 @@ import { docsPageHref } from '../urls.ts'
 interface Props {
     title: string
     description: string
+    /** The key of the section the page belongs to. */
+    section?: string | undefined
     chapter?: string | undefined
     keywords?: string[] | undefined
     authors?: Author[] | undefined
@@ -19,15 +23,26 @@ interface Props {
     locale?: string | undefined
 }
 
-const { chapter, locale, ...page } = Astro.props
+const { section, chapter, locale, ...page } = Astro.props
 
-// The docs' home, then the chapter, then the page.
+// The docs' home, then the section and the chapter, as the visible breadcrumb has them, then the page.
 const home = new URL(docsPageHref('', docsUrls(locale)), Astro.url.origin).href
-const crumbs = [
-    { name: config.title, url: home },
-    ...(chapter ? [{ name: slugToTitle(chapter), url: null }] : []),
-    { name: page.title, url: Astro.url.href },
-]
+const crumbs: Crumb[] = [{ name: config.title, url: home }]
+
+const sectionLink = section
+    ? (await getSectionLinks(locale)).find((link) => {
+          return link.key === section
+      })
+    : undefined
+if (sectionLink) {
+    crumbs.push({ name: sectionLink.label, url: new URL(sectionLink.href, Astro.url.origin).href })
+}
+
+if (chapter) {
+    crumbs.push({ name: slugToTitle(chapter), url: null })
+}
+
+crumbs.push({ name: page.title, url: Astro.url.href })
 ---
 
 <StructuredData type="TechArticle" {crumbs} {...page} />

@@ -53,6 +53,15 @@ describe('a project whose docs are split into sections', () => {
         assert.match(guide.read('api/server/index.html'), /<h1[^>]*>Server/)
     })
 
+    test("the structured breadcrumb names the page's section, as the visible one does", () => {
+        const html = guide.read('guide/setup/install/index.html')
+        const block = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)
+        const crumbs = JSON.parse(block[1]).breadcrumb.itemListElement.map((crumb) => {
+            return crumb.name
+        })
+        assert.deepEqual(crumbs, ['Sections Test', 'The Guide', 'Setup', 'Install'])
+    })
+
     test('the sidebar lists every section, each with its own pages', () => {
         const sidebar = (html) => {
             return html.slice(html.indexOf('docs-sidebar-left'), html.indexOf('</aside>'))
