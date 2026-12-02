@@ -144,23 +144,26 @@ async function readPosts(): Promise<BlogPost[]> {
 /** Every post of every language, each language's newest first. */
 export const getAllPosts = oncePerBuild(readPosts)
 
-/** The posts of `locale`, newest first, each linked to its neighbours. */
+/** The posts of `locale`, newest first, each linked to its neighbours.
+ *  `locale` as the directory or the code writes it: `pt-BR` or `pt-br`. */
 export async function getPosts(locale: string = config.defaultLocale): Promise<BlogPost[]> {
+    const code = locale.toLowerCase()
     const posts = await getAllPosts()
     return posts.filter((post) => {
-        return post.locale === locale
+        return post.locale.toLowerCase() === code
     })
 }
 
 /** The `index.md` of `locale`, shown above its list; none when it has no such file. */
 export async function getIntro(locale: string = config.defaultLocale): Promise<IntroEntry | undefined> {
+    const code = locale.toLowerCase()
     const intros = (await getCollection('blogIndex' as never)) as unknown as IntroEntry[]
     if (BLOG_LOCALES.length === 0) {
         return intros[0]
     }
 
     return intros.find((intro) => {
-        return intro.id === locale
+        return intro.id === code
     })
 }
 
