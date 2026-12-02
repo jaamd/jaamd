@@ -144,7 +144,7 @@ export function resolveDocsConfig(
 
     const roots = docsRoots(docs, cwd)
     assertSeparateRoots(roots, cwd)
-    const locales = resolveLocales(config, lang, roots)
+    const locales = resolveLocales(config, lang, roots, cwd)
 
     const ambiguous = sections.find((section) => {
         return locales.includes(section.key)
@@ -166,18 +166,18 @@ export function docsRoots(docs: Pick<DocsResolvedConfig, 'dir' | 'dirInUse' | 's
     ]
 }
 
-/** How a mixed documentation tree is named in its error. */
-const DOCS_TREE: LocaleTreeNames = {
+/** How a mixed documentation tree is named in its error; each root adds its directory. */
+const DOCS_TREE: Omit<LocaleTreeNames, 'dir'> = {
     product: 'jaad',
     content: 'documentation',
-    dir: 'docs',
     remedy: 'Move every page under a locale directory, or set locales: false.',
 }
 
 /** Directory names win; `locales` only overrides what detection found. */
-function resolveLocales(config: DocsConfig, lang: string, roots: DocsRoot[]): string[] {
+function resolveLocales(config: DocsConfig, lang: string, roots: DocsRoot[], cwd: string): string[] {
     const perRoot = roots.map((root) => {
-        return resolveLocaleTree(root.dir, config.locales, lang, DOCS_TREE)
+        const shownDir = relative(cwd, root.dir).split(sep).join('/')
+        return resolveLocaleTree(root.dir, config.locales, lang, { ...DOCS_TREE, dir: shownDir })
     })
     const [first = [], ...rest] = perRoot
     const differing = rest.find((locales) => {

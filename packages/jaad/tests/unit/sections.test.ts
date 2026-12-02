@@ -248,6 +248,17 @@ test('sections have to agree on their languages', () => {
     })
 })
 
+test("a mixed section names its stray by the section's own directory", () => {
+    withTree(
+        { 'content/guide/en/01-a.md': '# A', 'content/guide/it/01-a.md': '# A', 'content/guide/notes.md': '# N' },
+        (root) => {
+            assert.throws(() => {
+                return resolveConfig({ title: 'T', sections: { guide: { dir: './content/guide' } } }, root)
+            }, /content\/guide\/notes\.md is not a locale, but en, it are/)
+        },
+    )
+})
+
 // ── Redirecting urls ─────────────────────────────────────────────────────────
 
 test('every section opener, and the first section key, has a url that redirects', () => {
