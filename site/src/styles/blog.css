@@ -1,12 +1,17 @@
 /* ── Blog ────────────────────────────────────────────────────── */
 
-/* As wide as the landing's sections. */
+/* One column, as wide as it reads well: the index and the posts share it. */
 .blog {
+    --blog-column: 44rem;
+
     padding-block: 4rem;
 }
 
-.blog-head {
-    max-width: 48rem;
+.blog-head,
+.blog-list,
+.blog-pages {
+    max-width: var(--blog-column);
+    margin-inline: auto;
 }
 
 .blog-title {
@@ -28,8 +33,11 @@
     margin-top: 0;
 }
 
-.blog-day,
+.blog-item-meta,
 .blog-post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
     color: var(--identity-foreground-muted);
     font-size: 0.75rem;
     letter-spacing: 0.08em;
@@ -38,42 +46,115 @@
 
 /* ── Index ───────────────────────────────────────────────────── */
 
-/* Two columns where they fit, like the landing's related projects. */
 .blog-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
-    gap: 0 3rem;
-    margin: 2.5rem 0 0;
+    margin-block: 2.5rem 0;
     padding: 0;
+    border-top: 1px solid var(--identity-border);
     list-style: none;
 }
 
+/* The row reaches past the column by its padding, so its text lines up with the heading. */
 .blog-item {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    padding-block: 1.5rem;
+    margin-inline: -1rem;
+    padding: 1.5rem 1rem;
+    border-radius: 10px;
+}
+
+/* The rule between rows, as wide as the text. */
+.blog-item + .blog-item::before {
+    position: absolute;
+    top: 0;
+    inset-inline: 1rem;
     border-top: 1px solid var(--identity-border);
+    content: '';
+}
+
+.blog-item:hover,
+.blog-item:has(.blog-item-title:focus-visible) {
+    background: var(--identity-surface-hover);
+}
+
+/* The rules beside a highlighted row would cut into it. */
+.blog-item:hover::before,
+.blog-item:hover + .blog-item::before {
+    visibility: hidden;
+}
+
+.blog-item:has(.blog-item-title:focus-visible) {
+    outline: 2px solid var(--identity-foreground-bright);
+    outline-offset: 2px;
+}
+
+.blog-item-meta {
+    margin: 0;
 }
 
 .blog-item-title {
     color: var(--identity-foreground-bright);
     font-family: var(--identity-font-serif);
-    font-size: 1.375rem;
+    font-size: 1.5rem;
     font-weight: 300;
     line-height: 1.35;
     text-decoration: none;
 }
 
-.blog-item-title:hover {
+/* The title's link covers the row: one link per post, the whole row to click. */
+.blog-item-title::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    content: '';
+}
+
+.blog-item-title:focus-visible {
+    outline: none;
+}
+
+.blog-item:hover .blog-item-title {
+    color: var(--identity-foreground-bright);
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.2em;
 }
 
-.blog-item p {
+.blog-item p:not(.blog-item-meta) {
     margin: 0.25rem 0 0;
     font-size: 0.9375rem;
+}
+
+.blog-item-read {
+    display: inline-flex;
+    align-self: flex-end;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: 0.5rem;
+    color: var(--identity-foreground-bright);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.blog-item-read svg {
+    width: 0.875rem;
+    height: 0.875rem;
+    transition: translate 150ms ease-out;
+}
+
+.blog-item:hover .blog-item-read svg {
+    translate: 2px -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .blog-item-read svg {
+        transition: none;
+    }
+
+    .blog-item:hover .blog-item-read svg {
+        translate: none;
+    }
 }
 
 .blog-pages {
@@ -106,19 +187,42 @@
 
 /* ── Post ────────────────────────────────────────────────────── */
 
-/* The text, as wide as it reads well, and the headings beside it. */
+/* The text in the middle of the page. Where the margin beside it is wide
+   enough, the headings sit there; elsewhere, they fold under the title. */
 .blog-post-layout {
     display: grid;
-    grid-template-columns: minmax(0, 56rem) 14rem;
-    justify-content: space-between;
-    gap: 4rem;
+    grid-template-columns: minmax(0, var(--blog-column));
+    justify-content: center;
 }
 
 .blog-toc {
-    position: sticky;
-    top: 2rem;
-    align-self: start;
-    font-size: 0.875rem;
+    display: none;
+}
+
+@media (min-width: 77rem) {
+    .blog-post-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(0, var(--blog-column)) minmax(0, 1fr);
+    }
+
+    .blog-post-main {
+        grid-column: 2;
+    }
+
+    .blog-toc {
+        position: sticky;
+        top: 2rem;
+        display: block;
+        grid-column: 3;
+        align-self: start;
+        justify-self: start;
+        max-width: 13rem;
+        margin-left: 2.5rem;
+        font-size: 0.875rem;
+    }
+
+    .blog-toc-inline {
+        display: none;
+    }
 }
 
 .blog-toc p {
@@ -129,44 +233,54 @@
     text-transform: uppercase;
 }
 
-.blog-toc ul {
+.blog-toc-list {
     margin: 0;
     padding: 0 0 0 1rem;
     border-left: 1px solid var(--identity-border);
     list-style: none;
 }
 
-.blog-toc li {
+.blog-toc-list li {
     padding-block: 0.25rem;
 }
 
-.blog-toc .blog-toc-nested {
+.blog-toc-list .blog-toc-nested {
     padding-left: 0.75rem;
 }
 
-.blog-toc a {
+.blog-toc-list a {
     color: var(--identity-foreground-secondary);
     text-decoration: none;
 }
 
-.blog-toc a:hover {
+.blog-toc-list a:hover {
     color: var(--identity-foreground-bright);
 }
 
-@media (max-width: 64rem) {
-    .blog-post-layout {
-        grid-template-columns: minmax(0, 1fr);
-    }
+.blog-toc-inline {
+    margin: 0 0 2rem;
+    border-block: 1px solid var(--identity-border);
+    font-size: 0.875rem;
+}
 
-    .blog-toc {
-        display: none;
-    }
+.blog-toc-inline summary {
+    padding-block: 0.75rem;
+    color: var(--identity-foreground-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.blog-toc-inline summary:hover {
+    color: var(--identity-foreground-bright);
+}
+
+.blog-toc-inline .blog-toc-list {
+    margin-bottom: 1rem;
 }
 
 .blog-post-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
     margin: 0 0 1rem;
 }
 
@@ -193,9 +307,14 @@
     line-height: 1.15;
 }
 
-.blog-content h2 {
+.blog-content :is(h2, h3) {
     font-family: var(--identity-font-serif);
     font-weight: 300;
+}
+
+/* Code in a heading keeps the heading's size, not the text's. */
+.blog-content :is(h2, h3) code {
+    font-size: 0.85em;
 }
 
 .blog-back {

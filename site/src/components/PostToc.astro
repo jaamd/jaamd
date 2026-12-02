@@ -1,0 +1,17 @@
+---
+import type { BlogPostProps } from '@jaamd/jaab/layout'
+
+interface Props {
+    headings: BlogPostProps['headings']
+}
+
+const { headings } = Astro.props
+---
+
+<ul class="blog-toc-list">
+    {headings.map((heading) => (
+        <li class:list={{ 'blog-toc-nested': heading.depth === 3 }}>
+            <a href={`#${heading.slug}`}>{heading.text}</a>
+        </li>
+    ))}
+</ul>

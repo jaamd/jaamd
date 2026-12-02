@@ -1,6 +1,7 @@
 ---
 import type { BlogLayoutProps } from '@jaamd/jaab/layout'
 import BlogMeta from '@jaamd/jaab/components/BlogMeta.astro'
+import PostToc from '../components/PostToc.astro'
 import Page from './Page.astro'
 import '../styles/blog.css'
 
@@ -37,13 +38,22 @@ const BACK_ICON =
             <ol class="blog-list">
                 {props.posts.map((post) => (
                     <li class="blog-item">
-                        <time class="blog-day" datetime={post.day}>
-                            {formatDay(post.day)}
-                        </time>
+                        <p class="blog-item-meta">
+                            <time datetime={post.day}>{formatDay(post.day)}</time>
+                            <span aria-hidden="true">·</span>
+                            <span>{post.readingTime} min read</span>
+                        </p>
+                        {/* The title's link covers the whole row, in the CSS. */}
                         <a class="blog-item-title" href={post.href}>
                             {post.title}
                         </a>
                         {post.description && <p>{post.description}</p>}
+                        <span class="blog-item-read" aria-hidden="true">
+                            Read
+                            <svg viewBox="0 0 256 256" fill="currentColor">
+                                <path d={ARROW_ICON} />
+                            </svg>
+                        </span>
                     </li>
                 ))}
             </ol>
@@ -71,6 +81,12 @@ const BACK_ICON =
                         <span>{props.post.readingTime} min read</span>
                     </p>
                     {!props.ownHeading && <h1 class="blog-title">{props.post.title}</h1>}
+                    {props.headings.length > 0 && (
+                        <details class="blog-toc-inline">
+                            <summary>On this page</summary>
+                            <PostToc headings={props.headings} />
+                        </details>
+                    )}
                     <div class="jaamd-content blog-content">
                         <slot />
                     </div>
@@ -87,13 +103,7 @@ const BACK_ICON =
             {props.headings.length > 0 && (
                 <nav class="blog-toc" aria-labelledby="blog-toc-title">
                     <p id="blog-toc-title">On this page</p>
-                    <ul>
-                        {props.headings.map((heading) => (
-                            <li class:list={{ 'blog-toc-nested': heading.depth === 3 }}>
-                                <a href={`#${heading.slug}`}>{heading.text}</a>
-                            </li>
-                        ))}
-                    </ul>
+                    <PostToc headings={props.headings} />
                 </nav>
             )}
         </section>
