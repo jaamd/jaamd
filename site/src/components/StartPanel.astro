@@ -1,0 +1,44 @@
+---
+import type { Start } from '../starts.ts'
+import { Image } from 'astro:assets'
+import Command from './Command.astro'
+import Icon from './Icon.astro'
+
+interface Props {
+    start: Start
+    hidden: boolean
+}
+
+const { start, hidden } = Astro.props
+const isPackage = start.name.startsWith('@')
+const shots = start.shots ?? []
+---
+
+<div
+    class="start-panel"
+    role="tabpanel"
+    id={`start-${start.id}`}
+    aria-labelledby={`start-tab-${start.id}`}
+    hidden={hidden}
+>
+    {start.commands && <Command commands={start.commands} />}
+
+    <div class="start-body">
+        <div class="start-text">
+            <span class:list={['start-name', { 'start-package': isPackage }]}>{start.name}</span>
+            <p>{start.what}</p>
+            <a class="start-link" href={start.link.href}>
+                {start.link.label}
+                <Icon name="arrow" />
+            </a>
+        </div>
+        <div class:list={['start-art', { 'start-art-pair': shots.length > 1 }]}>
+            {shots.map((shot) => (
+                <div class="start-shot">
+                    <Image src={shot.src} alt={shot.alt} widths={[480, 960]} sizes="(max-width: 56rem) 100vw, 36rem" />
+                </div>
+            ))}
+            {start.snippet && <pre class="start-snippet" set:text={start.snippet} />}
+        </div>
+    </div>
+</div>
