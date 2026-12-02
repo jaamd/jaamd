@@ -4,7 +4,7 @@ description: Use @jaamd/core, the compiled framework-free part of JAAMD, with an
 
 # Other frameworks
 
-`@jaamd/core` is the part of JAAMD with no framework around it: the markdown
+`@jaamd/core` is the part of JAAMD with no framework around it: the Markdown
 plugins, the client script, the stylesheets and the themes. `@jaamd/astro`
 registers all of it; install core directly to bring JAAMD to another framework.
 
@@ -102,8 +102,8 @@ points also export each plugin on its own.
 ### Options
 
 Both functions, and `enhance()` below, take the
-[`features`](../05-configuration/05-features.md) and
-[`labels`](../05-configuration/06-labels.md) options of the Astro
+[`features`](../04-configuration/05-features.md) and
+[`labels`](../04-configuration/06-labels.md) options of the Astro
 integration: `features` turns a feature off, `labels` replaces the English
 strings JAAMD writes. Pass the same values to the build and to `enhance()`.
 
@@ -127,4 +127,4 @@ useEffect(() => enhance(ref.current), [html])
 ```
 
 The markup the plugins emit is listed in
-[Markup and classes](../04-styling/03-markup.md).
+[Markup and classes](../03-styling/03-markup.md).

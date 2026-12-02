@@ -20,4 +20,4 @@ layout: './src/layouts/BlogLayout.astro',
 ```
 
 JAAB keeps the posts, the feed and the metadata, and hands each page to the
-layout. See [Layout](../02-guides/03-layout.md) for what it gets.
+layout. See [Layout](../02-guides/02-layout.md) for what it gets.

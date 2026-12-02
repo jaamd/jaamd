@@ -63,4 +63,4 @@ blog alone, they go in `jaab.config.ts`. Beside JAAD, `site` and `base` go in
 `astro.config.mjs`'s `defineConfig`, with the rest of Astro's own options.
 
 Colours, fonts and widths are CSS custom properties in `src/jaamd.css`, as in
-JAAD: see [Styles](../../../jaad/docs/02-guides/04-styles.md).
+JAAD: see [Styles](../../../jaad/docs/02-guides/03-styles.md).

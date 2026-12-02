@@ -4,11 +4,11 @@ description: What the client script adds in the browser, and how it behaves from
 
 # Client script
 
-A dependency-free ES module enhances the rendered markdown. The integration
+A dependency-free ES module enhances the rendered Markdown. The integration
 injects it on every page; it runs on the elements matching
-[`selector`](../05-configuration/03-selector.md), with the
-[`features`](../05-configuration/05-features.md) and
-[`labels`](../05-configuration/06-labels.md) of the integration. Events are delegated
+[`selector`](../04-configuration/03-selector.md), with the
+[`features`](../04-configuration/05-features.md) and
+[`labels`](../04-configuration/06-labels.md) of the integration. Events are delegated
 on `document`; per-element setup re-runs on every `astro:page-load`, so it
 keeps working across View Transitions.
 
@@ -71,11 +71,11 @@ Opt a standalone image out with `data-no-lightbox`:
 
 ## A table of contents of your own
 
-`initToc()` gives a navigation you render yourself, such as a sidebar outline,
-the marking `:::toc` gets: the link of the section in view carries
-`aria-current="location"`. Pass a selector for your navs; each link to a
-`#heading` on the page is watched. It returns the function that stops the
-watching:
+`initToc()` does for a navigation you render yourself, such as a sidebar
+outline, what the script does for `:::toc`: the link of the section in view
+gets `aria-current="location"`. Pass a selector that matches your navigations.
+Every link in them to a heading on the page, as `#install`, is watched.
+`initToc()` returns a function that stops the watching:
 
 ```astro
 <nav id="outline">

@@ -4,7 +4,7 @@ description: The elements the client script enhances.
 
 # `selector`
 
-The elements the [client script](../03-usage/02-client.md) enhances: copy
+The elements the [client script](../02-usage/02-client.md) enhances: copy
 buttons, code tabs, the lightbox and the rest. The stylesheet always targets
 `.jaamd-content`, whatever the selector.
 

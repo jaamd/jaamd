@@ -26,6 +26,12 @@ CSS for pages of your own.
 
 ## Colour tokens
 
+Dark mode works without configuration: the site follows the reader's system,
+and a switcher keeps their choice. A named theme, or a code theme alone, is one
+option, [`theme`](../03-configuration/23-theme.md); a site that stays light or
+dark is [`appearance`](../03-configuration/24-appearance.md). The tokens are
+for colours of your own: `:root` sets light mode, `html.dark` dark mode.
+
 | Token                | Purpose                          |
 | -------------------- | -------------------------------- |
 | `--color-background` | Page background                  |
@@ -44,9 +50,44 @@ The complete groups are:
 - Borders: `--color-border`, `--color-border-light`, `--color-border-dark`.
 - Status: `--color-error`, `--color-warning`, `--color-info`, `--color-success`.
 
+### A palette of your own
+
+Nine of the tokens are seeds, and the others are mixed from them. Set the seeds
+for each mode:
+
+```css
+:root {
+    --color-background: #eff1f5;
+    --color-surface: #e6e9ef;
+    --color-foreground: #4c4f69;
+    --color-foreground-bright: #11111b;
+    --color-primary: #1e66f5;
+    --color-error: #d20f39;
+    --color-warning: #df8e1d;
+    --color-info: #04a5e5;
+    --color-success: #40a02b;
+}
+
+html.dark {
+    --color-background: #1e1e2e;
+    --color-surface: #313244;
+    --color-foreground: #cdd6f4;
+    --color-foreground-bright: #f5f5f5;
+    --color-primary: #89b4fa;
+    --color-error: #f38ba8;
+    --color-warning: #f9e2af;
+    --color-info: #89dceb;
+    --color-success: #a6e3a1;
+}
+```
+
+Set a token that derives, such as `--color-border`, only when the palette
+needs a value the seeds cannot give.
+
 The rendered Markdown follows these colours. To change it alone, set JAAMD's
-`--jaamd-*` [variables](../../../astro/docs/04-styling/01-variables.md). For a
-whole palette, see [Themes](03-themes.md).
+`--jaamd-*` [variables](../../../astro/docs/03-styling/01-variables.md).
+To keep pages on a layout of your own in step with the light and dark mode, see
+[Custom pages](04-custom-pages.md#sharing-the-theme-with-your-own-pages).
 
 ## Fonts
 
@@ -117,7 +158,7 @@ column takes what the sidebars leave, up to `--site-content-width`:
 }
 ```
 
-Use [Advanced layout](06-advanced-layout.md) when the tokens are not
+Use [Advanced layout](05-advanced-layout.md) when the tokens are not
 enough.
 
 ## Tailwind

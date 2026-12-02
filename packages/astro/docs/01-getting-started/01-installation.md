@@ -71,12 +71,12 @@ export default defineConfig({
 `@jaamd/astro` is published as TypeScript and `.astro` source, which any Astro
 project compiles. It is not consumable from plain Node, a CommonJS build, or a
 TypeScript project using `"moduleResolution": "node16"`: outside Astro, use
-the compiled [`@jaamd/core`](../06-advanced/03-other-frameworks.md).
+the compiled [`@jaamd/core`](../05-advanced/03-other-frameworks.md).
 
 ## Wrapping your content
 
-Wrap your markdown content with the
-[`MarkdownContent`](../03-usage/01-markdown-content.md) component in your
+Wrap your Markdown content with the
+[`MarkdownContent`](../02-usage/01-markdown-content.md) component in your
 layout:
 
 ```astro
@@ -90,16 +90,16 @@ import MarkdownContent from '@jaamd/astro/components'
 </MarkdownContent>
 ```
 
-The integration registers its plugins on the configured markdown processor and
+The integration registers its plugins on the configured Markdown processor and
 injects the stylesheet. No other configuration is required: the
-[options](../05-configuration/01-options.md) change one behaviour each.
+[options](../04-configuration/01-options.md) change one behaviour each.
 
 The processor is extended, never replaced: Sätteri gets mdast plugins and the
 directive syntax, `unified()` gets the remark plugins. Any other processor is
 left alone, with a warning.
 
 > [!IMPORTANT]
-> `<MarkdownContent>` loads the stylesheets for you. If you render markdown
+> `<MarkdownContent>` loads the stylesheets for you. If you render Markdown
 > **without** it, import them yourself in your layout frontmatter:
 >
 > ```astro

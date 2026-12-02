@@ -30,7 +30,7 @@ astro: {
 },
 ```
 
-Then point a token at the variable: see [Styles](../02-guides/04-styles.md#fonts).
+Then point a token at the variable: see [Styles](../02-guides/03-styles.md#fonts).
 
 ### Page URLs without a trailing slash
 

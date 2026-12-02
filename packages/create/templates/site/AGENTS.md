@@ -94,14 +94,14 @@ guide for a task before working on it:
 
 - Pages, links and sections: `node_modules/@jaamd/jaad/docs/01-getting-started/02-pages.md`
 - Frontmatter: `node_modules/@jaamd/jaad/docs/01-getting-started/03-frontmatter.md`
-- Markdown syntax: https://docs.jaamd.org/jaamd/markdown.md
+- Markdown syntax: https://docs.jaamd.org/jaamd/getting-started/markdown.md
 - Languages: `node_modules/@jaamd/jaad/docs/02-guides/01-languages.md`
 - Search: `node_modules/@jaamd/jaad/docs/02-guides/02-search.md`
 - Options, one page each: `node_modules/@jaamd/jaad/docs/03-configuration/01-options.md`
-- Styles and fonts: `node_modules/@jaamd/jaad/docs/02-guides/04-styles.md`
-- Themes: `node_modules/@jaamd/jaad/docs/02-guides/03-themes.md`
-- Pages of your own: `node_modules/@jaamd/jaad/docs/02-guides/05-custom-pages.md`
-- Advanced layout: `node_modules/@jaamd/jaad/docs/02-guides/06-advanced-layout.md`
+- Colours, fonts and widths: `node_modules/@jaamd/jaad/docs/02-guides/03-styles.md`
+- Themes: `node_modules/@jaamd/jaad/docs/03-configuration/23-theme.md`
+- Pages of your own: `node_modules/@jaamd/jaad/docs/02-guides/04-custom-pages.md`
+- Advanced layout: `node_modules/@jaamd/jaad/docs/02-guides/05-advanced-layout.md`
 - Deployment: `node_modules/@jaamd/jaad/docs/01-getting-started/04-deployment.md`
 
 The same pages are published at https://docs.jaamd.org/jaad.

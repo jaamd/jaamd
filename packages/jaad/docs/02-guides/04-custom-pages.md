@@ -62,6 +62,38 @@ import SiteLayout from '../layouts/SiteLayout.astro'
 A page of yours on a route of the docs stops the build: see
 [`routeBase`](../03-configuration/10-routeBase.md#limits).
 
+## Sharing the theme with your own pages
+
+A layout of your own does not load JAAD's theme. Two values keep both halves of
+a site in step:
+
+| What                      | Value                         |
+| ------------------------- | ----------------------------- |
+| Class on `<html>` in dark | `dark`                        |
+| Stored preference         | `localStorage["theme"]`       |
+| Stored values             | `"dark"` / `"light"`          |
+| No stored value           | follow `prefers-color-scheme` |
+
+Apply the class in the `<head>`, before anything paints. A browser that blocks
+the site's storage throws on `localStorage`; the system's choice then applies:
+
+```astro
+<script is:inline>
+    ;(function () {
+        var t = null
+        try {
+            t = localStorage.getItem('theme')
+        } catch (e) {}
+        var dark = t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.classList.toggle('dark', dark)
+    })()
+</script>
+```
+
+Write `"dark"` or `"light"` to that key from your own switcher. JAAD reads it
+again on the next documentation page. For the colours themselves, see
+[Colour tokens](03-styles.md#colour-tokens).
+
 ## Keeping JAAD's header and footer
 
 For a page beside docs at the root, such as a changelog, use JAAD's header and
@@ -85,7 +117,7 @@ the body.
 
 Search comes with the header, as its icon. There is no sidebar and no table of
 contents: the page has no place in the documentation's navigation. To restructure documentation pages themselves, use
-[Advanced layout](06-advanced-layout.md).
+[Advanced layout](05-advanced-layout.md).
 
 ## Matching the documentation's layout
 
@@ -94,7 +126,7 @@ contents: the page has no place in the documentation's navigation. To restructur
 - `.site-main`: vertical margin and horizontal padding of the main landmark.
   `bare` swaps it for `.site-main-bare`, which has none.
 - Layout tokens (`--site-content-width`, `--site-page-padding`, …) are listed
-  in [Styles](04-styles.md#layout-tokens).
+  in [Styles](03-styles.md#layout-tokens).
 
 ```astro
 <Page title="Changelog">

@@ -1,5 +1,5 @@
 ---
-description: One documentation site per language, from locale directories under docs/.
+description: One documentation site per language, from language directories under docs/.
 keywords: [i18n, locales, translation, hreflang]
 ---
 
@@ -13,30 +13,32 @@ docs/
   en/
     01-introduction.md      → /
     02-guides/
-      01-setup.md           → /guides/setup
+      01-setup.md           → /guides/setup/
   it/
-    01-introduzione.md      → /it
+    01-introduzione.md      → /it/
     02-guide/
-      01-installazione.md   → /it/guide/installazione
+      01-installazione.md   → /it/guide/installazione/
 ```
 
-Nothing needs configuring. With one language, or with no locale directory at
+Nothing needs configuring. With one language, or with no language directory at
 all, nothing changes.
 
 ## Detection
 
-A directory is a locale when its name is an ISO 639-1 language, optionally with
-a script and a region: `it`, `pt-BR`, `zh-Hans`. A three-letter directory such
-as `api` is never a locale.
+A directory is a language directory when its name is an ISO 639-1 language,
+optionally with a script and a region: `it`, `pt-BR`, `zh-Hans`. A
+three-letter directory such as `api` never is.
 
 **Two directories make the tree localised.** A single one counts only when
 `lang` names it: `docs/en/` with `lang: "en"` is a first language about to be
 translated, while a lone `docs/it/` on an English site stays a chapter.
 
-A locale directory with no Markdown in it is dropped, and its URLs keep their
-shape.
+A language directory with no Markdown in it, as a translation not yet started,
+is left out: it has no pages and no entry in the switcher. It still counts
+towards the two that make the tree localised, so the other languages keep
+their URLs when it gets its first page.
 
-Once the tree is localised, every entry under `docs/` has to be a locale
+Once the tree is localised, every entry under `docs/` has to be a language
 directory; hidden entries, such as `.DS_Store`, do not count. A stray one stops
 the build and is named:
 
@@ -57,7 +59,7 @@ The nesting limit applies inside each language, not to the tree as a whole:
 defineJaadConfig({ title: 'My Project', lang: 'en' })
 ```
 
-`/guide` is English and `/it/guide` is Italian, so adding a second language
+`/guide/` is English and `/it/guide/` is Italian, so adding a second language
 changes none of the URLs. `lang` must match one of the directories. See
 [`lang`](../03-configuration/04-lang.md), and [`locales`](../03-configuration/12-locales.md)
 for when detection guesses wrong.
@@ -78,8 +80,8 @@ translationKey: setup
 ```
 
 ```
-docs/en/02-handbook/01-setup.md        → /handbook/setup
-docs/it/02-guida/01-installazione.md   → /it/guida/installazione
+docs/en/02-handbook/01-setup.md        → /handbook/setup/
+docs/it/02-guida/01-installazione.md   → /it/guida/installazione/
 ```
 
 With the key the two link to each other in the switcher and in `hreflang`;
@@ -89,7 +91,7 @@ claiming the same key stop the build.
 ## Untranslated pages
 
 Each language has exactly the pages in its own directory. There is no fallback:
-a page that exists only in English is not built under `/it`, does not appear in
+a page that exists only in English is not built under `/it/`, does not appear in
 the Italian sidebar, and is not in the Italian search index or `llms.txt`.
 
 The switcher accounts for this. On a page with no counterpart in a language, it

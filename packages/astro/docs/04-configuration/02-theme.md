@@ -25,7 +25,7 @@ jaamd({ theme: { light: 'github-light', dark: 'github-dark' } })
 ```
 
 The code follows the page's dark mode: see
-[Dual-theme Shiki](../04-styling/02-themes.md#dual-theme-shiki).
+[Dual-theme Shiki](../03-styling/02-themes.md#dual-theme-shiki).
 
 ### Astro's own setting
 

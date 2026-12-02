@@ -5,7 +5,7 @@ description: Turn off the files JAAB writes for language models.
 # `llms`
 
 Writes `llms.txt`, `llms-full.txt` and the Markdown of each post, at its
-address plus `.md`.
+URL plus `.md`.
 
 | Type      | Default |
 | --------- | ------- |

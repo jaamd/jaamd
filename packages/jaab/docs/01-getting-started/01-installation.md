@@ -1,8 +1,12 @@
 ---
-description: Add JAAB to a project, alone or beside JAAD.
+description: Create a JAAB blog, or add JAAB to an existing Astro project, alone or beside JAAD.
 ---
 
 # Installation
+
+`npm create @jaamd` sets up a blog in one command. To add JAAB by hand, see
+[Manual installation](#manual-installation); for documentation and a blog on
+one site, see [Docs and a blog](#docs-and-a-blog).
 
 ## Create a project
 
@@ -33,24 +37,46 @@ at `/blog`. `--here` adds them to a repository you already have, without
 overwriting a file: see [JAAD's installation](../../../jaad/docs/01-getting-started/01-installation.md)
 for every option.
 
-## A blog
-
-To add JAAB by hand, install it with Astro:
+## Run locally
 
 ```bash
-npm i @jaamd/jaab astro
+npm run dev
 ```
 
-Then add three files. `astro.config.mjs` takes the whole Astro config from JAAB:
+The development server starts at `http://localhost:4321`. Add posts to
+`blog/`, following [Posts](02-posts.md).
 
-```js
-export { default } from '@jaamd/jaab/site'
+## Manual installation
+
+Install JAAB in a project on Astro 7, from 7.3, with Node.js 22.23.4 or later:
+
+:::code-tabs
+
+```bash npm
+npm install @jaamd/jaab astro
 ```
 
-`jaab.config.ts` holds the options, described in the
-[Options](../03-configuration/01-options.md):
+```bash pnpm
+pnpm add @jaamd/jaab astro
+```
+
+```bash yarn
+yarn add @jaamd/jaab astro
+```
+
+```bash bun
+bun add @jaamd/jaab astro
+```
+
+:::
+
+Tailwind is needed only with [`tailwind: true`](../../../jaad/docs/03-configuration/25-tailwind.md):
+`tailwindcss` and `@tailwindcss/vite`, from 4.3.
+
+Add the following files:
 
 ```ts
+// jaab.config.ts
 import { defineJaabConfig } from '@jaamd/jaab'
 
 export default defineJaabConfig({
@@ -59,14 +85,79 @@ export default defineJaabConfig({
 })
 ```
 
-`src/content.config.ts` declares the posts:
+```js
+// astro.config.mjs
+export { default } from '@jaamd/jaab/site'
+```
 
 ```ts
+// src/content.config.ts
 export { collections } from '@jaamd/jaab/content'
 ```
 
+```json
+// tsconfig.json
+{
+    "extends": "astro/tsconfigs/strict"
+}
+```
+
+Only `title` is required. Every other option is in
+[Options](../03-configuration/01-options.md).
+
 Write the first post with `npx jaab new "Hello"`, then run `npx astro dev`. See
 [Posts](02-posts.md).
+
+## Existing Astro project
+
+If `--here` reports custom `astro.config.*` or `src/content.config.*` files,
+keep their existing configuration and merge JAAB manually.
+
+Add the integration to the Astro configuration:
+
+```ts
+// astro.config.ts
+import jaab from '@jaamd/jaab'
+import { defineConfig } from 'astro/config'
+import jaabConfig from './jaab.config'
+
+export default defineConfig({
+    site: jaabConfig.site,
+    base: jaabConfig.base,
+    integrations: [jaab(jaabConfig)],
+})
+```
+
+`jaab()` returns integrations only. `site` and `base` are lifted above. Of the
+[`astro`](../../../jaad/docs/03-configuration/27-astro.md) field, only
+`astro.fonts` is read here, to load those fonts on JAAB's pages: write the
+other options, and the same fonts, in `defineConfig`.
+
+If the project defines content collections, add JAAB's collections without
+replacing them:
+
+```ts
+// src/content.config.ts
+import { collections as jaabCollections } from '@jaamd/jaab/content'
+import { defineCollection } from 'astro:content'
+
+const notes = defineCollection({/* existing loader and schema */})
+
+export const collections = {
+    notes,
+    ...jaabCollections,
+}
+```
+
+The collection names `blogPosts` and `blogIndex` are reserved for JAAB.
+
+The blog's index takes its [`routeBase`](../03-configuration/03-routeBase.md),
+`/` by default: a site with a home page of its own sets `routeBase: '/blog'`.
+JAAB sets up JAAMD for the Markdown, so remove `jaamd()` from the
+integrations if the project has it: see [Layout](../02-guides/02-layout.md#jaamd).
+
+Create `blog/`, add a post, then run the project with its existing development
+script.
 
 ## Docs and a blog
 

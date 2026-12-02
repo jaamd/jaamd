@@ -9,7 +9,7 @@ JAAMD extends [CommonMark](https://commonmark.org/help/) and
 [GitHub Flavored Markdown](https://github.github.com/gfm/) with the blocks
 below. Each one is shown as you write it, then as it renders. Every one of them
 can be turned off with the
-[`features` option](./05-configuration/05-features.md).
+[`features` option](../04-configuration/05-features.md).
 
 ## Alerts
 
@@ -163,4 +163,4 @@ CSS alone.
 
 Some enhancements need no syntax. Every heading gets an anchor link, every code
 block a copy button, every image a lightbox, and every table a scroll container
-on narrow screens. See [Client script](./03-usage/02-client.md).
+on narrow screens. See [Client script](../02-usage/02-client.md).

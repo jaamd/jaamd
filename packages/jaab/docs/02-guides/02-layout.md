@@ -23,8 +23,9 @@ layout: the index, its later pages, and each post.
 ## What the layout gets
 
 The layout owns the whole document, `<html>` included. Its slot holds the
-Markdown, already rendered: on the index, `blog/index.md`, on its first page
-only; on a post, the post. Its props are the data, told apart by `kind`:
+rendered Markdown: on a post, the post; on the first page of the index,
+`blog/index.md`; on the later pages, nothing. The props carry the rest, and
+`kind` tells an index from a post:
 
 | Prop                     | On    | What it is                                                        |
 | ------------------------ | ----- | ----------------------------------------------------------------- |
@@ -46,8 +47,8 @@ Each post, in `posts` or as `post`, has `slug`, `title`, `description`,
 `href`, `day` (as written, `2026-11-22`) and `date`, `updatedDay` and `updated`,
 `readingTime` in minutes, `authors` (each a `name` and a `url` or null), `tags`,
 `keywords`, `markdownHref`, `editHref`, and its `older` and `newer` posts. In a
-blog of several [languages](04-languages.md), `locale` is its language, `path`
-its address below the blog with the language's prefix, and `translationKey`
+blog of several [languages](01-languages.md), `locale` is its language, `path`
+its URL below the blog with the language's prefix, and `translationKey`
 what pairs it with its translations. The types are `BlogLayoutProps` and `BlogPost`, from `@jaamd/jaab/layout`.
 
 Each entry of `alternates` has the language as `locale` (`code`, `tag`, `name`
@@ -139,7 +140,7 @@ JAAMD's styles in the site's `theme`.
 What the layout replaces is the shell: its header, footer and styles are not
 loaded, and JAAB serves no 404 of its own, leaving it to the site's.
 
-The index is JAAB's: a page of the project's own at the blog's address stops the
+The index is JAAB's: a page of the project's own at the blog's URL stops the
 build. Elsewhere, `getPosts()` lists the posts, newest first, for a page such as
 the home's latest posts; in a blog of several languages, those of the default
 one, and `getPosts('it')` another's:

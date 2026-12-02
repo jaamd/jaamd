@@ -8,15 +8,16 @@ keywords: [i18n, locales, translation, hreflang]
 Name the directories directly under `blog/` after language codes and JAAB
 builds one blog per language, with a switcher in the header. It is the rule of
 [JAAD's languages](../../../jaad/docs/02-guides/01-languages.md), applied to posts.
+With the blog at `routeBase: '/blog'`, as on this page:
 
 ```
 blog/
   en/
-    index.md                    → /
-    2026-11-22-hello.md         → /hello/
+    index.md                    → /blog/
+    2026-11-22-hello.md         → /blog/hello/
   it/
-    index.md                    → /it/
-    2026-11-22-hello.md         → /it/hello/
+    index.md                    → /blog/it/
+    2026-11-22-hello.md         → /blog/it/hello/
 ```
 
 Nothing needs configuring. Without language directories, or with a lone one
@@ -30,7 +31,8 @@ script and a region: `it`, `pt-BR`, `zh-Hans`.
 **Two directories make the blog localised.** A single one counts only when
 [`lang`](../../../jaad/docs/03-configuration/04-lang.md) names it: `blog/en/`
 with `lang: "en"` is a first language about to be translated, while a lone
-`blog/it/` on an English blog stays a directory of posts, served at `/it/…`.
+`blog/it/` on an English blog stays a
+[folder of posts](../01-getting-started/02-posts.md), served at `/blog/it/…`.
 
 Once the blog is localised, every entry under `blog/` has to be a language
 directory, `index.md` included: each language has its own. Hidden entries, such
@@ -45,10 +47,10 @@ Move every post, and the index.md of the blog, under a language directory, or se
 When detection guesses wrong, as with directories of posts named `it/` and
 `id/`, set [`locales`](../03-configuration/11-locales.md).
 
-## Addresses
+## URLs
 
-`lang` names the language that keeps the unprefixed addresses. The others are
-below their code, after [`routeBase`](../03-configuration/03-routeBase.md):
+`lang` names the language that keeps the unprefixed URLs. The others are below
+their code, after [`routeBase`](../03-configuration/03-routeBase.md):
 
 | English         | Italian            |
 | --------------- | ------------------ |
@@ -59,7 +61,7 @@ below their code, after [`routeBase`](../03-configuration/03-routeBase.md):
 
 An alias is below its post's language: `aliases: [old]` on an Italian post
 redirects `/blog/it/old/`. A post in the default language cannot take another
-language's code as its address.
+language's code as its URL.
 
 ## Pairing translations
 
@@ -67,7 +69,7 @@ Two posts are translations of each other when their slugs match:
 `en/2026-11-22-hello.md` and `it/2026-11-22-hello.md` are both `hello`, and the
 date in front does not count.
 
-To translate the address too, give both files the same `translationKey`:
+To translate the URL too, give both files the same `translationKey`:
 
 ```markdown
 ---
@@ -88,7 +90,7 @@ Two posts of one language pairing the same way stop the build.
 
 Each language has exactly the posts in its own directory. There is no fallback:
 a post that exists only in English is not listed on the Italian index, is not in
-the Italian feed or `llms.txt`, and is not built under `/it`.
+the Italian feed or `llms.txt`, and is not built under `/blog/it/`.
 
 Each language has its own index and pages, its own `rss.xml`, and its own
 `llms.txt` and `llms-full.txt`. The default language's `llms.txt` links the
@@ -97,8 +99,8 @@ others'.
 ## The switcher
 
 On a post with a translation, the switcher leads to it. On a post with none in a
-language, it leads to that language's index rather than to an address that
-would 404; on an index, to the other languages' indexes.
+language, it leads to that language's index rather than to a URL that would
+404; on an index, to the other languages' indexes.
 
 ## The page
 

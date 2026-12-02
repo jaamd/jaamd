@@ -32,7 +32,7 @@ jaamd({ features: { lightbox: false } })
 ```
 
 To leave out a single image instead, see
-[Excluding images from the lightbox](../03-usage/02-client.md#excluding-images-from-the-lightbox).
+[Excluding images from the lightbox](../02-usage/02-client.md#excluding-images-from-the-lightbox).
 
 ### Markdown with colons of its own
 

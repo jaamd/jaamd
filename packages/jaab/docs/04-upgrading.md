@@ -34,7 +34,7 @@ Then run a build and read below the changes since the version you upgrade from.
 ### Language directories
 
 Directories named after languages under `blog/` now make one blog per
-[language](02-guides/04-languages.md). A blog in one language is affected only
+[language](02-guides/01-languages.md). A blog in one language is affected only
 when its posts sit in such directories: two of them, as `it/` and `id/`, or one
 that [`lang`](../../jaad/docs/03-configuration/04-lang.md) names, as `en/` on an
 English blog. Its posts then move to each language's addresses, or the build
@@ -49,7 +49,7 @@ locales: false,
 
 ### A layout of your own
 
-A [layout](02-guides/03-layout.md) gets the page's `locale` and its
+A [layout](02-guides/02-layout.md) gets the page's `locale` and its
 `alternates` in each language, for a switcher; `getPosts()` takes a language,
 `getPosts('it')`. A blog without language directories has the site's `lang`
 and no alternates, so a layout written for 1.2 needs no change.

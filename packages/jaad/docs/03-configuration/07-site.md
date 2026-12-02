@@ -15,7 +15,7 @@ or in `astro.config`, and counts either way.
 site: 'https://docs.example.dev',
 ```
 
-Set it as soon as the address is known. Without it, the build warns and leaves
+Set it as soon as the URL is known. Without it, the build warns and leaves
 out what needs an absolute URL:
 
 - the canonical link and the `hreflang` links of each page;
@@ -23,6 +23,9 @@ out what needs an absolute URL:
 - the social image of a local file;
 - absolute links in `llms.txt`, `llms-full.txt` and the Markdown of each page,
   which an agent reading them elsewhere cannot follow otherwise.
+
+In [JAAB](https://docs.jaamd.org/jaab), the feed needs it too: without `site`,
+the build warns and writes no `rss.xml`.
 
 ## Use cases
 

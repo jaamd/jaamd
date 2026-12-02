@@ -78,13 +78,13 @@ it:
 - Frontmatter of a page: `node_modules/@jaamd/jaad/docs/01-getting-started/03-frontmatter.md`
 - Posts and their frontmatter: `node_modules/@jaamd/jaab/docs/01-getting-started/02-posts.md`
 - Docs and a blog together: `node_modules/@jaamd/jaab/docs/01-getting-started/01-installation.md`
-- Markdown syntax: https://docs.jaamd.org/jaamd/markdown.md
+- Markdown syntax: https://docs.jaamd.org/jaamd/getting-started/markdown.md
 - JAAD's options and the shared ones: `node_modules/@jaamd/jaad/docs/03-configuration/01-options.md`
 - JAAB's options: `node_modules/@jaamd/jaab/docs/03-configuration/01-options.md`
-- Feed and metadata: `node_modules/@jaamd/jaab/docs/02-guides/01-feed.md`
+- Feed and metadata: `node_modules/@jaamd/jaab/docs/02-guides/03-feed.md`
 - Search: `node_modules/@jaamd/jaad/docs/02-guides/02-search.md`
-- Styles and fonts: `node_modules/@jaamd/jaad/docs/02-guides/04-styles.md`
-- Themes: `node_modules/@jaamd/jaad/docs/02-guides/03-themes.md`
+- Colours, fonts and widths: `node_modules/@jaamd/jaad/docs/02-guides/03-styles.md`
+- Themes: `node_modules/@jaamd/jaad/docs/03-configuration/23-theme.md`
 - Deployment: `node_modules/@jaamd/jaad/docs/01-getting-started/04-deployment.md`
 
 The same pages are published at https://docs.jaamd.org.

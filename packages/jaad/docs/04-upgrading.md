@@ -92,7 +92,7 @@ should read the file in the repository instead.
 The build also writes `llms-full.txt`, and each page announces its Markdown in
 its head. With `routeBase` below the root, `llms.txt` and `llms-full.txt` are
 also written at the site root. `llms: false` turns all of these off; see
-[LLMs and agents](02-guides/07-llms.md).
+[LLMs and agents](02-guides/06-llms.md).
 
 ### Pages that take a documentation route
 

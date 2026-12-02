@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  An <a href="https://astro.build">Astro</a> integration that turns a folder of markdown into a documentation site.
+  An <a href="https://astro.build">Astro</a> integration that turns a folder of Markdown into a documentation site.
 </p>
 
 <div align="center">

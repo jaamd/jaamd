@@ -5,7 +5,7 @@ description: Override the language directories JAAB detects.
 # `locales`
 
 The language directories, when detection guesses wrong. JAAB finds them on its
-own: see [Languages](../02-guides/04-languages.md).
+own: see [Languages](../02-guides/01-languages.md).
 
 | Type                | Default  |
 | ------------------- | -------- |

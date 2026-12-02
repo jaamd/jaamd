@@ -46,7 +46,7 @@ theme: { light: 'github-light', dark: 'github-dark' },
 ### Colours of your own
 
 Set the colours in `src/jaamd.css` instead: see
-[Themes](../02-guides/03-themes.md#custom-themes).
+[Colour tokens](../02-guides/03-styles.md#colour-tokens).
 
 ## Limits
 

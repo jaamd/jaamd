@@ -83,4 +83,4 @@ In addition to the pages, the build writes:
   root when `routeBase` is below it;
 - `<routeBase>/**.md`, each page as Markdown.
 
-See [LLMs and agents](../02-guides/07-llms.md).
+See [LLMs and agents](../02-guides/06-llms.md).

@@ -2,7 +2,7 @@
 
 **Just Another Astro Blog**. _Blogging, refined._
 
-An [Astro](https://astro.build) integration that turns a folder of markdown into a blog: an index, a page for each post, an RSS feed and a sitemap, on the same shell as [JAAD](https://docs.jaamd.org/jaad).
+An [Astro](https://astro.build) integration that turns a folder of Markdown into a blog: an index, a page for each post, an RSS feed and a sitemap, on the same shell as [JAAD](https://docs.jaamd.org/jaad).
 
 To start a project, alone or beside JAAD's docs:
 

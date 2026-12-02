@@ -41,7 +41,7 @@ npm create @jaamd@latest -- --here --template docs
 
 Adds the wiring and the dependencies, and leaves everything else alone. Your
 `package.json` keeps its name, version, scripts and dependencies. If `docs/` or
-`blog/` already has markdown, no sample page is written there. If a root page
+`blog/` already has Markdown, no sample page is written there. If a root page
 already exists, the `site` template does not add a layout or landing page beside
 it.
 

@@ -5,7 +5,7 @@ description: The RSS feed of the blog, and how many posts it carries.
 # `feed`
 
 Writes `rss.xml`, an RSS 2.0 feed with the newest posts in full. See
-[Feed and metadata](../02-guides/01-feed.md) for what it holds.
+[Feed and metadata](../02-guides/03-feed.md) for what it holds.
 
 | Type                           | Default |
 | ------------------------------ | ------- |

@@ -10,7 +10,7 @@
 
 ---
 
-Alerts, code tabs, a table of contents and spoilers in your markdown; heading
+Alerts, code tabs, a table of contents and spoilers in your Markdown; heading
 anchors, scrollable tables, copy buttons and an image lightbox on the page; a
 stylesheet driven by CSS variables, with eight theme presets.
 
@@ -32,7 +32,7 @@ export default defineConfig({
 })
 ```
 
-Then wrap your markdown in the component, in your layout:
+Then wrap your Markdown in the component, in your layout:
 
 ```astro
 ---
@@ -56,14 +56,14 @@ there. It is also published at [docs.jaamd.org](https://docs.jaamd.org).
 | Page                                                          | What                                                          |
 | ------------------------------------------------------------- | ------------------------------------------------------------- |
 | [Installation](./docs/01-getting-started/01-installation.md)  | Requirements and setup                                        |
-| [Options](./docs/05-configuration/01-options.md)              | `theme`, `selector`, `defaultVariables`, `features`, `labels` |
-| [Markdown syntax](./docs/02-markdown.md)                      | Alerts, code tabs, table of contents, spoilers                |
-| [MarkdownContent](./docs/03-usage/01-markdown-content.md)     | The wrapper component                                         |
-| [Client script](./docs/03-usage/02-client.md)                 | Enhancements, keyboard, lightbox                              |
-| [Variables](./docs/04-styling/01-variables.md)                | CSS variables, font sizes, dark mode                          |
-| [Themes](./docs/04-styling/02-themes.md)                      | Presets and dual-theme Shiki                                  |
-| [Markup and classes](./docs/04-styling/03-markup.md)          | The emitted HTML                                              |
-| [Manual setup](./docs/06-advanced/01-manual-setup.md)         | Registering the plugins yourself                              |
-| [Frontmatter fields](./docs/06-advanced/02-frontmatter.md)    | `frontmatterFields(z)`                                        |
-| [Other frameworks](./docs/06-advanced/03-other-frameworks.md) | `@jaamd/core`                                                 |
-| [Upgrading](./docs/07-upgrading.md)                           | Changes between versions                                      |
+| [Markdown syntax](./docs/01-getting-started/02-markdown.md)   | Alerts, code tabs, table of contents, spoilers                |
+| [Options](./docs/04-configuration/01-options.md)              | `theme`, `selector`, `defaultVariables`, `features`, `labels` |
+| [MarkdownContent](./docs/02-usage/01-markdown-content.md)     | The wrapper component                                         |
+| [Client script](./docs/02-usage/02-client.md)                 | Enhancements, keyboard, lightbox                              |
+| [Variables](./docs/03-styling/01-variables.md)                | CSS variables, font sizes, dark mode                          |
+| [Themes](./docs/03-styling/02-themes.md)                      | Presets and dual-theme Shiki                                  |
+| [Markup and classes](./docs/03-styling/03-markup.md)          | The emitted HTML                                              |
+| [Manual setup](./docs/05-advanced/01-manual-setup.md)         | Registering the plugins yourself                              |
+| [Frontmatter fields](./docs/05-advanced/02-frontmatter.md)    | `frontmatterFields(z)`                                        |
+| [Other frameworks](./docs/05-advanced/03-other-frameworks.md) | `@jaamd/core`                                                 |
+| [Upgrading](./docs/06-upgrading.md)                           | Changes between versions                                      |

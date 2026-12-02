@@ -1,7 +1,7 @@
 # @jaamd/core
 
 The framework-agnostic part of [JAAMD](https://jaamd.org): the markup, the
-markdown plugins that emit it, the client script that enhances it, and the
+Markdown plugins that emit it, the client script that enhances it, and the
 stylesheets and themes that style it.
 
 Astro projects install [`@jaamd/astro`](https://www.npmjs.com/package/@jaamd/astro),

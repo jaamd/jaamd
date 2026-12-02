@@ -16,37 +16,52 @@ export default defineJaadConfig({
 })
 ```
 
-Site options, marked _site_, are read by [JAAB](https://docs.jaamd.org/jaab)
-too: a project with docs and a blog writes them once, in `site.config.ts`.
+## The docs' own
 
-| Option                             | Type                | Default         | What it does                                 |
-| ---------------------------------- | ------------------- | --------------- | -------------------------------------------- |
-| [`title`](02-title.md)             | `string`            | required        | _site_ The site name                         |
-| [`description`](03-description.md) | `string`            | `package.json`  | _site_ The site description                  |
-| [`lang`](04-lang.md)               | `string`            | `"en"`          | _site_ The language, the default one if many |
-| [`logo`](05-logo.md)               | `string`            | none            | _site_ An image in place of the site name    |
-| [`homeLink`](06-homeLink.md)       | `string`            | `"/"`           | _site_ Where the site name leads             |
-| [`site`](07-site.md)               | `string`            | none            | The public URL                               |
-| [`base`](08-base.md)               | `string`            | none            | The path the site is served below            |
-| [`docsDir`](09-docsDir.md)         | `string`            | `"./docs"`      | The directory of the pages                   |
-| [`routeBase`](10-routeBase.md)     | `string`            | `"/"`           | Where the docs are served                    |
-| [`sections`](11-sections.md)       | `object`            | none            | One directory per part of the docs           |
-| [`locales`](12-locales.md)         | `string[] \| false` | detected        | The language directories                     |
-| [`readingTime`](13-readingTime.md) | `boolean`           | `false`         | The minutes to read a page                   |
-| [`nav`](14-nav.md)                 | `object[]`          | `[]`            | _site_ Text links in the header              |
-| [`social`](15-social.md)           | `object`            | from git        | _site_ Icon links in the header              |
-| [`footer`](16-footer.md)           | `string \| false`   | credit, `:feed` | _site_ The footer                            |
-| [`editLink`](17-editLink.md)       | `boolean \| string` | `true`          | The "Edit this page" link                    |
-| [`authors`](18-authors.md)         | `object`            | `{}`            | _site_ The people who write the site         |
-| [`author`](19-author.md)           | `string`            | none            | The author of a page that names none         |
-| [`head`](20-head.md)               | `object[]`          | `[]`            | _site_ Extra tags in `<head>`                |
-| [`ogImage`](21-ogImage.md)         | `string \| false`   | detected        | _site_ The social image                      |
-| [`llms`](22-llms.md)               | `boolean`           | `true`          | Files for language models                    |
-| [`theme`](23-theme.md)             | `string \| object`  | `"default"`     | _site_ The colours of the interface and code |
-| [`appearance`](24-appearance.md)   | `string`            | `"auto"`        | _site_ Light, dark, or the reader's choice   |
-| [`tailwind`](25-tailwind.md)       | `boolean`           | `false`         | _site_ Tailwind in your pages and styles     |
-| [`ui`](26-ui.md)                   | `object`            | `{}`            | _site_ The interface strings, per language   |
-| [`astro`](27-astro.md)             | `object`            | `{}`            | Astro options of your own                    |
+| Option                             | Type                | Default    | What it does                         |
+| ---------------------------------- | ------------------- | ---------- | ------------------------------------ |
+| [`docsDir`](09-docsDir.md)         | `string`            | `"./docs"` | The directory of the pages           |
+| [`routeBase`](10-routeBase.md)     | `string`            | `"/"`      | Where the docs are served            |
+| [`sections`](11-sections.md)       | `object`            | none       | One directory per part of the docs   |
+| [`locales`](12-locales.md)         | `string[] \| false` | detected   | The language directories             |
+| [`readingTime`](13-readingTime.md) | `boolean`           | `false`    | The minutes to read a page           |
+| [`editLink`](17-editLink.md)       | `boolean \| string` | `true`     | The "Edit this page" link            |
+| [`author`](19-author.md)           | `string`            | none       | The author of a page that names none |
+| [`llms`](22-llms.md)               | `boolean`           | `true`     | Files for language models            |
+
+## Site options
+
+[JAAB](https://docs.jaamd.org/jaab) reads these too. Beside it, they go in
+`site.config.ts`, shared by both: see
+[Docs and a blog](https://docs.jaamd.org/jaab/getting-started/installation#docs-and-a-blog).
+
+| Option                             | Type               | Default         | What it does                          |
+| ---------------------------------- | ------------------ | --------------- | ------------------------------------- |
+| [`title`](02-title.md)             | `string`           | required        | The site name                         |
+| [`description`](03-description.md) | `string`           | `package.json`  | The site description                  |
+| [`lang`](04-lang.md)               | `string`           | `"en"`          | The language, the default one if many |
+| [`logo`](05-logo.md)               | `string`           | none            | An image in place of the site name    |
+| [`homeLink`](06-homeLink.md)       | `string`           | `"/"`           | Where the site name leads             |
+| [`nav`](14-nav.md)                 | `object[]`         | `[]`            | Text links in the header              |
+| [`social`](15-social.md)           | `object`           | from git        | Icon links in the header              |
+| [`footer`](16-footer.md)           | `string \| false`  | credit, `:feed` | The footer                            |
+| [`authors`](18-authors.md)         | `object`           | `{}`            | The people who write the site         |
+| [`head`](20-head.md)               | `object[]`         | `[]`            | Extra tags in `<head>`                |
+| [`ogImage`](21-ogImage.md)         | `string \| false`  | detected        | The social image                      |
+| [`theme`](23-theme.md)             | `string \| object` | `"default"`     | The colours of the interface and code |
+| [`appearance`](24-appearance.md)   | `string`           | `"auto"`        | Light, dark, or the reader's choice   |
+| [`tailwind`](25-tailwind.md)       | `boolean`          | `false`         | Tailwind in your pages and styles     |
+| [`ui`](26-ui.md)                   | `object`           | `{}`            | The interface strings, per language   |
+
+## Astro options
+
+[`site`](07-site.md), the public URL, [`base`](08-base.md), the path the site
+is served below, and [`astro`](27-astro.md), Astro options of your own, set up
+Astro. With `@jaamd/jaad/site`, they go in `jaad.config.ts`. In an
+`astro.config` of your own, as beside JAAB, `site` and `base` go in its
+`defineConfig`, with the rest of Astro's own options, and of `astro` only
+`fonts` is read: see
+[Existing Astro project](../01-getting-started/01-installation.md#existing-astro-project).
 
 ## Found in the project
 

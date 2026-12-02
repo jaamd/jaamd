@@ -20,7 +20,8 @@ export const MOVED: Record<string, string> = {
     '/jaad/configurations/structure': '/jaad/getting-started/pages',
     '/jaad/getting-started/keyboard-shortcuts': '/jaad/guides/search',
     '/jaad/configurations/fonts': '/jaad/guides/styles',
-    '/jaad/markdown': '/jaamd/markdown',
+    '/jaad/markdown': '/jaamd/getting-started/markdown',
+    '/jaamd/markdown': '/jaamd/getting-started/markdown',
     '/jaad/upgrade/upgrading': '/jaad/upgrading',
     '/jaad/upgrade/migrating': '/jaad/upgrading',
     '/jaamd/getting-started/options': '/jaamd/configuration/options',
@@ -28,11 +29,13 @@ export const MOVED: Record<string, string> = {
     '/jaad/configurations/frontmatter': '/jaad/getting-started/frontmatter',
     '/jaad/configurations/i18n': '/jaad/guides/languages',
     '/jaad/configurations/search': '/jaad/guides/search',
-    '/jaad/configurations/themes': '/jaad/guides/themes',
+    '/jaad/configurations/themes': '/jaad/guides/styles',
+    '/jaad/guides/themes': '/jaad/guides/styles',
     '/jaad/configurations/styles': '/jaad/guides/styles',
     '/jaad/configurations/custom-pages': '/jaad/guides/custom-pages',
     '/jaad/configurations/advanced-layout': '/jaad/guides/advanced-layout',
     '/jaad/configurations/llms': '/jaad/guides/llms',
+    '/jaab/guides/migrating': '/jaab/getting-started/posts',
 }
 
 /** The new path of a moved page or of its Markdown, or null. */

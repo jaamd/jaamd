@@ -5,7 +5,7 @@ description: Turn off the files JAAD writes for language models.
 # `llms`
 
 Writes `llms.txt` and `llms-full.txt`, and announces each page's Markdown in
-its head. See [LLMs and agents](../02-guides/07-llms.md) for what they hold.
+its head. See [LLMs and agents](../02-guides/06-llms.md) for what they hold.
 
 | Type      | Default |
 | --------- | ------- |

@@ -141,4 +141,4 @@ the current page.
 `@jaamd/jaad/advanced`.
 
 For colours, fonts, widths and spacing, use
-[`src/jaamd.css`](04-styles.md) instead.
+[`src/jaamd.css`](03-styles.md) instead.

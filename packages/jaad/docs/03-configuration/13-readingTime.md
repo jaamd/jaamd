@@ -21,5 +21,5 @@ readingTime: true,
 
 ### A frame of your own
 
-A [frame of your own](../02-guides/06-advanced-layout.md) gets the minutes as
+A [frame of your own](../02-guides/05-advanced-layout.md) gets the minutes as
 `page.readingTime` whether the option is on or off.

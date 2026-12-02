@@ -30,7 +30,7 @@ logo: 'https://cdn.example.dev/logo.svg',
 ### A taller logo
 
 The header keeps its height: raise `--site-header-height` in `src/jaamd.css`.
-See [Styles](../02-guides/04-styles.md#layout-tokens).
+See [Styles](../02-guides/03-styles.md#layout-tokens).
 
 ## Limits
 

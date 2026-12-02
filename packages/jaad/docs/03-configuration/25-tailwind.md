@@ -45,8 +45,8 @@ JAAD's own pages need nothing: its stylesheet is compiled.
 Utilities read JAAD's tokens: `bg-surface`, `text-primary`,
 `border-border-light`, `font-mono`. `dark:` follows the switcher, and the
 layout tokens are arbitrary values, as `max-w-(--site-chrome-width)`. See
-[Custom pages](../02-guides/05-custom-pages.md) and
-[Advanced layout](../02-guides/06-advanced-layout.md).
+[Custom pages](../02-guides/04-custom-pages.md) and
+[Advanced layout](../02-guides/05-advanced-layout.md).
 
 ### Pages on a layout of your own
 

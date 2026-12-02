@@ -8,26 +8,28 @@ description: JAAMD refines the Markdown you already write, as one Astro integrat
 styles as a single Astro integration. Your pages, layouts and routes stay
 yours; JAAMD only changes how Markdown looks and behaves.
 
-- **In the Markdown you write:** [alerts](./02-markdown.md#alerts),
-  [code tabs](./02-markdown.md#code-tabs), a
-  [table of contents](./02-markdown.md#table-of-contents) and
-  [spoilers](./02-markdown.md#spoilers).
+- **In the Markdown you write:** [alerts](./01-getting-started/02-markdown.md#alerts),
+  [code tabs](./01-getting-started/02-markdown.md#code-tabs), a
+  [table of contents](./01-getting-started/02-markdown.md#table-of-contents) and
+  [spoilers](./01-getting-started/02-markdown.md#spoilers).
 - **In the built HTML:** heading anchors and scrollable tables.
 - **In the browser:** copy buttons, an image lightbox and keyboard support,
-  from a [client script](./03-usage/02-client.md).
-- **In the stylesheet:** [CSS variables](./04-styling/01-variables.md) and
-  [eight theme presets](./04-styling/02-themes.md).
+  from a [client script](./02-usage/02-client.md).
+- **In the stylesheet:** [CSS variables](./03-styling/01-variables.md) and
+  [eight theme presets](./03-styling/02-themes.md).
 
 ## Packages
 
-| Package        | What it is                                                                     |
-| -------------- | ------------------------------------------------------------------------------ |
-| `@jaamd/astro` | The Astro integration and the `<MarkdownContent>` component. Install this one. |
-| `@jaamd/core`  | The plugins, the client script and the styles, with no framework around them.  |
-| `@jaamd/jaad`  | A [documentation site generator](https://docs.jaamd.org/jaad) built on JAAMD.  |
+| Package         | What it is                                                                       |
+| --------------- | -------------------------------------------------------------------------------- |
+| `@jaamd/astro`  | The Astro integration and the `<MarkdownContent>` component. Install this one.   |
+| `@jaamd/core`   | The plugins, the client script and the styles, with no framework around them.    |
+| `@jaamd/jaad`   | A [documentation site generator](https://docs.jaamd.org/jaad) built on JAAMD.    |
+| `@jaamd/jaab`   | A [blog](https://docs.jaamd.org/jaab) built on JAAMD, on the same shell as JAAD. |
+| `@jaamd/create` | Sets up docs, a blog or both: `npm create @jaamd@latest`.                        |
 
 `@jaamd/astro` brings `@jaamd/core` with it: an Astro project never installs
 core itself. To use JAAMD with another framework, see
-[Other frameworks](./06-advanced/03-other-frameworks.md).
+[Other frameworks](./05-advanced/03-other-frameworks.md).
 
 Start with [Installation](./01-getting-started/01-installation.md).

@@ -89,7 +89,7 @@ the first paragraph alone.
 structured data, and they rank a page in search below its title and above its
 chapter and body. They are metadata, not a visible list: JAAD renders nothing for
 them, though a frame of your own can, through
-[`page.data`](../02-guides/06-advanced-layout.md).
+[`page.data`](../02-guides/05-advanced-layout.md).
 
 `ogImage` overrides the site's social image for one page, in Open Graph and in
 structured data. It takes a public path or an absolute URL, and `false` removes

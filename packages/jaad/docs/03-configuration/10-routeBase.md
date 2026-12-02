@@ -20,7 +20,7 @@ routeBase: '/docs',
 
 The site's own `src/pages/index.astro` keeps the root. The `site` template of
 `npm create @jaamd` sets it up that way: see
-[Custom pages](../02-guides/05-custom-pages.md).
+[Custom pages](../02-guides/04-custom-pages.md).
 
 ### Docs and a blog
 
