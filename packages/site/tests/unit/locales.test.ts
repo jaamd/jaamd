@@ -245,6 +245,17 @@ test('a package names its own tree in the error', () => {
     }
 })
 
+test('hidden entries, such as .DS_Store, are no part of the tree', () => {
+    const dir = docsTree(['en/01-a.md', 'it/01-a.md', '.DS_Store'])
+    try {
+        assert.doesNotThrow(() => {
+            validateLocaleTree(dir, ['en', 'it'], 'en', NAMES)
+        })
+    } finally {
+        rmSync(dir, { recursive: true })
+    }
+})
+
 test('a localised tree with a matching lang passes', () => {
     const dir = docsTree(['en/01-a.md', 'it/01-a.md'])
     try {

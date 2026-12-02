@@ -61,13 +61,15 @@ export interface LocaleTreeNames {
     remedy: string
 }
 
-/** Once localised, every top-level entry is a locale and `lang` names one. */
+/** Once localised, every top-level entry is a locale and `lang` names one.
+ *  Hidden entries, such as `.DS_Store`, are no part of the tree. */
 export function validateLocaleTree(docsDir: string, locales: string[], lang: string, names: LocaleTreeNames): void {
     const issues: string[] = []
 
     const strays = readdirSync(docsDir, { withFileTypes: true })
         .filter((entry) => {
-            return !(entry.isDirectory() && isLocale(entry.name))
+            const hidden = entry.name.startsWith('.')
+            return !hidden && !(entry.isDirectory() && isLocale(entry.name))
         })
         .map((entry) => {
             return entry.name
