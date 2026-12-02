@@ -31,14 +31,19 @@ export function languageOf(locale: string = DEFAULT_LOCALE): string {
     )
 }
 
-/** The feed a page in `language` links: the one in its language, else the
- *  site's first. None when no package writes a feed. */
-export function feedOf(language: string = languageOf()): SiteFeed | undefined {
+/** The feed in the language tagged `language`, if a package writes one. */
+function feedIn(language: string): SiteFeed | undefined {
     const tag = language.toLowerCase()
-    const own = config.feeds.find((feed) => {
+    return config.feeds.find((feed) => {
         return feed.language?.toLowerCase() === tag
     })
-    return own ?? config.feeds[0]
+}
+
+/** The feed a page in `language` links: the one in its language, else the
+ *  default language's, else the site's only one. None when no package
+ *  writes a feed. */
+export function feedOf(language: string = languageOf()): SiteFeed | undefined {
+    return feedIn(language) ?? feedIn(languageOf()) ?? config.feeds[0]
 }
 
 /** The interface strings for a page, already resolved. */
