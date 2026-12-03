@@ -19,5 +19,10 @@ export default {
             warning: '#ebcb8b',
             caution: '#bf616a',
         },
+
+        // The tab header is base, like the hover: a hovered tab lifts to surface.
+        overrides: {
+            'tabs-btn-hover-bg': '#3b4252',
+        },
     },
 }
