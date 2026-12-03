@@ -47,9 +47,11 @@ export default {
             caution: '#eb6f92',
         },
 
-        // Surface barely differs from base: table borders take highlight-med to show.
+        // Surface barely differs from base: table borders take highlight-med to show,
+        // and a hovered tab lifts to surface, as its header is base.
         overrides: {
             'table-border': '#403d52',
+            'tabs-btn-hover-bg': '#1f1d2e',
         },
     },
 }
