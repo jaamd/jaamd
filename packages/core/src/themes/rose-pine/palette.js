@@ -19,6 +19,11 @@ export default {
             warning: '#ea9d34',
             caution: '#b4637a',
         },
+
+        // Surface is lighter than base on Dawn: table borders take highlight-med to show.
+        overrides: {
+            'table-border': '#dfdad9',
+        },
     },
 
     dark: {
@@ -40,6 +45,11 @@ export default {
             important: '#c4a7e7',
             warning: '#f6c177',
             caution: '#eb6f92',
+        },
+
+        // Surface barely differs from base: table borders take highlight-med to show.
+        overrides: {
+            'table-border': '#403d52',
         },
     },
 }
