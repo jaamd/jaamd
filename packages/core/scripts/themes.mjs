@@ -57,14 +57,14 @@ const GROUPS = [
         ['table-hover-bg', 'surface'],
     ],
     [
-        ['tabs-border', 'surface'],
+        ['tabs-border', 'overlay'],
         ['tabs-header-bg', 'recessed'],
         ['tabs-btn-hover-bg', 'base'],
         ['tabs-btn-active-bg', 'surface'],
     ],
     [
         ['details-bg', 'base'],
-        ['details-border', 'surface'],
+        ['details-border', 'overlay'],
     ],
     [
         ['spoiler-hidden-color', 'bright'],
