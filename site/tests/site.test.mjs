@@ -74,12 +74,21 @@ const startSection = () => {
 
 test('each thing to build names its project and links to its documentation', () => {
     const start = startSection()
-    for (const name of ['@jaamd/astro', 'JAAD', 'JAAB', '@jaamd/react']) {
+    for (const name of ['@jaamd/astro', 'JAAD', 'JAAB']) {
         assert.match(start, new RegExp(`>${name}<`))
     }
     assert.match(start, /href="https:\/\/docs\.jaamd\.org\/jaamd"/)
     assert.match(start, /href="https:\/\/docs\.jaamd\.org\/jaad"/)
     assert.match(start, /href="https:\/\/docs\.jaamd\.org\/jaab"/)
+})
+
+test('what is not released yet is a tab that cannot be opened, with no panel', () => {
+    const start = startSection()
+    assert.match(
+        start,
+        /<button[^>]*id="start-tab-react"[^>]*disabled[^>]*>\s*React\s*<span class="start-soon">soon<\/span>/,
+    )
+    assert.doesNotMatch(start, /id="start-react"/)
 })
 
 test('each thing to build starts with one command, for npm and for pnpm', () => {
@@ -152,7 +161,7 @@ test('without scripts, the docs show first and the other choices are hidden', ()
     })
 
     assert.deepEqual(selected, ['docs'])
-    assert.equal(panels.length, 5)
+    assert.equal(panels.length, 4)
     assert.doesNotMatch(panels[0], /\shidden/)
     for (const panel of panels.slice(1)) {
         assert.match(panel, /\shidden/)

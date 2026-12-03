@@ -24,7 +24,12 @@ export interface Start {
     /** One picture, or two shown overlapping. */
     shots?: Shot[]
     snippet?: string
-    soon?: boolean
+}
+
+/** Not released yet: a tab that cannot be opened. */
+export interface SoonStart {
+    id: string
+    label: string
 }
 
 const JAAD_DOCS: Shot = { src: jaadDocs, alt: 'A JAAD documentation page in the Gruvbox theme' }
@@ -84,13 +89,6 @@ export const STARTS: Start[] = [
         commands: byPackageManager(astroAddCommand),
         snippet: ASTRO_SNIPPET,
     },
-    {
-        id: 'react',
-        label: 'React',
-        name: '@jaamd/react',
-        soon: true,
-        what: 'The same markdown, in a React component. It is not released yet.',
-        link: { label: 'Follow it on GitHub', href: 'https://github.com/jaamd/jaamd' },
-        snippet: '<MarkdownContent>{markdown}</MarkdownContent>',
-    },
 ]
+
+export const SOON: SoonStart[] = [{ id: 'react', label: 'React' }]

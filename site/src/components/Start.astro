@@ -1,6 +1,6 @@
 ---
 import { PACKAGE_MANAGERS } from '../commands.ts'
-import { STARTS } from '../starts.ts'
+import { SOON, STARTS } from '../starts.ts'
 import StartPanel from './StartPanel.astro'
 ---
 
@@ -22,7 +22,12 @@ import StartPanel from './StartPanel.astro'
                     tabindex={index === 0 ? 0 : -1}
                 >
                     {start.label}
-                    {start.soon && <span class="start-soon">soon</span>}
+                </button>
+            ))}
+            {SOON.map((start) => (
+                <button type="button" role="tab" id={`start-tab-${start.id}`} aria-selected="false" disabled>
+                    {start.label}
+                    <span class="start-soon">soon</span>
                 </button>
             ))}
         </div>
@@ -88,7 +93,7 @@ import StartPanel from './StartPanel.astro'
         }
 
         #setUpTabs(): void {
-            const tabs = [...this.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
+            const tabs = [...this.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)')]
 
             const select = (tab: HTMLButtonElement) => {
                 for (const other of tabs) {
