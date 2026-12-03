@@ -9,11 +9,18 @@ const read = (specifier: string) => {
 
 const PREVIEW = '.landing-preview'
 
+/**
+ * Dual themes the preview always shows dark. Rosé Pine Moon's light side is
+ * Dawn, like Rosé Pine's: on a light page the two would look the same.
+ */
+const SHOWN_DARK = new Set(['rose-pine-moon'])
+
 /** The themes the preview offers: the site's own first. */
 export const previewThemes = [
     { slug: 'default', name: 'Default', mode: 'dual' },
     ...themes.map(({ slug, name, mode }) => {
-        return { slug, name, mode }
+        const shownMode = SHOWN_DARK.has(slug) ? 'dark' : mode
+        return { slug, name, mode: shownMode }
     }),
 ]
 
@@ -22,7 +29,7 @@ export const previewThemes = [
  * and default.css derives the rest from them, so it is scoped too: each
  * derivation then reads the theme of the preview, not the page's.
  * A dark theme carries `data-mode="dark"`, which takes default.css's dark
- * derivations on a light page.
+ * derivations, and a dual theme's dark seeds, on a light page.
  */
 export function previewCss(): string {
     const defaults = read('@jaamd/core/default.css')
@@ -33,7 +40,7 @@ export function previewCss(): string {
         const selector = `${PREVIEW}[data-jaamd-theme='${slug}']`
         return read(`@jaamd/core/themes/${slug}.css`)
             .replace(/^:root \{$/m, `${selector} {`)
-            .replace(/^html\.dark \{$/m, `html.dark ${selector} {`)
+            .replace(/^html\.dark \{$/m, `html.dark ${selector}, ${selector}[data-mode='dark'] {`)
     })
 
     return [defaults, ...scoped].join('\n')

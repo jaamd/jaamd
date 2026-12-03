@@ -54,6 +54,12 @@ test('every JAAMD theme can dress the preview, and only the preview', () => {
     assert.doesNotMatch(previewStyle, /(^|[^-\w])html\.dark\s*\{[^}]*--jaamd-/m, 'a JAAMD rule left on the whole page')
 })
 
+test('Rosé Pine Moon, whose light side is Rosé Pine Dawn, shows its dark side on a light page too', () => {
+    const page = home()
+    assert.match(page, /<option value="rose-pine-moon" data-mode="dark">/)
+    assert.match(page, /\.landing-preview\[data-jaamd-theme='rose-pine-moon'\]\[data-mode='dark'\]\s*\{/)
+})
+
 test('the blog lists each post with its description, and each post leads back to it', () => {
     assert.match(home(), /<a href="\/blog\/">Blog<\/a>/)
 
