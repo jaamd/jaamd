@@ -1,0 +1,46 @@
+---
+// The theme class is set in <head> before paint (Page.astro); the CSS picks the icon from it.
+import Icon from './Icon.astro'
+---
+
+<site-theme-toggle>
+    <button class="site-icon-link site-theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false">
+        <Icon name="moon" class="site-theme-to-dark" />
+        <Icon name="sun" class="site-theme-to-light" />
+    </button>
+</site-theme-toggle>
+
+<script>
+    /** Same key as JAAD's and JAAB's shell, read by the script in Page.astro's <head>. */
+    const STORAGE_KEY = 'theme'
+
+    class SiteThemeToggle extends HTMLElement {
+        connectedCallback() {
+            const button = this.querySelector('button')!
+            const root = document.documentElement
+
+            const showState = () => {
+                button.setAttribute('aria-pressed', String(root.classList.contains('dark')))
+            }
+
+            // The class also changes without a click, when the system's scheme does.
+            new MutationObserver(showState).observe(root, {
+                attributes: true,
+                attributeFilter: ['class'],
+            })
+            showState()
+
+            button.addEventListener('click', () => {
+                const isDark = root.classList.toggle('dark')
+
+                try {
+                    localStorage.setItem(STORAGE_KEY, isDark ? 'dark' : 'light')
+                } catch {
+                    // Blocked storage: the choice lasts until the next page.
+                }
+            })
+        }
+    }
+
+    customElements.define('site-theme-toggle', SiteThemeToggle)
+</script>

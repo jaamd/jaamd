@@ -111,6 +111,28 @@ header.site-bar {
     height: 1.25rem;
 }
 
+.site-theme-toggle {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+}
+
+.site-theme-toggle:hover {
+    color: var(--identity-foreground-muted);
+}
+
+/* The icon shows the theme a click switches to. */
+.site-theme-to-light,
+html.dark .site-theme-to-dark {
+    display: none;
+}
+
+html.dark .site-theme-to-light {
+    display: block;
+}
+
 .site-footer {
     padding-block: 1.25rem 2rem;
     border-top: 1px solid var(--identity-border);
