@@ -17,7 +17,10 @@
 
     & code {
         background-color: var(--jaamd-code-bg);
-        padding: 0.25rem 0.5rem;
+        /* Vertical padding in em, so the box stays within the line it sits on
+         at any font size: a wrapped code would otherwise overlap the line
+         below, as in table cells set in a small font. */
+        padding: 0.2em 0.5rem;
         border: 1px solid var(--jaamd-code-border);
         border-radius: 0.25rem;
         color: var(--jaamd-code-fg);
