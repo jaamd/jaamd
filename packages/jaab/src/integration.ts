@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { siteCoordinator, siteMember } from '@jaamd/site/integration.ts'
 import { installLinkPlugin } from '@jaamd/site/link-plugins.ts'
 import { localisedPath, prefixedLocales } from '@jaamd/site/locales.ts'
+import { pathsInside } from '@jaamd/site/members.ts'
 import { setupRedirects } from '@jaamd/site/redirects.ts'
 import { normaliseBasePath, pageUrlsEndWithSlash } from '@jaamd/site/urls.ts'
 import { serialisedModule } from '@jaamd/site/virtual.ts'
@@ -131,13 +132,8 @@ export function findTrespasses(
         const paths = [post.slug, ...aliasSlugs(post.data)].map((path) => {
             return localisedPath(path, post.locale, defaultLocale)
         })
-        return reserved.flatMap((other) => {
-            const inside = paths.find((path) => {
-                return path === other.path || path.startsWith(`${other.path}/`)
-            })
-            return inside === undefined
-                ? []
-                : [`${post.file} would be served at ${base}/${inside}, which ${other.package} serves`]
+        return pathsInside(paths, reserved).map((trespass) => {
+            return `${post.file} would be served at ${base}/${trespass.path}, which ${trespass.package} serves`
         })
     })
 }

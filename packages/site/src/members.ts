@@ -166,6 +166,17 @@ export interface ReservedPath {
     package: string
 }
 
+/** Each reserved path that one of `paths` is, or falls inside, with the first
+ *  such path: the pages a package must keep out of another's base. */
+export function pathsInside(paths: string[], reserved: ReservedPath[]): ReservedPath[] {
+    return reserved.flatMap((other) => {
+        const inside = paths.find((path) => {
+            return path === other.path || path.startsWith(`${other.path}/`)
+        })
+        return inside === undefined ? [] : [{ path: inside, package: other.package }]
+    })
+}
+
 /** The bases of the other packages that sit inside `member`'s own: its
  *  pages must stay out of them. */
 export function pathsReservedInside(members: SiteMember[], member: SiteMember): ReservedPath[] {

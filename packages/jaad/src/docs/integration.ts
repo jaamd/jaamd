@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { isHidden } from '@jaamd/site/disk.mjs'
 import { installLinkPlugin } from '@jaamd/site/link-plugins.ts'
 import { prefixedLocales, splitLocale } from '@jaamd/site/locales.ts'
+import { pathsInside } from '@jaamd/site/members.ts'
 import { setupRedirects } from '@jaamd/site/redirects.ts'
 import { normaliseBasePath } from '@jaamd/site/urls.ts'
 import { docsRoots } from './config.ts'
@@ -155,11 +156,8 @@ export function findTrespasses(
                 return `${prefix}${slug}`.replace(/\/$/, '')
             })
 
-            return reserved.flatMap((other) => {
-                const inside = paths.find((path) => {
-                    return path === other.path || path.startsWith(`${other.path}/`)
-                })
-                return inside === undefined ? [] : [{ file: page.source.file, path: inside, package: other.package }]
+            return pathsInside(paths, reserved).map((trespass) => {
+                return { file: page.source.file, ...trespass }
             })
         })
     })

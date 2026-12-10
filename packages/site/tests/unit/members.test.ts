@@ -14,6 +14,7 @@ import {
     assertSeparateBases,
     compareVersions,
     notFoundPage,
+    pathsInside,
     pathsReservedInside,
     rootLlmsServer,
 } from '../../src/members.ts'
@@ -162,4 +163,12 @@ test("a project's own page, or a file in public, answers at a path", () => {
 test("the project's own sitemap is the only one", () => {
     assert.equal(hasOwnSitemap([{ name: '@jaamd/site' }, { name: '@astrojs/sitemap' }]), true)
     assert.equal(hasOwnSitemap([{ name: '@jaamd/site' }, { name: '@jaamd/jaad' }]), false)
+})
+
+// JAAD's pages and JAAB's posts both stay out of another package's base by this rule.
+test('a path is inside a reserved one when it is it or below it, not when it only starts alike', () => {
+    const reserved = [{ path: 'blog', package: '@jaamd/jaab' }]
+    assert.deepEqual(pathsInside(['guide', 'blog/first'], reserved), [{ path: 'blog/first', package: '@jaamd/jaab' }])
+    assert.deepEqual(pathsInside(['blog'], reserved), [{ path: 'blog', package: '@jaamd/jaab' }])
+    assert.deepEqual(pathsInside(['blogroll', 'blog-old/x'], reserved), [])
 })
