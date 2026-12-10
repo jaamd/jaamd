@@ -187,6 +187,10 @@ test('without scripts, every choice shows and the buttons that cannot work are g
     assert.match(rules, /\.copy-button\{display:none\}|\.copy-button\s*\{\s*display:\s*none/)
 })
 
+test("the editor's pane switch on a phone is named for what it switches", () => {
+    assert.match(home(), /<div class="editor-tabs segmented" role="group" aria-label="Editor pane">/)
+})
+
 test('llms.txt points agents at the documentation', () => {
     assert.match(page('llms.txt'), /https:\/\/docs\.jaamd\.org\/llms\.txt/)
     assert.match(page('llms.txt'), /https:\/\/jaamd\.org\/blog\/llms\.txt/)
