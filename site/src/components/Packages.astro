@@ -1,0 +1,34 @@
+---
+import Icon from './Icon.astro'
+
+const PACKAGES = [
+    {
+        name: '@jaamd/astro',
+        what: 'The Astro integration: plugins, styles and the page script, set up in one command.',
+        href: 'https://docs.jaamd.org/jaamd',
+    },
+    {
+        name: '@jaamd/core',
+        what: 'The plugins for any unified or Sätteri pipeline, and the page script.',
+        href: 'https://docs.jaamd.org/jaamd/advanced/other-frameworks',
+    },
+]
+---
+
+<section class="packages" aria-labelledby="packages">
+    <h2 id="packages" class="section-title">
+        The packages
+    </h2>
+    <div class="cards">
+        {PACKAGES.map((item) => (
+            <article class="card">
+                <h3 class="card-name card-package">{item.name}</h3>
+                <p>{item.what}</p>
+                <a class="card-link" href={item.href}>
+                    Documentation<span class="visually-hidden"> of {item.name}</span>
+                    <Icon name="arrow" />
+                </a>
+            </article>
+        ))}
+    </div>
+</section>

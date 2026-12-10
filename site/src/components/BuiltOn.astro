@@ -1,0 +1,55 @@
+---
+import { Image } from 'astro:assets'
+import jaabIndex from '../assets/landing/jaab-index-catppuccin.png'
+import jaadDocs from '../assets/landing/jaad-docs-gruvbox.png'
+import CopyButton from './CopyButton.astro'
+import Icon from './Icon.astro'
+
+const SITES = [
+    {
+        name: 'JAAD',
+        what: 'Documentation from a folder of markdown, with search and languages.',
+        href: 'https://docs.jaamd.org/jaad',
+        shot: { src: jaadDocs, alt: 'A JAAD documentation page in the Gruvbox theme' },
+    },
+    {
+        name: 'JAAB',
+        what: 'A blog from a folder of markdown: each post is a file with a date.',
+        href: 'https://docs.jaamd.org/jaab',
+        shot: { src: jaabIndex, alt: 'The index of a JAAB blog in the Catppuccin theme' },
+    },
+]
+
+const create = 'npm create @jaamd@latest'
+---
+
+<section class="built-on" aria-labelledby="built-on">
+    <div class="built-on-panel">
+        <h2 id="built-on" class="section-title">
+            Built on JAAMD
+        </h2>
+        <p class="section-lead">Two ready-made sites, each from a folder of markdown.</p>
+        <div class="cards">
+            {SITES.map((site) => (
+                <article class="card card-site">
+                    <Image src={site.shot.src} alt={site.shot.alt} widths={[160, 320]} sizes="8rem" />
+                    <div class="card-text">
+                        <h3 class="card-name">{site.name}</h3>
+                        <p>{site.what}</p>
+                        <a class="card-link" href={site.href}>
+                            Documentation<span class="visually-hidden"> of {site.name}</span>
+                            <Icon name="arrow" />
+                        </a>
+                    </div>
+                </article>
+            ))}
+        </div>
+        <div class="install">
+            <div class="install-command">
+                <code>{create}</code>
+                <CopyButton text={create} />
+            </div>
+            <span class="install-note">asks for docs, a blog or both</span>
+        </div>
+    </div>
+</section>

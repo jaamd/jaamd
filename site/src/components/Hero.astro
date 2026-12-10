@@ -1,23 +1,18 @@
 ---
-import { astroAddCommand, commandText } from '../commands.ts'
 import CopyButton from './CopyButton.astro'
 
-const install = commandText(astroAddCommand('npm'))
+const install = 'npx astro add @jaamd/astro'
 ---
 
 <section class="hero">
     <h1 class="hero-wordmark">JAAMD</h1>
     <div class="hero-rule"></div>
     <p class="hero-tagline">Markdown, refined.</p>
-    <p class="hero-lead">
-        Alerts, code tabs, a table of contents and spoilers in the markdown you write; heading anchors, copy buttons and
-        a lightbox on the page that shows it; themes to dress both. Nothing to learn beyond markdown.
-    </p>
+    <p class="hero-lead">Alerts, code tabs and more, in the markdown you already write.</p>
     <div class="install">
         <div class="install-command">
             <code>{install}</code>
             <CopyButton text={install} />
         </div>
-        <span class="install-note">for Astro, today</span>
     </div>
 </section>
