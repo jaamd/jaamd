@@ -27,7 +27,7 @@ a {
 }
 
 a:hover {
-    color: var(--identity-foreground-muted);
+    color: var(--identity-foreground-secondary);
 }
 
 :focus-visible {
@@ -136,7 +136,7 @@ html.dark .site-theme-to-light {
 .site-footer {
     padding-block: 1.25rem 2rem;
     border-top: 1px solid var(--identity-border);
-    color: var(--identity-foreground-muted);
+    color: var(--identity-foreground-secondary);
     font-size: 0.8125rem;
 }
 

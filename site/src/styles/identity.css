@@ -15,6 +15,7 @@
     --identity-border: color-mix(in oklab, var(--identity-foreground) 17%, var(--identity-background));
     --identity-border-dark: color-mix(in oklab, var(--identity-foreground) 25%, var(--identity-background));
 
+    /* Under 4.5:1 on the background: icons and decorative glyphs only. Text takes secondary. */
     --identity-foreground-muted: color-mix(in oklab, var(--identity-foreground) 55%, var(--identity-background));
     --identity-foreground-secondary: color-mix(in oklab, var(--identity-foreground) 72%, var(--identity-background));
 

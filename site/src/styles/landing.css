@@ -65,7 +65,7 @@
     border: 0;
     border-radius: 8px;
     background: transparent;
-    color: var(--identity-foreground-muted);
+    color: var(--identity-foreground-secondary);
     font: inherit;
     font-size: 0.8125rem;
     cursor: pointer;
@@ -155,7 +155,7 @@
 }
 
 .install-note {
-    color: var(--identity-foreground-muted);
+    color: var(--identity-foreground-secondary);
     font-size: 0.8125rem;
 }
 
@@ -220,7 +220,7 @@
     min-height: 3rem;
     padding: 0 0.5rem 0 1rem;
     border-bottom: 1px solid var(--identity-border);
-    color: var(--identity-foreground-muted);
+    color: var(--identity-foreground-secondary);
     font-size: 0.8125rem;
 }
 
@@ -264,7 +264,7 @@
 
 .editor-note {
     margin: 0.875rem 0 0;
-    color: var(--identity-foreground-muted);
+    color: var(--identity-foreground-secondary);
     font-size: 0.8125rem;
     text-align: center;
 }
@@ -356,7 +356,7 @@
 .start-lead {
     max-width: 34rem;
     margin: 0 auto 2.5rem;
-    color: var(--identity-foreground-muted);
+    color: var(--identity-foreground-secondary);
     text-align: center;
 }
 

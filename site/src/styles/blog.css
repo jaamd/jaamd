@@ -38,7 +38,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    color: var(--identity-foreground-muted);
+    color: var(--identity-foreground-secondary);
     font-size: 0.75rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -227,7 +227,7 @@
 
 .blog-toc p {
     margin: 0 0 0.75rem;
-    color: var(--identity-foreground-muted);
+    color: var(--identity-foreground-secondary);
     font-size: 0.75rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -265,7 +265,7 @@
 
 .blog-toc-inline summary {
     padding-block: 0.75rem;
-    color: var(--identity-foreground-muted);
+    color: var(--identity-foreground-secondary);
     font-size: 0.75rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
