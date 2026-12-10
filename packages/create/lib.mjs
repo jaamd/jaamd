@@ -143,11 +143,7 @@ export function parseArgs(rawArgv, preset) {
 }
 
 function unknownTemplate(template, preset) {
-    const available = `available: ${preset.templates.join(', ')}.`
-    if (template in TEMPLATES) {
-        return `${template} is not a template of ${preset.create}; ${available} npm create @jaamd offers every template.`
-    }
-    return `unknown template ${template}; ${available}`
+    return `unknown template ${template}; available: ${preset.templates.join(', ')}.`
 }
 
 /** Quotes a path for the commands we print. */

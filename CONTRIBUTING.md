@@ -160,7 +160,7 @@ git push origin HEAD v1.0.0
 - The tag deploys docs.jaamd.org and runs
   [`publish.yml`](/.github/workflows/publish.yml), which tests the whole
   workspace and publishes with provenance, in dependency order: core, astro,
-  site, jaad, jaab, create, create-jaad.
+  site, jaad, jaab, create.
 - A private package gets the version but is not published, and a public
   package that depends on a private one stops the release before anything is
   published.
@@ -168,8 +168,7 @@ git push origin HEAD v1.0.0
   again from the tag finishes a release that failed halfway.
 - A version with a suffix, such as `1.0.0-rc.1`, is published under the `next`
   dist-tag, the others under `latest`.
-- `@jaamd/create` installs JAAD and JAAB at its own version; `create-jaad` is
-  its former name, kept until 2.0.
+- `@jaamd/create` installs JAAD and JAAB at its own version.
 - A prerelease tag does not deploy docs.jaamd.org, which documents `latest`.
 
 A new package cannot be published by the workflow at first: npm sets up a

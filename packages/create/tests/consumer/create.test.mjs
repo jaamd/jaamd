@@ -269,24 +269,3 @@ test('the docs-blog template builds the docs at the root and the blog at /blog',
     assert.match(docs, /href="\/blog\/"[^>]*>Blog</, 'the nav does not lead to the blog')
     assert.match(readFileSync(join(project, 'dist', 'blog', 'index.html'), 'utf8'), /href="\/blog\/hello-world\/"/)
 })
-
-// The alias is a manifest and an import: only installed does it show whether
-// the dependency on @jaamd/create resolves.
-test('create-jaad scaffolds from its packed tarball', { timeout: 600_000 }, () => {
-    const tools = temporaryDirectory('jaamd-alias-')
-    writeFileSync(
-        join(tools, 'package.json'),
-        JSON.stringify({
-            name: 'tools',
-            private: true,
-            dependencies: {
-                '@jaamd/create-jaad': `file:${packPackage(join(PACKAGES, 'create-jaad'))}`,
-            },
-            overrides: { '@jaamd/create': `file:${packPackage(CREATE_PKG)}` },
-        }),
-    )
-    run('npm', ['install', '--no-audit', '--no-fund'], tools)
-
-    run('npx', ['create-jaad', 'docs', '--title', 'Docs', '--no-install'], tools)
-    assert.ok(existsSync(join(tools, 'docs', 'jaad.config.ts')), 'create-jaad did not write a docs site')
-})

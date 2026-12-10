@@ -21,8 +21,6 @@ import { localDay } from '../lib.mjs'
 const CREATE_PKG = fileURLToPath(new URL('..', import.meta.url))
 /** `npm create @jaamd`, which offers every template. */
 const CLI = join(CREATE_PKG, 'index.mjs')
-/** `npm create @jaamd/jaad`, which has JAAD's templates only. */
-const JAAD_CLI = join(CREATE_PKG, '..', 'create-jaad', 'index.mjs')
 const TEMPLATE_NAMES = ['docs', 'site', 'blog', 'docs-blog']
 // The commands it prints name the package manager that ran it: npm, not the one running the tests.
 const ENV = { ...process.env, npm_config_user_agent: 'npm/11.0.0 node/v24.0.0' }
@@ -236,22 +234,6 @@ test('--here leaves an existing favicon in charge', () => {
     )
 })
 
-test('the docs template is the one npm create @jaamd/jaad gives without asking', () => {
-    const parent = temporaryDirectory('jaad-default-template-')
-    const result = spawnSync('node', [JAAD_CLI, 'project', '--title', 'Defaulted', '--no-install'], {
-        cwd: parent,
-        encoding: 'utf8',
-    })
-
-    assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`)
-
-    const project = join(parent, 'project')
-    const config = readFileSync(join(project, 'jaad.config.ts'), 'utf8')
-    assert.doesNotMatch(config, /routeBase/, 'the site template was scaffolded')
-    assert.equal(existsSync(join(project, 'src', 'layouts', 'SiteLayout.astro')), false)
-    assert.equal(existsSync(join(project, 'docs', '01-introduction.md')), true)
-})
-
 test('--here recognizes canonical JAAD configurations on rerun', () => {
     const project = temporaryDirectory('jaad-here-rerun-')
     mkdirSync(join(project, 'src'), { recursive: true })
@@ -446,7 +428,7 @@ test('a file that is a symlink is kept, even one that points nowhere yet', () =>
     assert.equal(existsSync(outside), false, 'the scaffolder wrote through the symlink')
 })
 
-// ── The blog templates and create-jaad ───────────────────────────────────────
+// ── The blog templates ───────────────────────────────────────────────────────
 
 test('the blog template installs JAAB alone, with a first post dated today', () => {
     const parent = temporaryDirectory('jaab-blog-')
@@ -553,20 +535,4 @@ test('--here keeps the posts a blog already has', () => {
     assert.match(output, /Start writing in blog\//)
     assert.equal(existsSync(join(project, 'blog', 'hello-world.md')), false)
     assert.equal(existsSync(join(project, 'blog', 'index.md')), false)
-})
-
-test('create-jaad offers the templates it always had', () => {
-    const parent = temporaryDirectory('jaamd-alias-')
-
-    const refused = scaffold(JAAD_CLI, ['refused', '--template', 'blog', '--title', 'No', '--no-install'], parent)
-    assert.equal(refused.status, 1)
-    assert.match(
-        refused.output,
-        /^create-jaad: blog is not a template of @jaamd\/jaad; available: docs, site\. npm create @jaamd offers every template\./m,
-    )
-    assert.equal(existsSync(join(parent, 'refused')), false)
-
-    const help = scaffold(JAAD_CLI, ['--help'], parent)
-    assert.match(help.output, /^Usage: npm create @jaamd\/jaad@latest/)
-    assert.match(help.output, /docs +docs at \/ \(default\)\n +site +landing page at \/, docs at \/docs\n/)
 })

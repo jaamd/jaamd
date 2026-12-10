@@ -17,12 +17,11 @@ import {
 } from '../lib.mjs'
 import { presetOf } from '../templates.mjs'
 
-const JAAD = presetOf('jaad')
 const JAAMD = presetOf('jaamd')
 
-/** The arguments as `npm create @jaamd/jaad` reads them. */
+/** The arguments as `npm create @jaamd` reads them. */
 const parseArgs = (argv) => {
-    return parseArgsOf(argv, JAAD)
+    return parseArgsOf(argv, JAAMD)
 }
 
 // ── Arguments ────────────────────────────────────────────────────────────────
@@ -68,28 +67,22 @@ test('an option takes its value after = too', () => {
 test('an unknown template names the ones that exist', () => {
     assert.throws(() => {
         return parseArgs(['--template', 'wiki'])
-    }, /unknown template wiki; available: docs, site\./)
+    }, /unknown template wiki; available: docs, site, blog, docs-blog\./)
 })
 
-test("another package's template points at the scaffolder that has them all", () => {
-    assert.throws(() => {
-        return parseArgs(['--template', 'blog'])
-    }, /blog is not a template of @jaamd\/jaad; .* npm create @jaamd offers every template/)
-    assert.equal(parseArgsOf(['--template', 'blog'], JAAMD).template, 'blog')
-})
-
-test('the help lists the templates of its entry point, and its default', () => {
-    const help = helpOf(JAAD)
-    assert.match(help, /^Usage: npm create @jaamd\/jaad@latest/)
-    assert.match(help, /docs +docs at \/ \(default\)/)
-    assert.doesNotMatch(help, /posts at/)
-    assert.doesNotMatch(helpOf(JAAMD), /\(default\)/)
+test('the help lists every template, and none as the default', () => {
+    const help = helpOf(JAAMD)
+    assert.match(help, /^Usage: npm create @jaamd@latest/)
+    for (const template of ['docs', 'site', 'blog', 'docs-blog']) {
+        assert.match(help, new RegExp(`^ +${template} +\\S`, 'm'))
+    }
+    assert.doesNotMatch(help, /\(default\)/)
 })
 
 test('a preset that is not there says which are', () => {
     assert.throws(() => {
         return presetOf('wiki')
-    }, /available: jaamd, jaad$/)
+    }, /available: jaamd$/)
 })
 
 test('--here and a directory are mutually exclusive', () => {
@@ -232,11 +225,11 @@ test('a non-interactive run is told everything it still needs', () => {
             title: null,
             install: null,
         },
-        JAAD,
+        JAAMD,
     )
-    assert.equal(missing.length, 3)
+    assert.equal(missing.length, 4)
 
-    assert.deepEqual(missingAnswers({ here: true, dir: null, template: null, title: 'T', install: false }, JAAD), [])
+    assert.deepEqual(missingAnswers({ here: true, dir: null, template: 'docs', title: 'T', install: false }, JAAMD), [])
 })
 
 test('without a default template, a non-interactive run must name one', () => {

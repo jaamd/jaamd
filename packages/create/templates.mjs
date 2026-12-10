@@ -87,8 +87,7 @@ export const TEMPLATES = {
     },
 }
 
-/** The entry points: `npm create @jaamd`, and `npm create @jaamd/jaad`, kept
- *  for the projects and scripts that run it, with the templates it always had. */
+/** The entry point, `npm create @jaamd`. */
 const PRESETS = {
     jaamd: {
         command: 'create-jaamd',
@@ -99,16 +98,6 @@ const PRESETS = {
         tagline: 'Write markdown. Get docs, a blog, or both.',
         icon: '📝',
         outro: 'Happy writing! ✨',
-    },
-    jaad: {
-        command: 'create-jaad',
-        create: '@jaamd/jaad',
-        templates: ['docs', 'site'],
-        defaultTemplate: 'docs',
-        name: 'JAAD',
-        tagline: 'Just Another Astro Docs — Write markdown. Get docs.',
-        icon: '📚',
-        outro: 'Happy documenting! ✨',
     },
 }
 

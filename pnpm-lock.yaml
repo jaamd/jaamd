@@ -288,12 +288,6 @@ importers:
         specifier: ^1.7.0
         version: 1.8.1
 
-  packages/create-jaad:
-    dependencies:
-      '@jaamd/create':
-        specifier: workspace:*
-        version: link:../create
-
   packages/jaab:
     dependencies:
       '@astrojs/rss':
