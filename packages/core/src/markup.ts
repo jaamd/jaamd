@@ -36,7 +36,8 @@ export const ID = {
     codeTabs: 'jaamd-tabs-',
 } as const
 
-/** Every string JAAMD writes into a page. */
+/** The strings JAAMD adds to a page around the author's own. Alert titles stay
+ *  as GitHub writes them, and a code tab with no label or language is "Tab N". */
 export interface Labels {
     /** Prefix of a heading anchor's name: "Link to section: Setup". */
     headingLink: string
