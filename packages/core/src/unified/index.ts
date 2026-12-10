@@ -61,7 +61,6 @@ export {
     rehypeHeadingLinks,
     rehypeTableWrapper,
 }
-export type { RemarkAlertOptions } from './alert.ts'
 export type { RehypeHeadingLinksOptions } from './rehype.ts'
 export type { RemarkTocOptions } from './toc.ts'
 export type { Feature, Features } from '../features.ts'

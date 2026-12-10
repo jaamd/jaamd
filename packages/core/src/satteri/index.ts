@@ -57,7 +57,7 @@ export function satteriAlert(): MdastPluginDefinition {
             }
 
             ctx.setProperty(node, 'data', alertData(alertType))
-            ctx.prependChild(node, alertTitle(alertType, alertType.toUpperCase()))
+            ctx.prependChild(node, alertTitle(alertType))
         },
     }
 }

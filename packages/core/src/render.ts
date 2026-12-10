@@ -13,8 +13,7 @@ function escapeHtml(value: string): string {
         .replace(/'/g, '&#39;')
 }
 
-export const ALERT_MARKER = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/i
-export const ALERT_LEGACY_MARKER = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)(?:\/(.*))?]/i
+const ALERT_MARKER = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/i
 
 /** An inline node as both processors give it: text has a `value`. */
 interface InlineNode {
@@ -25,8 +24,6 @@ interface InlineNode {
 export interface AlertMarker<Node extends InlineNode = InlineNode> {
     /** The alert's type, lower case: `note`, `tip`, `important`, `warning`, `caution`. */
     type: string
-    /** What a legacy marker writes after its slash, as `[!NOTE/Heads up]`; none otherwise. */
-    title: string | undefined
     /** The text node the marker opens, and the node after it. */
     first: Node
     second: Node | undefined
@@ -43,21 +40,18 @@ export interface AlertMarker<Node extends InlineNode = InlineNode> {
  * The marker a blockquote's first paragraph opens with. As on GitHub, it must
  * be alone on its line: `> [!NOTE] text` stays a plain blockquote.
  */
-export function readAlertMarker<Node extends InlineNode>(
-    children: readonly Node[],
-    marker: RegExp = ALERT_MARKER,
-): AlertMarker<Node> | null {
+export function readAlertMarker<Node extends InlineNode>(children: readonly Node[]): AlertMarker<Node> | null {
     const [first, second] = children
     if (first?.type !== 'text' || first.value === undefined) {
         return null
     }
 
-    const match = first.value.match(marker)
+    const match = first.value.match(ALERT_MARKER)
     const type = match?.[1]
     if (!match || type === undefined) {
         return null
     }
-    const found = { type: type.toLowerCase(), title: match[2], first, second }
+    const found = { type: type.toLowerCase(), first, second }
 
     const afterMarker = first.value.slice(match[0].length)
     const lineEnd = /^[ \t]*\r?\n/.exec(afterMarker)
@@ -85,15 +79,15 @@ function asHast(hProperties: Record<string, unknown>, hName?: string): Data {
 }
 
 /** Blockquote `data` for the alert wrapper. */
-export function alertData(alertType: string, tagName = 'div'): Data {
-    return asHast({ className: [CLASS.alert, `${CLASS.alert}-${alertType}`], dir: 'auto' }, tagName)
+export function alertData(alertType: string): Data {
+    return asHast({ className: [CLASS.alert, `${CLASS.alert}-${alertType}`], dir: 'auto' }, 'div')
 }
 
-/** Title paragraph: icon plus label. */
-export function alertTitle(alertType: string, title: string): Paragraph {
+/** Title paragraph: icon plus the type, as GitHub writes it. */
+export function alertTitle(alertType: string): Paragraph {
     return {
         type: 'paragraph',
-        children: [alertIcon(alertType), { type: 'text', value: title }],
+        children: [alertIcon(alertType), { type: 'text', value: alertType.toUpperCase() }],
         data: asHast({ className: CLASS.alertTitle, dir: 'auto' }),
     }
 }
