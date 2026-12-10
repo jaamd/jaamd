@@ -363,7 +363,14 @@ test('two pages of one locale cannot claim the same translation', () => {
             ],
             'it',
         )
-    }, /it\/01-a, it\/02-b all claim translationKey setup/)
+    }, /it\/01-a, it\/02-b all pair with their translations as "setup"/)
+})
+
+// The tree would key both as "intro", and the switcher on /intro would lead to /guide.
+test("a key cannot be another page's slug", () => {
+    assert.throws(() => {
+        validateDocsStructure([source('01-intro'), source('02-guide', { data: { translationKey: 'intro' } })], 'it')
+    }, /it\/01-intro, it\/02-guide all pair with their translations as "intro"/)
 })
 
 test('the same key in different locales is the point, not a clash', () => {

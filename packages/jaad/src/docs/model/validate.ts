@@ -62,19 +62,17 @@ export function validateDocsStructure(pages: DocsSource[], locale?: string): voi
         }
     }
 
+    // As the tree keys them: a page without a translationKey pairs by its slug.
     const byKey = new Map<string, string[]>()
     for (const page of pages) {
-        const key = page.data.translationKey
-        if (!key) {
-            continue
-        }
+        const key = page.data.translationKey ?? namedSlug(page.path, page.section)
         const ids = byKey.get(key) ?? []
         ids.push(inSection(page, page.path))
         byKey.set(key, ids)
     }
     for (const [key, ids] of byKey) {
         if (ids.length > 1) {
-            issues.push(`${ids.map(named).join(', ')} all claim translationKey ${key}`)
+            issues.push(`${ids.map(named).join(', ')} all pair with their translations as "${key}"`)
         }
     }
 
