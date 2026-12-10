@@ -10,8 +10,14 @@ export function withoutTitle(html: string): string {
  *  it as a stray link with no style to hide it. */
 const HEADING_LINK = /<a\b[^>]*\bclass="[^"]*\bjaamd-heading-link\b[^"]*"[^>]*>[\s\S]*?<\/a>/gi
 
-/** The marker that ends a post's summary. */
+/** The marker that ends a post's summary, spaced or not: `<!-- more -->`, `<!--more-->`. */
 const MORE = /<!--\s*more\s*-->\n?/gi
+
+/** A post's HTML before its summary's marker, or null without one. */
+export function beforeMore(html: string): string | null {
+    const at = html.search(MORE)
+    return at === -1 ? null : html.slice(0, at)
+}
 
 /** A post's HTML as a feed carries it: without the title its item already
  *  has, the heading links and the summary's marker. */

@@ -13,7 +13,7 @@ import { htmlText, pageDescription, pageReadingMinutes, renderedTitle } from '@j
 import { oncePerBuild } from '@jaamd/site/runtime.ts'
 import { getCollection } from 'astro:content'
 import config from 'virtual:jaab/config'
-import { withoutTitle } from './model/html.ts'
+import { beforeMore, withoutTitle } from './model/html.ts'
 import { comparePosts, isBuiltPath, isoDay, pageCount, translationKeyOf, writtenDay } from './model/posts.ts'
 import { BLOG_LOCALES, BLOG_LOCALISED, blogLocales, blogUrls } from './runtime.ts'
 import { blogFileHref, blogPageHref, indexPageHref } from './urls.ts'
@@ -51,18 +51,15 @@ export interface BlogPost {
     entry: PostEntry
 }
 
-const MORE = '<!-- more -->'
-
 function describe(entry: PostEntry, title: string): string | null {
     if (entry.data.description) {
         return entry.data.description
     }
 
-    const html = entry.rendered?.html ?? ''
-    const more = html.indexOf(MORE)
-    if (more !== -1) {
+    const summary = beforeMore(entry.rendered?.html ?? '')
+    if (summary !== null) {
         // The title, when the body opens with it, is no part of the summary.
-        return htmlText(withoutTitle(html.slice(0, more))) || null
+        return htmlText(withoutTitle(summary)) || null
     }
     return pageDescription(entry.rendered, title)
 }

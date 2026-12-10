@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { absoluteUrls, feedContent, withoutTitle } from '../../src/model/html.ts'
+import { absoluteUrls, beforeMore, feedContent, withoutTitle } from '../../src/model/html.ts'
 
 test('root-relative links, images and srcset candidates become absolute', () => {
     const html =
@@ -25,4 +25,11 @@ test('a feed carries a post without its title, its heading links and its summary
         '<h2 id="a">A<a class="jaamd-heading-link" href="#a" aria-label="Link to section: A"><svg><path/></svg></a></h2>' +
         '<p><a class="other" href="/x/">x</a></p>'
     assert.equal(feedContent(html), '<p>Intro.</p>\n<h2 id="a">A</h2><p><a class="other" href="/x/">x</a></p>')
+})
+
+// The feed drops either form of the marker: the summary has to stop at either.
+test("a post's summary ends at its marker, spaced or compact", () => {
+    assert.equal(beforeMore('<p>One.</p>\n<p>Two.</p>\n<!-- more -->\n<p>Three.</p>'), '<p>One.</p>\n<p>Two.</p>\n')
+    assert.equal(beforeMore('<p>One.</p>\n<p>Two.</p>\n<!--more-->\n<p>Three.</p>'), '<p>One.</p>\n<p>Two.</p>\n')
+    assert.equal(beforeMore('<p>One.</p>'), null)
 })
