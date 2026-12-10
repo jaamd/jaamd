@@ -44,10 +44,10 @@ const html = footerHtml(config.footer)
 ---
 
 {html && (
-    <footer class="site-chrome jaad-chrome site-footer jaad-footer" aria-labelledby="footer-heading">
-        <h2 class="site-sr-only jaad-sr-only" id="footer-heading">
+    <footer class="site-chrome site-footer" aria-labelledby="footer-heading">
+        <h2 class="site-sr-only" id="footer-heading">
             {t('footer.label')}
         </h2>
-        <p class="site-footer-credit jaad-footer-credit" set:html={html} />
+        <p class="site-footer-credit" set:html={html} />
     </footer>
 )}

@@ -87,9 +87,9 @@ test('a post has the table of contents and the page actions beside it', () => {
     const post = built('introducing-jaab/index.html')
     assert.match(
         post,
-        /<aside class="blog-aside[^"]*">[\s\S]*class="site-toc docs-toc"[\s\S]*data-md-href="\/introducing-jaab\.md"/,
+        /<aside class="blog-aside[^"]*">[\s\S]*class="site-toc"[\s\S]*data-md-href="\/introducing-jaab\.md"/,
     )
-    assert.match(post, /href="#three-ways-in"[^>]*class="site-toc-link docs-toc-link"/)
+    assert.match(post, /href="#three-ways-in"[^>]*class="site-toc-link"/)
 })
 
 test('a post is an article, with its dates and tags', () => {

@@ -14,7 +14,7 @@ const active = alternates.find((entry) => {
 const t = ui(current)
 ---
 
-<site-locale-switcher class="site-locale-switcher jaad-locale-switcher">
+<site-locale-switcher class="site-locale-switcher">
     <button
         type="button"
         data-trigger
@@ -22,29 +22,23 @@ const t = ui(current)
         aria-controls="site-locale-menu"
         aria-label={t('locale.change')}
         title={t('locale.change')}
-        class="site-icon-button jaad-icon-button site-locale-trigger jaad-locale-trigger"
+        class="site-icon-button site-locale-trigger"
     >
         {active?.locale.flag && <span aria-hidden="true">{active.locale.flag}</span>}
-        <span class="site-locale-code jaad-locale-code">{current}</span>
-        <svg
-            class="site-locale-chevron jaad-locale-chevron"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-        >
+        <span class="site-locale-code">{current}</span>
+        <svg class="site-locale-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
         </svg>
     </button>
 
-    <div id="site-locale-menu" data-menu hidden class="site-menu jaad-menu site-locale-menu jaad-locale-menu">
+    <div id="site-locale-menu" data-menu hidden class="site-menu site-locale-menu">
         {alternates.map((entry) => (
             <a
                 href={entry.href}
                 hreflang={entry.locale.tag}
                 lang={entry.locale.tag}
                 aria-current={entry.locale.code === current ? 'true' : undefined}
-                class="site-menu-item jaad-menu-item site-locale-item jaad-locale-item"
+                class="site-menu-item site-locale-item"
             >
                 {entry.locale.flag && <span aria-hidden="true">{entry.locale.flag}</span>}
                 <span>{entry.locale.name}</span>

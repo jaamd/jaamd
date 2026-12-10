@@ -8,14 +8,14 @@ const t = ui(Astro.props.locale)
 ---
 
 {links.length > 0 && (
-    <site-nav-mobile class="site-nav-mobile jaad-nav-mobile">
+    <site-nav-mobile class="site-nav-mobile">
         <button
-            class="site-icon-button jaad-icon-button"
+            class="site-icon-button"
             aria-label={t('nav.mobile')}
             aria-expanded="false"
             aria-controls="site-nav-menu"
         >
-            <svg class="site-icon jaad-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <svg class="site-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path
                     data-icon-open
                     stroke-linecap="round"
@@ -33,14 +33,14 @@ const t = ui(Astro.props.locale)
             </svg>
         </button>
 
-        <div id="site-nav-menu" data-menu hidden class="site-menu jaad-menu">
-            <nav class="site-nav-mobile-links jaad-nav-mobile-links">
-                <ul class="site-nav-mobile-list jaad-nav-mobile-list">
+        <div id="site-nav-menu" data-menu hidden class="site-menu">
+            <nav class="site-nav-mobile-links">
+                <ul class="site-nav-mobile-list">
                     {links.map((link) => (
                         <li>
                             <a
                                 href={withDeploymentBase(link.href, import.meta.env.BASE_URL)}
-                                class="site-menu-item jaad-menu-item"
+                                class="site-menu-item"
                                 {...(link.href.startsWith('http')
                                     ? { target: '_blank', rel: 'noopener noreferrer' }
                                     : {})}

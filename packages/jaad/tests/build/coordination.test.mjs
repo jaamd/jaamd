@@ -93,7 +93,7 @@ describe('docs and another package on one site', () => {
         const llms = read(root, 'llms.txt')
         assert.match(llms, /## Docs\n\n- \[Intro\]\(https:\/\/example\.dev\/intro\.md\)/)
         assert.match(llms, /## Notes/)
-        assert.match(read(root, '404.html'), /jaad-not-found/)
+        assert.match(read(root, '404.html'), /site-not-found/)
     })
 })
 

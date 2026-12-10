@@ -198,7 +198,7 @@ class SiteSearch extends HTMLElement {
             const button = document.createElement('button')
             button.type = 'button'
             button.dataset.filter = key
-            button.className = 'site-search-filter jaad-search-filter'
+            button.className = 'site-search-filter'
             button.textContent = label
             this.#filters.append(button)
         }
@@ -231,7 +231,7 @@ class SiteSearch extends HTMLElement {
         for (const part of markWords(text, terms)) {
             if (part.match) {
                 const mark = document.createElement('mark')
-                mark.className = 'site-search-mark jaad-search-mark'
+                mark.className = 'site-search-mark'
                 mark.textContent = part.text
                 frag.append(mark)
             } else {
@@ -270,7 +270,7 @@ class SiteSearch extends HTMLElement {
                 this.#option(group.page.href, this.#pageRow(group.page, terms, snippet))
                 for (const hit of group.hits) {
                     const li = this.#option(hit.href, this.#row(hit.entry.heading ?? '', terms))
-                    li.classList.add('site-search-result-heading', 'jaad-search-result-heading')
+                    li.classList.add('site-search-result-heading')
                     this.#snippet(li, getSnippet(hit.entry.text, terms), terms)
                 }
             }
@@ -289,7 +289,7 @@ class SiteSearch extends HTMLElement {
         const li = document.createElement('li')
         li.id = `search-option-${i}`
         li.setAttribute('role', 'option')
-        li.className = 'site-search-result jaad-search-result'
+        li.className = 'site-search-result'
         li.addEventListener('click', () => {
             this.#go(href)
         })
@@ -304,9 +304,9 @@ class SiteSearch extends HTMLElement {
 
     #row(title: string, terms: string[]): HTMLElement {
         const head = document.createElement('div')
-        head.className = 'site-search-result-head jaad-search-result-head'
+        head.className = 'site-search-result-head'
         const span = document.createElement('span')
-        span.className = 'site-search-result-title jaad-search-result-title'
+        span.className = 'site-search-result-title'
         span.append(this.#marked(title, terms))
         head.append(span)
         return head
@@ -317,7 +317,7 @@ class SiteSearch extends HTMLElement {
         const head = this.#row(page.title, terms)
         if (page.chapter) {
             const badge = document.createElement('span')
-            badge.className = 'site-search-result-badge jaad-search-result-badge'
+            badge.className = 'site-search-result-badge'
             badge.textContent = page.chapter
             head.append(badge)
         }
@@ -331,7 +331,7 @@ class SiteSearch extends HTMLElement {
             return
         }
         const p = document.createElement('p')
-        p.className = 'site-search-result-snippet jaad-search-result-snippet'
+        p.className = 'site-search-result-snippet'
         p.append(this.#marked(text, terms))
         parent.append(p)
     }
@@ -339,14 +339,14 @@ class SiteSearch extends HTMLElement {
     #label(text: string): HTMLLIElement {
         const li = document.createElement('li')
         li.setAttribute('role', 'presentation')
-        li.className = 'site-search-group jaad-search-group'
+        li.className = 'site-search-group'
         li.textContent = text
         return li
     }
 
     #message(text: string): HTMLLIElement {
         const li = document.createElement('li')
-        li.className = 'site-search-message jaad-search-message'
+        li.className = 'site-search-message'
         li.textContent = text
         return li
     }
