@@ -4,6 +4,9 @@ import { build } from 'astro'
 import jaad from '../../index.ts'
 import { built, inline, project, removeProjects } from './projects.mjs'
 
+// West of UTC, where a frontmatter date read in local time falls on the day before.
+process.env.TZ = 'America/Los_Angeles'
+
 const SITE = 'https://example.dev'
 
 const DOCS = {

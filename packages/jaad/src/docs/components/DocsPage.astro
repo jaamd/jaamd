@@ -80,7 +80,7 @@ const contentAttrs = { id: 'content' }
             <p class="docs-updated">
                 {t('page.lastUpdated')}{' '}
                 <time datetime={updated.toISOString()}>
-                    {new Intl.DateTimeFormat(language, { dateStyle: 'long' }).format(updated)}
+                    {new Intl.DateTimeFormat(language, { dateStyle: 'long', timeZone: 'UTC' }).format(updated)}
                 </time>
             </p>
         )}
