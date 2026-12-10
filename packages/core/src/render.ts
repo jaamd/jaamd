@@ -166,13 +166,20 @@ function hash(text: string): string {
     return (value >>> 0).toString(36)
 }
 
+/** The last document `codeTabsGroupId` hashed, and its hash. */
+let hashed: { source: string | undefined; hash: string } = { source: undefined, hash: '' }
+
 /**
  * Id of one `:::code-tabs` group: a hash of the document's source and the
  * group's position in it. Groups of two documents on one page differ unless
  * the two documents are the same.
  */
 export function codeTabsGroupId(source: string, index: number): string {
-    return `${ID.codeTabs}${hash(`${index}\0${source}`)}`
+    // Hashed once per document: each group hashing all of it made a page of hundreds of groups take seconds.
+    if (source !== hashed.source) {
+        hashed = { source, hash: hash(source) }
+    }
+    return `${ID.codeTabs}${hash(`${index}\0${hashed.hash}`)}`
 }
 
 /** The `[label]` remark-directive and Sätteri put in a flagged paragraph. */
