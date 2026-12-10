@@ -1,0 +1,48 @@
+---
+import type { DocsNavEntry } from '../navigation.ts'
+import { slugToTitle } from '../model/ids.ts'
+import { holdsCurrentPage } from '../navigation.ts'
+import DocsNavChevron from './DocsNavChevron.astro'
+import DocsNavLink from './DocsNavLink.astro'
+
+interface Props {
+    entries: DocsNavEntry[]
+    /** Chapters fold, the one holding the current page open: the top level of a folding sidebar without sections. */
+    foldChapters?: boolean
+}
+
+const { entries, foldChapters = false } = Astro.props
+---
+
+<ul class="docs-sidebar-list">
+    {entries.map((entry) =>
+        entry.type === 'page' ? (
+            <DocsNavLink item={entry.item} />
+        ) : (
+            <li class="docs-sidebar-chapter">
+                {foldChapters ? (
+                    <details class="docs-sidebar-group" data-group={entry.chapter} open={holdsCurrentPage(entry)}>
+                        <summary class="docs-sidebar-chapter-title docs-sidebar-summary">
+                            {slugToTitle(entry.chapter)}
+                            <DocsNavChevron />
+                        </summary>
+                        <ul class="docs-sidebar-list">
+                            {entry.items.map((item) => (
+                                <DocsNavLink {item} />
+                            ))}
+                        </ul>
+                    </details>
+                ) : (
+                    <>
+                        <p class="docs-sidebar-chapter-title">{slugToTitle(entry.chapter)}</p>
+                        <ul class="docs-sidebar-list">
+                            {entry.items.map((item) => (
+                                <DocsNavLink {item} />
+                            ))}
+                        </ul>
+                    </>
+                )}
+            </li>
+        ),
+    )}
+</ul>

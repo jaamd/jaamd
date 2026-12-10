@@ -30,6 +30,8 @@ export const docsConfigShape = {
     author: z.string().optional(),
     /** The minutes to read a page, above its title. */
     readingTime: z.boolean().default(false),
+    /** Folds the sidebar's sections, or its chapters when there are none; the current page's stays open. */
+    collapsibleSidebar: z.boolean().default(false),
     /** `llms.txt`, `llms-full.txt` and the Markdown alternate of each page; false leaves them out. */
     llms: z.boolean().default(true),
     /** Only when detection guesses wrong: pin the set, or false to switch it off. */
@@ -61,6 +63,8 @@ export interface DocsResolvedConfig {
     author: string | null
     /** Whether a page shows the minutes to read it. */
     readingTime: boolean
+    /** Whether the sidebar's top-level groups fold. */
+    collapsibleSidebar: boolean
 }
 
 export interface DocsSection {
@@ -140,6 +144,7 @@ export function resolveDocsConfig(
         llms: config.llms,
         author: config.author ?? null,
         readingTime: config.readingTime,
+        collapsibleSidebar: config.collapsibleSidebar,
     }
 
     const roots = docsRoots(docs, cwd)

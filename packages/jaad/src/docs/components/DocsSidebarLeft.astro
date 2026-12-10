@@ -20,7 +20,10 @@ const t = ui(locale)
 
 <script>
     const SELECTOR = '.docs-sidebar-left'
+    const GROUPS = 'details[data-group]'
     let scrollTop = 0
+    // The groups the reader left open, by key: only for this visit, like the scroll position.
+    let openGroups = new Set<string>()
 
     const sidebar = () => {
         return document.querySelector<HTMLElement>(SELECTOR)
@@ -43,8 +46,32 @@ const t = ui(locale)
         el.scrollTop += item.top - box.top - (box.height - item.height) / 2
     }
 
+    /** The keys of the folding groups open in `el`. */
+    function openKeys(el: HTMLElement): Set<string> {
+        const open = [...el.querySelectorAll<HTMLDetailsElement>(GROUPS)].filter((group) => {
+            return group.open
+        })
+
+        return new Set(
+            open.map((group) => {
+                return group.dataset.group ?? ''
+            }),
+        )
+    }
+
+    /** Opens the groups of `keys` in `el`; the one the server opened stays open. */
+    function reopen(el: HTMLElement, keys: Set<string>) {
+        for (const group of el.querySelectorAll<HTMLDetailsElement>(GROUPS)) {
+            if (keys.has(group.dataset.group ?? '')) {
+                group.open = true
+            }
+        }
+    }
+
     document.addEventListener('astro:before-swap', () => {
-        scrollTop = sidebar()?.scrollTop ?? 0
+        const el = sidebar()
+        scrollTop = el?.scrollTop ?? 0
+        openGroups = el ? openKeys(el) : new Set()
     })
 
     document.addEventListener('astro:after-swap', () => {
@@ -52,6 +79,8 @@ const t = ui(locale)
         if (!el) {
             return
         }
+        // Before the scroll, which needs the open groups' height.
+        reopen(el, openGroups)
         el.scrollTop = scrollTop
         // A deep link, or a page whose entry sits outside the restored window.
         revealCurrent()

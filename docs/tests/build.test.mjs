@@ -86,7 +86,7 @@ test('the sidebar starts with the welcome page, then every section with its chap
     const sidebar = home.slice(home.indexOf('docs-sidebar-left'), home.indexOf('</aside>'))
     assert.match(
         sidebar,
-        /href="\/"[^>]*>\s*Welcome[\s\S]*section-title">JAAMD<[\s\S]*Styling[\s\S]*section-title">JAAD<[\s\S]*Getting Started[\s\S]*section-title">JAAB</,
+        /href="\/"[^>]*>\s*Welcome[\s\S]*section-title[^>]*>\s*JAAMD\s*<[\s\S]*Styling[\s\S]*section-title[^>]*>\s*JAAD\s*<[\s\S]*Getting Started[\s\S]*section-title[^>]*>\s*JAAB\s*</,
     )
 })
 

@@ -18,16 +18,17 @@ export default defineJaadConfig({
 
 ## The docs' own
 
-| Option                             | Type                | Default    | What it does                         |
-| ---------------------------------- | ------------------- | ---------- | ------------------------------------ |
-| [`docsDir`](09-docsDir.md)         | `string`            | `"./docs"` | The directory of the pages           |
-| [`routeBase`](10-routeBase.md)     | `string`            | `"/"`      | Where the docs are served            |
-| [`sections`](11-sections.md)       | `object`            | none       | One directory per part of the docs   |
-| [`locales`](12-locales.md)         | `string[] \| false` | detected   | The language directories             |
-| [`readingTime`](13-readingTime.md) | `boolean`           | `false`    | The minutes to read a page           |
-| [`editLink`](17-editLink.md)       | `boolean \| string` | `true`     | The "Edit this page" link            |
-| [`author`](19-author.md)           | `string`            | none       | The author of a page that names none |
-| [`llms`](22-llms.md)               | `boolean`           | `true`     | Files for language models            |
+| Option                                           | Type                | Default    | What it does                         |
+| ------------------------------------------------ | ------------------- | ---------- | ------------------------------------ |
+| [`docsDir`](09-docsDir.md)                       | `string`            | `"./docs"` | The directory of the pages           |
+| [`routeBase`](10-routeBase.md)                   | `string`            | `"/"`      | Where the docs are served            |
+| [`sections`](11-sections.md)                     | `object`            | none       | One directory per part of the docs   |
+| [`locales`](12-locales.md)                       | `string[] \| false` | detected   | The language directories             |
+| [`readingTime`](13-readingTime.md)               | `boolean`           | `false`    | The minutes to read a page           |
+| [`collapsibleSidebar`](28-collapsibleSidebar.md) | `boolean`           | `false`    | Folds the sidebar's top level        |
+| [`editLink`](17-editLink.md)                     | `boolean \| string` | `true`     | The "Edit this page" link            |
+| [`author`](19-author.md)                         | `string`            | none       | The author of a page that names none |
+| [`llms`](22-llms.md)                             | `boolean`           | `true`     | Files for language models            |
 
 ## Site options
 

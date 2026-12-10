@@ -11,7 +11,7 @@ import { resolveDocLink } from '../../src/docs/links.ts'
 import { collectionIdFor } from '../../src/docs/model/ids.ts'
 import { buildDocsTree } from '../../src/docs/model/tree.ts'
 import { validateDocsStructure } from '../../src/docs/model/validate.ts'
-import { buildDocsNavigation } from '../../src/docs/navigation.ts'
+import { buildDocsNavigation, holdsCurrentPage } from '../../src/docs/navigation.ts'
 
 /** Pages as the collection hands them over, section attached. */
 const inSections = (...ids: string[]): DocsSource[] => {
@@ -165,6 +165,39 @@ test('navigation puts every section at the top, with its pages and chapters belo
         [
             ['Guide', ['/', 'setup']],
             ['API', ['/api', '/api/server']],
+        ],
+    )
+})
+
+test('the group that holds the current page is the section, chapter or page it is in', () => {
+    const pages = [loose('01-welcome'), ...inSections('guide/01-intro', 'guide/02-setup/01-install', 'api/01-client')]
+    const holding = (current: string) => {
+        const { groups } = buildDocsNavigation(treeOf(pages), current, SECTIONS)
+        return groups.map((group) => {
+            return holdsCurrentPage(group)
+        })
+    }
+
+    assert.deepEqual(holding('guide/02-setup/01-install'), [false, true, false])
+    assert.deepEqual(holding('api/01-client'), [false, false, true])
+    assert.deepEqual(holding('01-welcome'), [true, false, false])
+})
+
+test('without sections, the chapter of the current page holds it', () => {
+    const pages = [loose('01-welcome'), loose('02-setup/01-install'), loose('03-api/01-client')]
+    const { groups } = buildDocsNavigation(
+        buildDocsTree(pages, { sections: [], urls: { docsBase: '' } }),
+        '03-api/01-client',
+    )
+
+    assert.deepEqual(
+        groups.map((group) => {
+            return [group.type, holdsCurrentPage(group)]
+        }),
+        [
+            ['page', false],
+            ['chapter', false],
+            ['chapter', true],
         ],
     )
 })
