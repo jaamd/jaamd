@@ -61,8 +61,8 @@ export const rehypeHeadingLinks: Plugin<[RehypeHeadingLinksOptions?], Root> = fu
                 return
             }
             const id = node.properties.id
-            // An MDX expression has no text yet: left to the client.
-            if (typeof id !== 'string' || hasExpression(node)) {
+            // An MDX expression has no text yet: left to the client. No id, no target.
+            if (typeof id !== 'string' || id === '' || hasExpression(node)) {
                 return
             }
 

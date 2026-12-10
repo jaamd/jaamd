@@ -176,6 +176,12 @@ for (const [name, render] of Object.entries(processors)) {
             assert.match(html, /<div class="jaamd-table-wrapper"><table>/)
         })
 
+        // A logo as a README's title: its slug is empty, and a link to `#` would jump to the top.
+        test('a heading with no text gets no link', async () => {
+            const html = await render({}, '## ![Logo](logo.png)\n')
+            assert.doesNotMatch(html, /jaamd-heading-link/)
+        })
+
         test('heading link', async () => {
             const html = await render()
             assert.match(

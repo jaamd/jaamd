@@ -251,7 +251,8 @@ export function satteriHeadingLinks(options: SatteriHeadingLinksOptions = {}): H
             filter: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
             visit(node, ctx) {
                 const id = node.properties?.id
-                if (typeof id !== 'string') {
+                // A heading with no text has an empty id: a link to `#` would jump to the top.
+                if (typeof id !== 'string' || id === '') {
                     return
                 }
                 ctx.appendChild(node, headingLinkElement(id, text(node, ctx), label))
