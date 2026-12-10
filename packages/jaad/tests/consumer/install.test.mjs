@@ -177,11 +177,11 @@ describe('a project that installed the published tarball', () => {
         assert.notEqual(overrideAt, -1, 'src/jaamd.css was not picked up')
         assert.ok(overrideAt > tokenAt, 'src/jaamd.css loaded before the package tokens, so it cannot override them')
 
-        const width = built.css.lastIndexOf('--jaad-content-width:')
+        const width = built.css.lastIndexOf('--site-content-width:')
         assert.notEqual(width, -1, 'the layout tokens did not ship')
         assert.match(
             built.css.slice(width, width + 40),
-            /--jaad-content-width:\s*71rem/,
+            /--site-content-width:\s*71rem/,
             'the content width override did not win',
         )
     })
