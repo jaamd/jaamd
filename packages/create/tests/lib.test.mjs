@@ -11,19 +11,10 @@ import {
     missingAnswers,
     normaliseDir,
     packageManager,
-    parseArgs as parseArgsOf,
+    parseArgs,
     quoteArg,
     titleFrom,
 } from '../lib.mjs'
-import { presetOf } from '../templates.mjs'
-
-const JAAMD = presetOf('jaamd')
-
-/** The arguments as `npm create @jaamd` reads them. */
-const parseArgs = (argv) => {
-    return parseArgsOf(argv, JAAMD)
-}
-
 // ── Arguments ────────────────────────────────────────────────────────────────
 
 test('a bare directory is the target, and the rest keep their defaults', () => {
@@ -70,19 +61,12 @@ test('an unknown template names the ones that exist', () => {
     }, /unknown template wiki; available: docs, site, blog, docs-blog\./)
 })
 
-test('the help lists every template, and none as the default', () => {
-    const help = helpOf(JAAMD)
+test('the help lists every template', () => {
+    const help = helpOf()
     assert.match(help, /^Usage: npm create @jaamd@latest/)
     for (const template of ['docs', 'site', 'blog', 'docs-blog']) {
         assert.match(help, new RegExp(`^ +${template} +\\S`, 'm'))
     }
-    assert.doesNotMatch(help, /\(default\)/)
-})
-
-test('a preset that is not there says which are', () => {
-    assert.throws(() => {
-        return presetOf('wiki')
-    }, /available: jaamd$/)
 })
 
 test('--here and a directory are mutually exclusive', () => {
@@ -217,25 +201,22 @@ test('the dev command is the script, unless the script is not Astro', () => {
 // ── Non-interactive completeness ─────────────────────────────────────────────
 
 test('a non-interactive run is told everything it still needs', () => {
-    const missing = missingAnswers(
-        {
-            here: false,
-            dir: null,
-            template: null,
-            title: null,
-            install: null,
-        },
-        JAAMD,
-    )
+    const missing = missingAnswers({
+        here: false,
+        dir: null,
+        template: null,
+        title: null,
+        install: null,
+    })
     assert.equal(missing.length, 4)
 
-    assert.deepEqual(missingAnswers({ here: true, dir: null, template: 'docs', title: 'T', install: false }, JAAMD), [])
+    assert.deepEqual(missingAnswers({ here: true, dir: null, template: 'docs', title: 'T', install: false }), [])
 })
 
-test('without a default template, a non-interactive run must name one', () => {
+test('a non-interactive run must name a template', () => {
     const answers = { here: true, dir: null, template: null, title: 'T', install: false }
-    assert.deepEqual(missingAnswers(answers, JAAMD), ['template (--template <name>)'])
-    assert.deepEqual(missingAnswers({ ...answers, template: 'blog' }, JAAMD), [])
+    assert.deepEqual(missingAnswers(answers), ['template (--template <name>)'])
+    assert.deepEqual(missingAnswers({ ...answers, template: 'blog' }), [])
 })
 
 test('a post is dated by the day where it is written', () => {

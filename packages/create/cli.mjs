@@ -17,7 +17,7 @@ import {
     quoteArg,
     titleFrom,
 } from './lib.mjs'
-import { TEMPLATES, contentDirsOf, presetOf, productOf } from './templates.mjs'
+import { TEMPLATES, contentDirsOf, productOf } from './templates.mjs'
 
 // Every package is released at one version: this one's is JAAD's and JAAB's.
 const PACKAGE_RANGE = `^${JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version}`
@@ -341,8 +341,8 @@ async function askDirectory(args) {
     return confirmed === true
 }
 
-async function askTemplate(preset) {
-    const options = preset.templates.map((name) => {
+async function askTemplate() {
+    const options = Object.keys(TEMPLATES).map((name) => {
         return {
             value: name,
             label: TEMPLATES[name].label,
@@ -352,33 +352,28 @@ async function askTemplate(preset) {
     return answer(
         await p.select({
             message: 'What are you building?',
-            initialValue: preset.defaultTemplate ?? preset.templates[0],
             options,
         }),
     )
 }
 
-async function collectAnswers(args, preset) {
+async function collectAnswers(args) {
     const interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY)
     if (!interactive) {
-        const missing = missingAnswers(args, preset)
+        const missing = missingAnswers(args)
         if (missing.length > 0) {
             fail(`missing answers in non-interactive mode: ${missing.join(', ')}.`)
         }
     }
 
     if (interactive) {
-        const name = styleText('cyan', preset.name, { stream: process.stdout })
+        const name = styleText('cyan', 'JAAMD', { stream: process.stdout })
         process.stdout.write('\n')
-        p.intro(`${preset.icon} ${name} · ${preset.tagline}`)
-    }
-
-    if (!args.template && !interactive) {
-        args.template = preset.defaultTemplate
+        p.intro(`📝 ${name} · Write markdown. Get docs, a blog, or both.`)
     }
 
     if (!args.template) {
-        const template = await askTemplate(preset)
+        const template = await askTemplate()
         if (template === null) {
             return null
         }
@@ -523,18 +518,18 @@ function startingPoints(template, written) {
     return [...samples, ...dirs].join(' and ')
 }
 
-/** Runs the scaffolder as `preset` names it. */
-export async function main(argv, presetKey) {
-    const preset = presetOf(presetKey)
-    const withCommand = (message) => {
-        return `${preset.command}: ${message}`
-    }
+/** An error as the command reports it. */
+function withCommand(message) {
+    return `create-jaamd: ${message}`
+}
 
+/** Runs `npm create @jaamd` with its arguments. */
+export async function main(argv) {
     let args
     try {
-        args = parseArgs(argv, preset)
+        args = parseArgs(argv)
         if (args.help) {
-            console.log(helpOf(preset))
+            console.log(helpOf())
             return
         }
     } catch (error) {
@@ -545,7 +540,7 @@ export async function main(argv, presetKey) {
 
     let request
     try {
-        request = await collectAnswers(args, preset)
+        request = await collectAnswers(args)
     } catch (error) {
         p.log.error(withCommand(error.message))
         process.exitCode = 1
@@ -622,5 +617,5 @@ export async function main(argv, presetKey) {
     next.push(devCommand(pm, request.manifest?.scripts))
 
     p.note(`${next.join('\n')}\n\nStart writing in ${startingPoints(request.template, written)}`, 'Next steps')
-    p.outro(preset.outro)
+    p.outro('Happy writing! ✨')
 }

@@ -6,29 +6,29 @@ import { TEMPLATES } from './templates.mjs'
 const HELP_COLUMN = ' '.repeat(30)
 
 /** The templates' column of the help: each name, padded, then what it makes. */
-function templateLines(preset) {
+function templateLines() {
+    const names = Object.keys(TEMPLATES)
     const width = Math.max(
-        ...preset.templates.map((name) => {
+        ...names.map((name) => {
             return name.length
         }),
     )
-    return preset.templates
+    return names
         .map((name) => {
-            const isDefault = name === preset.defaultTemplate ? ' (default)' : ''
-            return `${HELP_COLUMN}${name.padEnd(width)}  ${TEMPLATES[name].hint}${isDefault}`
+            return `${HELP_COLUMN}${name.padEnd(width)}  ${TEMPLATES[name].hint}`
         })
         .join('\n')
 }
 
-/** The usage of the entry point `preset` describes. */
-export function helpOf(preset) {
-    return `Usage: npm create ${preset.create}@latest [directory] -- [options]
+/** The usage of `npm create @jaamd`. */
+export function helpOf() {
+    return `Usage: npm create @jaamd@latest [directory] -- [options]
 
 npm hands options on only after --; pnpm, yarn and bun need no --.
 
   --here                    Set up the project in the current directory.
   --template <name>         What to create:
-${templateLines(preset)}
+${templateLines()}
   --title <title>           Site title.
   --install                 Install dependencies.
   --no-install              Write the files and stop.
@@ -87,7 +87,7 @@ export function normaliseDir(args) {
     return args
 }
 
-export function parseArgs(rawArgv, preset) {
+export function parseArgs(rawArgv) {
     const argv = splitInlineValues(rawArgv)
     const args = {
         here: false,
@@ -135,15 +135,11 @@ export function parseArgs(rawArgv, preset) {
         fail('--here cannot be used together with a directory.')
     }
     normaliseDir(args)
-    if (args.template && !preset.templates.includes(args.template)) {
-        fail(unknownTemplate(args.template, preset))
+    if (args.template && !Object.hasOwn(TEMPLATES, args.template)) {
+        fail(`unknown template ${args.template}; available: ${Object.keys(TEMPLATES).join(', ')}.`)
     }
 
     return args
-}
-
-function unknownTemplate(template, preset) {
-    return `unknown template ${template}; available: ${preset.templates.join(', ')}.`
 }
 
 /** Quotes a path for the commands we print. */
@@ -231,12 +227,12 @@ export function formatManifest(manifest, source = null) {
     return JSON.stringify(manifest, null, indent) + '\n'
 }
 
-export function missingAnswers(args, preset) {
+export function missingAnswers(args) {
     const missing = []
     if (!args.here && !args.dir) {
         missing.push('directory ([directory] or --here)')
     }
-    if (!args.template && !preset.defaultTemplate) {
+    if (!args.template) {
         missing.push('template (--template <name>)')
     }
     if (!args.title) {
