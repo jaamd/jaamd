@@ -94,6 +94,23 @@ function words(text: string | undefined): string[] {
     return found
 }
 
+/** The words of `text` where they stand in it, split as `words` splits them. */
+function wordsAt(text: string): { word: string; index: number }[] {
+    if (!segmenter) {
+        return [...text.matchAll(WORD)].map((match) => {
+            return { word: match[0], index: match.index }
+        })
+    }
+
+    return [...segmenter.segment(text)]
+        .filter((segment) => {
+            return segment.isWordLike
+        })
+        .map((segment) => {
+            return { word: segment.segment, index: segment.index }
+        })
+}
+
 /** The words of a query, folded. */
 export function queryTerms(query: string): string[] {
     return words(query)
@@ -338,8 +355,8 @@ function foldedPrefix(word: string, length: number): number {
 export function markWords(text: string, terms: string[]): { text: string; match: boolean }[] {
     const parts: { text: string; match: boolean }[] = []
     let last = 0
-    for (const word of text.matchAll(WORD)) {
-        const folded = fold(word[0])
+    for (const { word, index } of wordsAt(text)) {
+        const folded = fold(word)
         const term = terms.find((candidate) => {
             return folded.startsWith(candidate)
         })
@@ -347,11 +364,11 @@ export function markWords(text: string, terms: string[]): { text: string; match:
             continue
         }
 
-        const end = word.index + foldedPrefix(word[0], term.length)
-        if (word.index > last) {
-            parts.push({ text: text.slice(last, word.index), match: false })
+        const end = index + foldedPrefix(word, term.length)
+        if (index > last) {
+            parts.push({ text: text.slice(last, index), match: false })
         }
-        parts.push({ text: text.slice(word.index, end), match: true })
+        parts.push({ text: text.slice(index, end), match: true })
         last = end
     }
     if (last < text.length) {

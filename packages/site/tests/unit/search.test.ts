@@ -247,6 +247,17 @@ test('without a match the snippet is the start of the text', () => {
     assert.equal(getSnippet('Short text.', ['absent']), 'Short text.')
 })
 
+// Search splits Japanese, Chinese and Thai into words: the marks and the snippet have to as well.
+test('a word found inside text written without spaces is marked, and the snippet shows it', () => {
+    const text = 'あ'.repeat(200) + '私は東京に住んでいます。'
+    assert.ok(
+        markWords(text, ['東京']).some((part) => {
+            return part.match && part.text === '東京'
+        }),
+    )
+    assert.ok(getSnippet(text, ['東京']).includes('東京'))
+})
+
 test('marks cover the matched start of each word, accents included', () => {
     assert.deepEqual(markWords('Configure the città', ['config', 'citt']), [
         { text: 'Config', match: true },
