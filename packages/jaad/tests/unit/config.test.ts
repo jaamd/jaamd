@@ -307,7 +307,7 @@ test("public assets and jaamd.css are found in Astro's directories, not below th
     assert.equal(resolveStylesheets(config, paths).user, join(root, 'source', 'jaamd.css'))
 })
 
-test('jaad.css is still read, and is an error next to jaamd.css', (t) => {
+test('a project without src/jaamd.css has no stylesheet of its own', (t) => {
     const root = mkdtempSync(join(tmpdir(), 'jaad-stylesheet-'))
     t.after(() => {
         rmSync(root, { recursive: true })
@@ -316,14 +316,6 @@ test('jaad.css is still read, and is an error next to jaamd.css', (t) => {
     const config = resolveConfig({ title: 'T' }, root)
 
     assert.equal(resolveStylesheets(config, root).user, null)
-
-    writeFileSync(join(root, 'src', 'jaad.css'), '')
-    assert.equal(resolveStylesheets(config, root).user, join(root, 'src', 'jaad.css'))
-
-    writeFileSync(join(root, 'src', 'jaamd.css'), '')
-    assert.throws(() => {
-        return resolveStylesheets(config, root)
-    }, /jaamd: src\/jaamd\.css and src\/jaad\.css both exist[\s\S]*Move the rules of src\/jaad\.css into src\/jaamd\.css/)
 })
 
 test('a misspelt key inside an option is an error, not a silent no-op', () => {
