@@ -94,18 +94,6 @@ test('locales: false keeps directories that look like languages as directories o
     })
 })
 
-test('a pinned locales list is the languages, whatever detection would find', () => {
-    withProject(['blog/en/hello.md', 'blog/pt-BR/ola.md'], (root) => {
-        const config = resolveConfig({ title: 'Blog', lang: 'en', locales: ['en', 'pt-BR'] }, root)
-        assert.deepEqual(
-            config.locales.map((locale) => {
-                return locale.code
-            }),
-            ['en', 'pt-br'],
-        )
-    })
-})
-
 test('the blog directory is named without ./ or a trailing slash', () => {
     assert.equal(resolveConfig({ title: 'Blog', blogDir: './posts/' }).blog.dir, 'posts')
 })

@@ -1,8 +1,6 @@
 /** Docs and a blog in one site: each package on its pages, the site's parts once. */
 
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
-import { join } from 'node:path'
 import { after, before, describe, test } from 'node:test'
 import { build } from 'astro'
 import jaad from '../../../jaad/index.ts'
@@ -109,7 +107,6 @@ test('the packages of a site must agree on its options', async () => {
 
 test('a docs page inside the blog stops the build', async () => {
     const root = both({ 'docs/blog/notes.md': '# Notes\n' })
-    assert.equal(existsSync(join(root, 'docs/blog/notes.md')), true)
     await assert.rejects(buildBoth(root), /docs pages inside the pages of another package/)
 })
 

@@ -61,9 +61,19 @@ test('without a title, or with two, it says how to call it', () => {
     assert.match(parseArgs(['new', 'Hello', '--draft']).error, /unknown option --draft/)
 })
 
-test("a post is dated the author's day, not UTC's", () => {
-    // Just after midnight, local time: in UTC east of Greenwich, still the day before.
-    assert.equal(localDay(new Date(2026, 10, 27, 0, 30)), '2026-11-27')
+test("a post is dated the author's day, not UTC's", (t) => {
+    // Kiritimati is UTC+14: its first hours of a day are the day before in UTC.
+    const zone = process.env.TZ
+    process.env.TZ = 'Pacific/Kiritimati'
+    t.after(() => {
+        if (zone === undefined) {
+            delete process.env.TZ
+        } else {
+            process.env.TZ = zone
+        }
+    })
+
+    assert.equal(localDay(new Date('2026-11-27T00:30:00+14:00')), '2026-11-27')
 })
 
 test('--lang puts the post in its language directory, as written on disk', () => {
@@ -111,9 +121,10 @@ test('one language directory alone is a localised blog too, and needs --lang', (
 })
 
 test('directories beside posts are directories of posts, whatever their names', () => {
-    const blogDir = join('topics', 'blog')
-    mkdirSync(join(cwd, blogDir, 'go'), { recursive: true })
-    mkdirSync(join(cwd, blogDir, 'js'), { recursive: true })
+    // Named like languages: a post beside them still makes them directories of posts.
+    const blogDir = join('mixed', 'blog')
+    mkdirSync(join(cwd, blogDir, 'en'), { recursive: true })
+    mkdirSync(join(cwd, blogDir, 'it'), { recursive: true })
     writeFileSync(join(cwd, blogDir, 'hello.md'), '')
 
     const post = newPost(parseArgs(['new', 'Generics', '--blog-dir', blogDir]), cwd, TODAY)
