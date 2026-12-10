@@ -66,4 +66,3 @@ there. It is also published at [docs.jaamd.org](https://docs.jaamd.org).
 | [Manual setup](./docs/05-advanced/01-manual-setup.md)         | Registering the plugins yourself                              |
 | [Frontmatter fields](./docs/05-advanced/02-frontmatter.md)    | `frontmatterFields(z)`                                        |
 | [Other frameworks](./docs/05-advanced/03-other-frameworks.md) | `@jaamd/core`                                                 |
-| [Upgrading](./docs/06-upgrading.md)                           | Changes between versions                                      |

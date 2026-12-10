@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import worker, { markdownSource, MOVED, movedTo } from '../worker.ts'
+import worker, { markdownSource, MOVED, movedTo, retiredTo } from '../worker.ts'
 
 const FILES: Record<string, string> = {
     '/jaad/getting-started/installation/': '<html>installation</html>',
@@ -100,6 +100,16 @@ test('the Markdown of a moved page redirects to the new Markdown', () => {
     assert.equal(movedTo('/jaad/markdown.md'), '/jaamd/getting-started/markdown.md')
     assert.equal(movedTo('/jaad/configurations/reference.md'), '/jaad/configuration/options.md')
     assert.equal(movedTo('/jaad/getting-started/installation'), null)
+})
+
+test('a retired page, and its Markdown, redirect to the release notes', async () => {
+    const response = await get('/jaad/upgrading/')
+    assert.equal(response.status, 301)
+    assert.equal(response.headers.get('Location'), 'https://github.com/jaamd/jaamd/releases')
+
+    assert.equal(retiredTo('/jaamd/upgrading.md'), 'https://github.com/jaamd/jaamd/releases')
+    assert.equal(retiredTo('/jaad/upgrade/migrating'), 'https://github.com/jaamd/jaamd/releases')
+    assert.equal(retiredTo('/jaad/overview'), null)
 })
 
 test('no moved page points at another moved page', () => {

@@ -22,8 +22,6 @@ export const MOVED: Record<string, string> = {
     '/jaad/configurations/fonts': '/jaad/guides/styles',
     '/jaad/markdown': '/jaamd/getting-started/markdown',
     '/jaamd/markdown': '/jaamd/getting-started/markdown',
-    '/jaad/upgrade/upgrading': '/jaad/upgrading',
-    '/jaad/upgrade/migrating': '/jaad/upgrading',
     '/jaamd/getting-started/options': '/jaamd/configuration/options',
     '/jaad/configurations/reference': '/jaad/configuration/options',
     '/jaad/configurations/frontmatter': '/jaad/getting-started/frontmatter',
@@ -36,6 +34,25 @@ export const MOVED: Record<string, string> = {
     '/jaad/configurations/advanced-layout': '/jaad/guides/advanced-layout',
     '/jaad/configurations/llms': '/jaad/guides/llms',
     '/jaab/guides/migrating': '/jaab/getting-started/posts',
+}
+
+/** Where the notes on each release are, breaking changes included. */
+const RELEASES = 'https://github.com/jaamd/jaamd/releases'
+
+/** Pages taken down. Old release notes and posts link to them, so their
+ *  readers go to the release notes instead of a 404. */
+export const RETIRED: string[] = [
+    '/jaamd/upgrading',
+    '/jaad/upgrading',
+    '/jaab/upgrading',
+    '/jaad/upgrade/upgrading',
+    '/jaad/upgrade/migrating',
+]
+
+/** The release notes, for a retired page or its Markdown; otherwise null. */
+export function retiredTo(path: string): string | null {
+    const page = path.endsWith('.md') ? path.slice(0, -'.md'.length) : path
+    return RETIRED.includes(page) ? RELEASES : null
 }
 
 /** The new path of a moved page or of its Markdown, or null. */
@@ -90,6 +107,11 @@ export default {
     async fetch(request: Request, env: Env): Promise<Response> {
         const url = new URL(request.url)
         const path = url.pathname.replace(/\/+$/, '') || '/'
+
+        const retired = retiredTo(path)
+        if (retired) {
+            return Response.redirect(retired, 301)
+        }
 
         const moved = movedTo(path)
         if (moved) {
