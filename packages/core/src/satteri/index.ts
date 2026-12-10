@@ -20,7 +20,7 @@ import {
     codeTabsGroupId,
     codeTabsHtml,
     groupCodeTabs,
-    headingLinkHtml,
+    headingLinkElement,
     readAlertMarker,
     spoilerData,
     splitCodeTabMeta,
@@ -254,7 +254,7 @@ export function satteriHeadingLinks(options: SatteriHeadingLinksOptions = {}): H
                 if (typeof id !== 'string') {
                     return
                 }
-                ctx.appendChild(node, { type: 'raw', value: headingLinkHtml(id, text(node, ctx), label) })
+                ctx.appendChild(node, headingLinkElement(id, text(node, ctx), label))
             },
         },
     }

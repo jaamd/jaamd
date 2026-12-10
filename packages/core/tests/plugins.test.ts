@@ -1,6 +1,6 @@
 /** The plugins on a bare processor, with no framework around them. */
 
-import type { Element, Root } from 'hast'
+import type { Element, ElementContent, Root } from 'hast'
 import type { HastPluginDefinition } from 'satteri'
 import type { Plugin } from 'unified'
 import assert from 'node:assert/strict'
@@ -11,7 +11,7 @@ import remarkParse from 'remark-parse'
 import remarkRehype from 'remark-rehype'
 import { markdownToHtml } from 'satteri'
 import { unified } from 'unified'
-import { splitCodeTabMeta } from '../src/render.ts'
+import { headingLinkElement, splitCodeTabMeta } from '../src/render.ts'
 import { satteriPlugins, type SatteriOptions } from '../src/satteri/index.ts'
 import { remarkAlert, unifiedPlugins, type RemarkAlertOptions, type UnifiedOptions } from '../src/unified/index.ts'
 
@@ -104,6 +104,31 @@ const processors = {
     },
 }
 
+const ATTRIBUTE_ENTITIES: Record<string, string> = {
+    '&quot;': '"',
+    '&#x22;': '"',
+    '&amp;': '&',
+    '&#x26;': '&',
+    '&lt;': '<',
+    '&#x3C;': '<',
+}
+
+/** An attribute value as written by either serializer, entities decoded. */
+const decodeAttribute = (value: string) => {
+    return value.replace(/&quot;|&#x22;|&amp;|&#x26;|&lt;|&#x3C;/g, (entity) => {
+        return ATTRIBUTE_ENTITIES[entity] ?? entity
+    })
+}
+
+/** Every text or raw value under a hast node, as Astro's heading text reader collects it. */
+const collectedValues = (node: ElementContent): string => {
+    const own = 'value' in node ? node.value : ''
+    if (!('children' in node)) {
+        return own
+    }
+    return own + node.children.map(collectedValues).join('')
+}
+
 const count = (html: string, pattern: RegExp) => {
     return (html.match(pattern) ?? []).length
 }
@@ -149,6 +174,20 @@ for (const [name, render] of Object.entries(processors)) {
             assert.match(
                 html,
                 /<h2 id="setup">Setup<a class="jaamd-heading-link" href="#setup" aria-label="Link to section: Setup">/,
+            )
+        })
+
+        test('heading link: the icon, and the id and the text escaped', async () => {
+            const html = await render({}, '## Say "hi" & `<x>`\n')
+            const link = /<a class="jaamd-heading-link" href="([^"]*)" aria-label="([^"]*)">(.*?)<\/a>/.exec(html)
+
+            assert.ok(link, html)
+            const [, href = '', label = '', icon = ''] = link
+            assert.match(decodeAttribute(href), /^#say-"hi"-&-/)
+            assert.equal(decodeAttribute(label), 'Link to section: Say "hi" & <x>')
+            assert.match(
+                icon,
+                /^<svg [^>]*stroke-width="2"[^>]*><path d="M10 13[^"]*"><\/path><path d="M14 11[^"]*"><\/path><\/svg>$/,
             )
         })
 
@@ -272,6 +311,11 @@ test('a code tab label stops where the annotations start', () => {
     assert.deepEqual(splitCodeTabMeta('{2}'), { label: '', annotations: '{2}' })
     assert.deepEqual(splitCodeTabMeta('Yarn Berry'), { label: 'Yarn Berry', annotations: null })
     assert.deepEqual(splitCodeTabMeta(null), { label: '', annotations: null })
+})
+
+test('a heading link holds no text: a reader of the heading text takes nothing from it', () => {
+    const link = headingLinkElement('setup', 'Setup', 'Link to section')
+    assert.equal(collectedValues(link), '')
 })
 
 test('without an id plugin, headings that have no id get no link', async () => {

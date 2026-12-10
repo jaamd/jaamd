@@ -2,26 +2,9 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { codeTabsHtml, headingLinkHtml, tocOpenHtml } from '../src/render.ts'
+import { codeTabsHtml, tocOpenHtml } from '../src/render.ts'
 
 const HOSTILE = `"><script>alert('x')</script>&`
-
-/** Every attribute value, as written between double quotes. */
-const attributes = (html: string) => {
-    return [...html.matchAll(/\s[\w-]+="([^"]*)"/g)].map((match) => {
-        return match[1]
-    })
-}
-
-test('a heading link escapes its id and its accessible name', () => {
-    const html = headingLinkHtml(HOSTILE, HOSTILE, 'Link to section')
-
-    assert.doesNotMatch(html, /<script/)
-    for (const value of attributes(html)) {
-        assert.doesNotMatch(value, /[<>]/, value)
-    }
-    assert.match(html, /aria-label="Link to section: &quot;&gt;&lt;script&gt;/)
-})
 
 test('a table of contents escapes its title and its name', () => {
     const titled = tocOpenHtml(HOSTILE, 'Contents')

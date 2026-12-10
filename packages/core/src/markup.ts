@@ -78,12 +78,44 @@ export const labelled = (label: string, detail: string): string => {
 const ICON_ATTRS = `xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"`
 const FILLED = `${ICON_ATTRS} fill="currentColor"`
 
+/** The heading link's icon: attributes and path data, written as a string for
+ *  the client and as hast elements by the plugins. */
+export const HEADING_LINK_ICON = {
+    attributes: {
+        xmlns: 'http://www.w3.org/2000/svg',
+        viewBox: '0 0 24 24',
+        width: '1em',
+        height: '1em',
+        'aria-hidden': 'true',
+        fill: 'none',
+        stroke: 'currentColor',
+        'stroke-width': '2',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+    },
+    paths: [
+        'M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71',
+        'M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71',
+    ],
+} as const
+
+function headingLinkIconHtml(): string {
+    const attributes = Object.entries(HEADING_LINK_ICON.attributes)
+        .map(([name, value]) => {
+            return `${name}="${value}"`
+        })
+        .join(' ')
+    const paths = HEADING_LINK_ICON.paths
+        .map((d) => {
+            return `<path d="${d}"/>`
+        })
+        .join('')
+
+    return `<svg ${attributes}>${paths}</svg>`
+}
+
 export const ICON = {
-    headingLink:
-        `<svg ${ICON_ATTRS} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">` +
-        `<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>` +
-        `<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>` +
-        `</svg>`,
+    headingLink: headingLinkIconHtml(),
     copy: `<svg class="${CLASS.copyIcon}" ${FILLED}><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>`,
     copied: `<svg class="${CLASS.copiedIcon}" ${FILLED}><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>`,
     close: `<svg ${FILLED}><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>`,

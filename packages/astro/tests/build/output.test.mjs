@@ -171,6 +171,22 @@ check(
     "the heading link plugin did not run, or its id disagrees with Astro's",
 )
 
+// What getHeadings() returned, as the fixture page writes it.
+const headings = JSON.parse(
+    html.match(/<script type="application\/json" id="fixture-headings">([\s\S]*?)<\/script>/)?.[1] ?? '[]',
+)
+
+check(
+    'heading links: out of the heading text Astro records',
+    headings.some((heading) => {
+        return heading.text === 'Headings that mention frontmatter'
+    }) &&
+        headings.every((heading) => {
+            return !heading.text.includes('<') && !heading.text.includes('jaamd-heading-link')
+        }),
+    "the anchor's markup reached getHeadings(): Astro reads raw nodes as text when a heading mentions frontmatter",
+)
+
 check(
     'heading links: hidden outside the wrapper',
     /(^|\})\.jaamd-heading-link\{display:none\}/.test(css),

@@ -1,6 +1,6 @@
 ---
 import MarkdownContent from '@jaamd/astro/components'
-import { Content } from '../content/showcase.md'
+import { Content, getHeadings } from '../content/showcase.md'
 ---
 
 <html lang="en">
@@ -13,5 +13,6 @@ import { Content } from '../content/showcase.md'
         <MarkdownContent as="article">
             <Content />
         </MarkdownContent>
+        <script type="application/json" id="fixture-headings" set:html={JSON.stringify(getHeadings())} />
     </body>
 </html>

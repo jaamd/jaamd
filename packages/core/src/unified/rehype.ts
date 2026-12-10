@@ -4,7 +4,7 @@ import type { Element, ElementContent, Root } from 'hast'
 import type { Plugin } from 'unified'
 import { visit } from 'unist-util-visit'
 import { CLASS, DEFAULT_LABELS } from '../markup.ts'
-import { headingLinkHtml } from '../render.ts'
+import { headingLinkElement } from '../render.ts'
 
 /** Wraps tables in a scroll container. */
 export const rehypeTableWrapper: Plugin<[], Root> = function rehypeJaamdTableWrapper() {
@@ -66,10 +66,7 @@ export const rehypeHeadingLinks: Plugin<[RehypeHeadingLinksOptions?], Root> = fu
                 return
             }
 
-            node.children.push({
-                type: 'raw',
-                value: headingLinkHtml(id, textOf(node), label),
-            } as unknown as ElementContent)
+            node.children.push(headingLinkElement(id, textOf(node), label))
         })
     }
 }

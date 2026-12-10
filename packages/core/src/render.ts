@@ -1,7 +1,8 @@
 /** Markup shared by the remark and Sätteri plugins. */
 
+import type { Element } from 'hast'
 import type { Data, Emphasis, Paragraph } from 'mdast'
-import { CLASS, ICON, ID, labelled } from './markup.ts'
+import { CLASS, HEADING_LINK_ICON, ID, labelled } from './markup.ts'
 
 function escapeHtml(value: string): string {
     return value
@@ -257,12 +258,30 @@ export function tocOpenHtml(title: string, fallback: string): string {
 
 export const TOC_CLOSE_HTML = `</nav>`
 
-/** Anchor appended to a heading. */
-export function headingLinkHtml(id: string, text: string, label: string): string {
-    return (
-        `<a class="${CLASS.headingLink}" href="#${escapeHtml(id)}" ` +
-        `aria-label="${escapeHtml(labelled(label, text))}">${ICON.headingLink}</a>`
-    )
+/** Anchor appended to a heading. Elements, not raw HTML: Astro reads a
+ *  heading's text after the plugins run, and some of its readers take the
+ *  value of raw nodes as text. */
+export function headingLinkElement(id: string, text: string, label: string): Element {
+    const paths: Element[] = HEADING_LINK_ICON.paths.map((d) => {
+        return { type: 'element', tagName: 'path', properties: { d }, children: [] }
+    })
+    const icon: Element = {
+        type: 'element',
+        tagName: 'svg',
+        properties: { ...HEADING_LINK_ICON.attributes },
+        children: paths,
+    }
+
+    return {
+        type: 'element',
+        tagName: 'a',
+        properties: {
+            className: [CLASS.headingLink],
+            href: `#${id}`,
+            ariaLabel: labelled(label, text),
+        },
+        children: [icon],
+    }
 }
 
 const pathData: Record<string, string> = {
