@@ -38,6 +38,22 @@
     outline-offset: -2px;
 }
 
+/* Without scripts a copy button does nothing: it goes, and the command stays there to select. */
+@media (scripting: none) {
+    .copy-button {
+        display: none;
+    }
+
+    /* The button gave the commands their right edge, and the hero's its height. */
+    .install-command {
+        padding: 0.625rem 1rem;
+    }
+
+    .run-line {
+        padding-right: 1.125rem;
+    }
+}
+
 /* A row of buttons where one is chosen: the editor's panes, the package managers, what to build. */
 .segmented {
     display: flex;
@@ -388,6 +404,23 @@ start-chooser {
     letter-spacing: 0.08em;
     text-transform: uppercase;
     vertical-align: 0.15em;
+}
+
+/* Without scripts no button here can switch: every choice shows, one under the other, with its npm
+   command, and the tabs and package-manager buttons go. */
+@media (scripting: none) {
+    .start-choices,
+    .start .run-bar {
+        display: none;
+    }
+
+    .start-panel[hidden] {
+        display: block;
+    }
+
+    .start-panel + .start-panel {
+        margin-top: 4rem;
+    }
 }
 
 /* The one command, the first thing a choice shows. */

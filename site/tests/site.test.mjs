@@ -157,7 +157,7 @@ test('without scripts, the editor shows the pane its pressed button names', () =
     assert.deepEqual(pressed, [shown])
 })
 
-test('without scripts, the Astro integration shows first and the other choices are hidden', () => {
+test('the Astro integration is the choice shown first; the others wait for their tab', () => {
     const start = startSection()
     const selected = [...start.matchAll(/id="start-tab-([^"]+)"[^>]*aria-selected="true"/g)].map((match) => {
         return match[1]
@@ -172,6 +172,19 @@ test('without scripts, the Astro integration shows first and the other choices a
     for (const panel of panels.slice(1)) {
         assert.match(panel, /\shidden/)
     }
+})
+
+test('without scripts, every choice shows and the buttons that cannot work are gone', () => {
+    const css = allCss(DIST)
+    const noScripts = css.match(/@media \(?scripting:\s*none\)?\s*\{([\s\S]*?\})\s*\}/g) ?? []
+    const rules = noScripts.join('\n')
+
+    assert.match(
+        rules,
+        /\.start-choices,\.start \.run-bar\{display:none\}|\.start-choices,\s*\.start \.run-bar\s*\{\s*display:\s*none/,
+    )
+    assert.match(rules, /\.start-panel\[hidden\]\{display:block\}|\.start-panel\[hidden\]\s*\{\s*display:\s*block/)
+    assert.match(rules, /\.copy-button\{display:none\}|\.copy-button\s*\{\s*display:\s*none/)
 })
 
 test('llms.txt points agents at the documentation', () => {
