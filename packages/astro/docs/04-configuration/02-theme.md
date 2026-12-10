@@ -33,6 +33,13 @@ Leave it unset. A `markdown.shikiConfig` you set stays as configured; Astro's
 untouched default, `github-dark`, becomes `github-light`, which suits JAAMD's
 light pages.
 
+`github-dark` set in `markdown.shikiConfig` looks the same as Astro's default,
+and becomes `github-light` too. To keep it, set it here:
+
+```ts
+jaamd({ theme: 'github-dark' })
+```
+
 ## Limits
 
 A name has no effect while `markdown.shikiConfig.themes` is set, since Shiki

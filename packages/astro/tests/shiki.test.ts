@@ -26,6 +26,11 @@ test("Astro's own default becomes github-light", () => {
     assert.equal(applied(astroDefault).theme, 'github-light')
 })
 
+// What the theme page tells whoever wants github-dark itself, which looks like the default.
+test('github-dark asked of the option stays', () => {
+    assert.equal(applied(astroDefault, 'github-dark').theme, 'github-dark')
+})
+
 test('a theme set in shikiConfig stays when the option is unset', () => {
     assert.equal(applied({ ...astroDefault, theme: 'nord' } as ShikiConfig).theme, 'nord')
 
