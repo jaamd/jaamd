@@ -83,10 +83,8 @@ const copied = (html) => {
     })
 }
 
-test('the hero offers one command and no list of features', () => {
-    const hero = section('hero')
-    assert.deepEqual(copied(hero), ['npx astro add @jaamd/astro'])
-    assert.doesNotMatch(hero, /lightbox/i)
+test('the hero offers one command', () => {
+    assert.deepEqual(copied(section('hero')), ['npx astro add @jaamd/astro'])
 })
 
 test('the packages name each package and link to its documentation', () => {
@@ -136,7 +134,9 @@ test('without scripts, the copy buttons that cannot work are gone', () => {
 })
 
 test("the editor's pane switch on a phone is named for what it switches", () => {
-    assert.match(home(), /<div class="editor-tabs segmented" role="group" aria-label="Editor pane">/)
+    const tabs = home().match(/<div class="editor-tabs[^>]*>/)?.[0] ?? ''
+    assert.match(tabs, /role="group"/)
+    assert.match(tabs, /aria-label="Editor pane"/)
 })
 
 test('llms.txt points agents at the documentation', () => {

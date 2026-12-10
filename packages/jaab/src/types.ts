@@ -10,8 +10,6 @@ export interface PostData {
     authors?: AuthorsField
     aliases: string[]
     keywords: string[]
-    /** The older single name; `authors` is the field to write. */
-    author?: string
     ogImage?: string | false
     lastUpdated?: Date
     translationKey?: string

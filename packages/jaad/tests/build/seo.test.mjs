@@ -30,8 +30,8 @@ test('the conventional public social image is discovered', () => {
 
 test('pages carry site name and locale', () => {
     const html = page('docs/index.html')
-    assert.ok(meta(html, 'og:site_name'))
-    assert.ok(meta(html, 'og:locale'))
+    assert.equal(meta(html, 'og:site_name'), 'Fixture')
+    assert.equal(meta(html, 'og:locale'), 'en_GB')
 })
 
 test('a page description is not just its own title', () => {

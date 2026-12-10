@@ -7,27 +7,9 @@
 import type { Root } from 'mdast'
 import type { Plugin } from 'unified'
 import { visit } from 'unist-util-visit'
-import { ALERT_LEGACY_MARKER, ALERT_MARKER, alertData, alertTitle, readAlertMarker } from '../render.ts'
+import { alertData, alertTitle, readAlertMarker } from '../render.ts'
 
-export interface RemarkAlertOptions {
-    /**
-     * Reads a title after a slash, as in `[!NOTE/Heads up]`.
-     * @deprecated Kept for 1.x, removed in 2.0. Sätteri never read it.
-     * @default false
-     */
-    legacyTitle?: boolean
-    /**
-     * HTML tag name for the alert wrapper.
-     * @deprecated Kept for 1.x, removed in 2.0: the wrapper is a `div`, as on Sätteri.
-     * @default "div"
-     */
-    tagName?: string
-}
-
-export const remarkAlert: Plugin<[RemarkAlertOptions?], Root> = function remarkJaamdAlert(options = {}) {
-    const { legacyTitle = false, tagName = 'div' } = options
-    const marker = legacyTitle ? ALERT_LEGACY_MARKER : ALERT_MARKER
-
+export const remarkAlert: Plugin<[], Root> = function remarkJaamdAlert() {
     return (tree) => {
         visit(tree, 'blockquote', (node) => {
             const paragraph = node.children[0]
@@ -35,13 +17,10 @@ export const remarkAlert: Plugin<[RemarkAlertOptions?], Root> = function remarkJ
                 return
             }
 
-            const found = readAlertMarker(paragraph.children, marker)
+            const found = readAlertMarker(paragraph.children)
             if (!found) {
                 return
             }
-
-            const alertType = found.type
-            const title = legacyTitle && found.title ? found.title : alertType.toUpperCase()
 
             if (found.emptiesParagraph) {
                 node.children.shift()
@@ -51,8 +30,8 @@ export const remarkAlert: Plugin<[RemarkAlertOptions?], Root> = function remarkJ
                 paragraph.children[0] = { type: 'text', value: found.rest }
             }
 
-            node.data = alertData(alertType, tagName)
-            node.children.unshift(alertTitle(alertType, title))
+            node.data = alertData(found.type)
+            node.children.unshift(alertTitle(found.type))
         })
     }
 }

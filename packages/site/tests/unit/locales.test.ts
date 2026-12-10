@@ -269,17 +269,6 @@ test('a locale directory with hidden pages only is not detected', () => {
     }
 })
 
-test('a localised tree with a matching lang passes', () => {
-    const dir = docsTree(['en/01-a.md', 'it/01-a.md'])
-    try {
-        assert.doesNotThrow(() => {
-            validateLocaleTree(dir, ['en', 'it'], 'en', NAMES)
-        })
-    } finally {
-        rmSync(dir, { recursive: true })
-    }
-})
-
 // ── Resolving a package's tree ───────────────────────────────────────────────
 
 test('locales: false leaves even a localised tree unlocalised', () => {

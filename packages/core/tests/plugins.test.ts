@@ -13,7 +13,7 @@ import { markdownToHtml } from 'satteri'
 import { unified } from 'unified'
 import { headingLinkElement, splitCodeTabMeta } from '../src/render.ts'
 import { satteriPlugins, type SatteriOptions } from '../src/satteri/index.ts'
-import { remarkAlert, unifiedPlugins, type RemarkAlertOptions, type UnifiedOptions } from '../src/unified/index.ts'
+import { remarkAlert, unifiedPlugins, type UnifiedOptions } from '../src/unified/index.ts'
 
 const SOURCE = `## Setup
 
@@ -275,15 +275,6 @@ for (const [name, render] of Object.entries(processors)) {
             assert.match(html, /tabindex="0">npm<\/button>/)
         })
 
-        test('two code-tabs groups get two ids', async () => {
-            const html = await render({}, `${SOURCE}\n${SOURCE.replace('## Setup', '## Again')}`)
-            const ids = [...html.matchAll(/class="jaamd-code-tabs" id="(jaamd-tabs-[a-z0-9]+)"/g)].map((m) => {
-                return m[1]
-            })
-            assert.equal(ids.length, 2)
-            assert.notEqual(ids[0], ids[1])
-        })
-
         test('a feature turned off leaves its markdown alone', async () => {
             const html = await render({ features: { alerts: false, tables: false, headingLinks: false } })
             assert.doesNotMatch(html, /markdown-alert|jaamd-table-wrapper|jaamd-heading-link/)
@@ -306,7 +297,7 @@ for (const [name, render] of Object.entries(processors)) {
     })
 }
 
-test('both processors give code-tabs groups the same ids', async () => {
+test('both processors give two code-tabs groups the same two ids', async () => {
     const source = `${SOURCE}\n${SOURCE.replace('## Setup', '## Again')}`
     const ids = (html: string) => {
         return [...html.matchAll(/class="jaamd-code-tabs" id="(jaamd-tabs-[a-z0-9]+)"/g)].map((m) => {
@@ -315,6 +306,7 @@ test('both processors give code-tabs groups the same ids', async () => {
     }
     const [a, b] = await Promise.all([processors.unified({}, source), processors.satteri({}, source)])
     assert.equal(ids(a).length, 2)
+    assert.notEqual(ids(a)[0], ids(a)[1])
     assert.deepEqual(ids(a), ids(b))
 })
 
@@ -345,29 +337,15 @@ test('without an id plugin, headings that have no id get no link', async () => {
     assert.equal(html, '<h2>Setup</h2>')
 })
 
-/** remarkAlert on its own, as a project that imports it gets it. */
-const alertHtml = async (options: RemarkAlertOptions, source: string) => {
-    const file = await unified()
-        .use(remarkParse)
-        .use(remarkAlert, options)
-        .use(remarkRehype)
-        .use(rehypeStringify)
-        .process(source)
-    return String(file)
-}
-
-test('with legacyTitle, an alert reads its title after the slash', async () => {
-    const html = await alertHtml({ legacyTitle: true }, '> [!NOTE/Heads up]\n> Body.\n')
-    assert.match(html, /<p class="markdown-alert-title" dir="auto">.*Heads up<\/p>/)
-    assert.doesNotMatch(html, /\[!NOTE/)
-})
-
-test('with legacyTitle, a marker with nothing after the slash keeps the type as title', async () => {
-    const html = await alertHtml({ legacyTitle: true }, '> [!NOTE/]\n> Body.\n')
-    assert.match(html, /<p class="markdown-alert-title" dir="auto">.*NOTE<\/p>/)
-})
-
-test('tagName sets the element that wraps an alert', async () => {
-    const html = await alertHtml({ tagName: 'aside' }, '> [!TIP]\n> Body.\n')
-    assert.match(html, /<aside class="markdown-alert markdown-alert-tip" dir="auto">/)
+test('remarkAlert on its own wraps an alert in a div, titled with its type', async () => {
+    const html = String(
+        await unified()
+            .use(remarkParse)
+            .use(remarkAlert)
+            .use(remarkRehype)
+            .use(rehypeStringify)
+            .process('> [!TIP]\n> Body.\n'),
+    )
+    assert.match(html, /<div class="markdown-alert markdown-alert-tip" dir="auto">/)
+    assert.match(html, /<p class="markdown-alert-title" dir="auto">.*TIP<\/p>/)
 })

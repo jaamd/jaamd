@@ -127,7 +127,7 @@ test('labels replace the English ones', () => {
     dispose()
 })
 
-test('a click selects a tab and reveals a spoiler', () => {
+test('a click selects a tab', () => {
     const root = mount()
     const dispose = enhance(root)
 
@@ -139,10 +139,6 @@ test('a click selects a tab and reveals a spoiler', () => {
         }),
         [false, true],
     )
-
-    const spoiler = root.querySelector('.jaamd-spoiler')
-    click(spoiler)
-    assert.ok(spoiler?.hasAttribute('data-revealed'))
 
     dispose()
 })

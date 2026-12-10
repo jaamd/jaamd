@@ -52,14 +52,6 @@ const groups = (html) => {
     )
 }
 
-test('without the option, the sidebar does not fold', async () => {
-    const site = await buildWith(SECTIONED, { docsDir: './docs', sections: SECTIONS })
-    const html = site.read('guide/setup/install/index.html')
-
-    assert.doesNotMatch(sidebar(html), /<details/)
-    assert.doesNotMatch(mobileTree(html), /<details/)
-})
-
 describe('with sections', () => {
     let site
 

@@ -34,9 +34,9 @@ const pageDescription = description ?? config.description ?? config.title
         <Head title={pageTitle} description={pageDescription} {...head} />
         <slot name="head" />
     </head>
-    <body class:list={['site-body jaad-body', className]}>
+    <body class:list={['site-body', className]}>
         <Header {...header} />
-        <main class={bare ? 'site-main-bare jaad-main-bare' : 'site-main jaad-main'}>
+        <main class={bare ? 'site-main-bare' : 'site-main'}>
             <slot />
         </main>
         {footer && <Footer locale={header.locale} />}

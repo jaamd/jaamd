@@ -132,7 +132,7 @@ test('another processor is left alone', () => {
     assert.equal(registerPlugins({ name: 'mdx', options: {} } as unknown as Processor), null)
 })
 
-test('the presets for manual setup carry the labels', () => {
+test('the plugins for manual setup carry the labels', () => {
     const { rehypePlugins } = unifiedPlugins({ labels: { headingLink: 'Lien' } })
     assert.deepEqual(rehypePlugins.at(-1), [rehypeHeadingLinks, { label: 'Lien' }])
     assert.equal(satteriPlugins().features.directive, true)

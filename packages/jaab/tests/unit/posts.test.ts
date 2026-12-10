@@ -55,7 +55,18 @@ test('a post is dated the day it is written on, whatever the offset', () => {
     assert.equal(writtenDay('2026-02-30'), null)
 })
 
-test('a day reads the same in every zone', () => {
+test('a day reads the same in every zone', (t) => {
+    // West of Greenwich, the midnight a day starts at in UTC is still the day before.
+    const zone = process.env.TZ
+    process.env.TZ = 'America/Los_Angeles'
+    t.after(() => {
+        if (zone === undefined) {
+            delete process.env.TZ
+        } else {
+            process.env.TZ = zone
+        }
+    })
+
     assert.equal(formatPostDay('2026-11-22', 'en'), 'Nov 22, 2026')
     assert.equal(formatPostDay('2026-11-22', 'it'), '22 nov 2026')
 })

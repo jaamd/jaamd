@@ -62,6 +62,11 @@ describe('a project whose docs are split into sections', () => {
         assert.deepEqual(crumbs, ['Sections Test', 'The Guide', 'Setup', 'Install'])
     })
 
+    // collapsibleSidebar is not set: no group folds, in the sidebar or the mobile menu.
+    test('without collapsibleSidebar, no group folds', () => {
+        assert.doesNotMatch(guide.read('guide/setup/install/index.html'), /class="[^"]*docs-sidebar-group/)
+    })
+
     test('the sidebar lists every section, each with its own pages', () => {
         const sidebar = (html) => {
             return html.slice(html.indexOf('docs-sidebar-left'), html.indexOf('</aside>'))

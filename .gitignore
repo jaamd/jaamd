@@ -2,6 +2,8 @@
 dist/
 # generated types
 .astro/
+# throwaway projects of the build tests
+.project-*/
 
 # wrangler state
 .wrangler/

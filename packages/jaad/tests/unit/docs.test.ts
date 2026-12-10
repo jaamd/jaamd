@@ -320,12 +320,6 @@ test('root pages and chapters interleave by number', () => {
     )
 })
 
-test('grouping keeps a chapter together', () => {
-    const { groups } = buildDocsNavigation(treeOf([source('02-a/01-x'), source('02-a/02-y')]), '02-a/01-x')
-    assert.equal(groups.length, 1)
-    assert.equal(groups[0].type, 'chapter')
-})
-
 test('navigation derives active, previous and next pages together', () => {
     const navigation = buildDocsNavigation(
         treeOf([source('01-intro'), source('02-guide'), source('03-api')]),

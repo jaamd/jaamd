@@ -19,12 +19,6 @@ const buildWith = async (options) => {
     return built(root)
 }
 
-test('a page shows no reading time unless asked', async () => {
-    const site = await buildWith({})
-    assert.doesNotMatch(site.read('index.html'), /min read/)
-    assert.doesNotMatch(site.read('short/index.html'), /docs-page-meta/)
-})
-
 describe('with readingTime', () => {
     let site
 

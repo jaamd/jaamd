@@ -37,7 +37,6 @@
         "./themes": "./src/themes.ts",
         "./default.css": "./dist/default.css",
         "./styles.css": "./dist/styles.css",
-        "./shiki-dual.css": "./dist/shiki-dual.css",
         "./themes/*/dark.css": "./dist/themes/*/dark.css",
         "./themes/*.css": "./dist/themes/*/index.css"
     },

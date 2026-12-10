@@ -6,7 +6,7 @@ description: frontmatterFields(), the frontmatter schema JAAMD sites share.
 
 `frontmatterFields(z)` returns the fields JAAMD sites share, as a plain object
 to spread into a content collection schema: `title`, `description`,
-`keywords`, `author`, `ogImage` and `lastUpdated`.
+`keywords`, `ogImage` and `lastUpdated`.
 
 ```ts
 // src/content.config.ts

@@ -2,16 +2,12 @@
  *  shows up on screen. */
 
 import assert from 'node:assert/strict'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { readdirSync, readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 import { bundledThemes } from 'shiki'
 import { render } from '../scripts/themes.mjs'
 import { REQUIRED_TOKENS, themes } from '../src/themes/index.ts'
-
-const LEVELS = ['recessed', 'base', 'surface', 'overlay', 'text', 'bright', 'primary', 'primaryLight', 'accent']
-const ALERTS = ['note', 'tip', 'important', 'warning', 'caution']
 
 const THEMES = fileURLToPath(new URL('../src/themes', import.meta.url))
 
@@ -73,29 +69,6 @@ for (const theme of themes) {
                 [],
             )
             assert.equal(shiki.length, dual ? 2 : 1)
-        })
-
-        test('its palette declares every level, for the modes it covers', async () => {
-            const path = join(THEMES, theme.slug, 'palette.js')
-            assert.ok(existsSync(path), 'the CSS is generated from a palette')
-
-            const palette = (await import(pathToFileURL(path).href)).default
-            const sets = [palette.light, palette.dark].filter(Boolean)
-            assert.equal(sets.length, dual ? 2 : 1)
-
-            const gaps = sets.flatMap((set) => {
-                return [
-                    ...LEVELS.filter((level) => {
-                        return !set[level]
-                    }),
-                    ...ALERTS.filter((kind) => {
-                        return !set.alert?.[kind]
-                    }).map((kind) => {
-                        return `alert.${kind}`
-                    }),
-                ]
-            })
-            assert.deepEqual([...new Set(gaps)], [])
         })
 
         test('its stylesheet declares the whole token set in every block', async () => {

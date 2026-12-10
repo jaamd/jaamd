@@ -14,7 +14,6 @@ const DOCS = {
     'docs/01-named.md': page('authors: [ada, { name: Charles Babbage, url: /people/charles/ }]', 'Named'),
     'docs/02-default.md': '# Default\n\nText.\n',
     'docs/03-nobody.md': page('authors: []', 'Nobody'),
-    'docs/04-older.md': page('author: Mary Somerville', 'Older'),
 }
 
 const OPTIONS = {
@@ -44,6 +43,7 @@ describe('the authors of a page', () => {
             /<p class="docs-page-meta"><span><a href="https:\/\/ada\.example" rel="author">Ada Lovelace<\/a> and <a href="\/repo\/people\/charles\/" rel="author">Charles Babbage<\/a><\/span><\/p>/,
         )
         assert.ok(named.indexOf('docs-page-meta') < named.indexOf('<h1'), 'the authors are not above the title')
+        assert.doesNotMatch(named, /min read/, 'reading time showed without readingTime')
     })
 
     test('are each a meta, and a link when they have a url', () => {
@@ -73,11 +73,5 @@ describe('the authors of a page', () => {
     test('are nobody with an empty list, even with a default', () => {
         const nobody = site.read('nobody/index.html')
         assert.doesNotMatch(nobody, /docs-page-meta|name="author"|"author":/)
-    })
-
-    test('are the older author field when it is all the page has', () => {
-        const older = site.read('older/index.html')
-        assert.match(older, /<p class="docs-page-meta"><span>Mary Somerville<\/span><\/p>/)
-        assert.match(older, /<meta name="author" content="Mary Somerville">/)
     })
 })

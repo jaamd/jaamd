@@ -33,9 +33,6 @@
         "LICENSE"
     ],
     "type": "module",
-    "exports": {
-        "./cli.mjs": "./cli.mjs"
-    },
     "publishConfig": {
         "access": "public"
     },

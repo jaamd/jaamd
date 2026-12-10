@@ -33,17 +33,14 @@ export function resolveAuthors(named: AuthorsField, people: Record<string, Autho
     })
 }
 
-/** The frontmatter fields that name a page's authors. `author` is the older,
- *  single name of `@jaamd/astro`'s frontmatter. */
+/** The frontmatter field that names a page's authors. */
 export interface AuthorsData {
     authors?: AuthorsField
-    author?: string | undefined
 }
 
 /**
- * The authors of a page: those it names in `authors`, else its `author`, else
- * the package's default, the key `fallback`. `authors: []` names nobody, even
- * with a default.
+ * The authors of a page: those it names in `authors`, else the package's
+ * default, the key `fallback`. `authors: []` names nobody, even with a default.
  */
 export function pageAuthors(
     data: AuthorsData,
@@ -52,9 +49,6 @@ export function pageAuthors(
 ): Author[] {
     if (data.authors !== undefined) {
         return resolveAuthors(data.authors, people)
-    }
-    if (data.author) {
-        return resolveAuthors(data.author, people)
     }
     if (fallback) {
         return resolveAuthors(fallback, people)

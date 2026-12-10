@@ -10,7 +10,6 @@ export function frontmatterFields(z: typeof Zod) {
         description: z.string().optional(),
         /** For the site's metadata and search; never rendered. */
         keywords: z.array(z.string()).default([]),
-        author: z.string().optional(),
         /** Public path or URL; false drops the site's. */
         ogImage: z
             .union([

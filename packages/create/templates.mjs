@@ -87,29 +87,6 @@ export const TEMPLATES = {
     },
 }
 
-/** The entry point, `npm create @jaamd`. */
-const PRESETS = {
-    jaamd: {
-        command: 'create-jaamd',
-        create: '@jaamd',
-        templates: ['docs', 'site', 'blog', 'docs-blog'],
-        defaultTemplate: null,
-        name: 'JAAMD',
-        tagline: 'Write markdown. Get docs, a blog, or both.',
-        icon: '📝',
-        outro: 'Happy writing! ✨',
-    },
-}
-
-/** The preset of an entry point, by its key in `PRESETS`. */
-export function presetOf(key) {
-    const preset = PRESETS[key]
-    if (!preset) {
-        throw new Error(`unknown preset ${key}; available: ${Object.keys(PRESETS).join(', ')}`)
-    }
-    return preset
-}
-
 /** What the template installs, as the messages name it: "JAAD", or "JAAD and JAAB". */
 export function productOf(template) {
     return TEMPLATES[template].products

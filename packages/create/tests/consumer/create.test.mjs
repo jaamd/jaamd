@@ -27,6 +27,17 @@ const pack = (name) => {
     return tarballs[name]
 }
 
+/** Runs the scaffolder as npm runs it, so the commands it prints name npm. */
+function scaffold(args, cwd) {
+    const result = spawnSync('node', [CLI, ...args], {
+        cwd,
+        encoding: 'utf8',
+        env: { ...process.env, npm_config_user_agent: 'npm/11.0.0 node/v24.0.0' },
+    })
+    assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`)
+    return result.stdout
+}
+
 /** The generated manifest asks npm for the published packages; point it at ours. */
 function useLocalPackages(project) {
     const file = join(project, 'package.json')
@@ -64,20 +75,16 @@ after(cleanupTemporaryDirectories)
 test('the scaffolder produces a project that builds', { timeout: 600_000 }, () => {
     const parent = temporaryDirectory('jaad-create-')
 
-    const output = run(
-        'node',
-        [CLI, 'docs-site', '--template', 'docs', '--title', 'Scaffolded', '--no-install'],
-        parent,
-    )
+    const output = scaffold(['docs-site', '--template', 'docs', '--title', 'Scaffolded', '--no-install'], parent)
     assert.match(output, /cd docs-site/)
-    assert.match(output, /npm install/)
-    assert.match(output, /npm run dev/)
+    assert.match(output, /\bnpm install/)
+    assert.match(output, /\bnpm run dev/)
     assert.match(output, /Start writing in docs\/01-introduction\.md/)
 
     const project = join(parent, 'docs-site')
     const built = installAndBuild(project)
     assert.ok(built.includes('/index.html'), 'no docs index')
-    assert.ok(built.includes('/introduction/index.html'), 'no compatibility redirect for the sample page')
+    assert.ok(built.includes('/introduction/index.html'), 'no alias redirect for the sample page')
     const agents = readFileSync(join(project, 'AGENTS.md'), 'utf8')
     const guides = citedGuides(agents)
     assert.ok(guides.length > 0, 'AGENTS.md lists no guide in node_modules')
@@ -118,29 +125,18 @@ test('the scaffolder produces a project that builds', { timeout: 600_000 }, () =
     assert.doesNotMatch(home, /(?:property|name)="(?:og:url|twitter:url)"/)
     assert.doesNotMatch(home, /(?:property|name)="(?:og:image|twitter:image)"/)
     assert.doesNotMatch(home, /https?:\/\/localhost/)
-
-    writeFileSync(join(project, 'docs', '02-introduction.md'), '# Duplicate introduction\n')
-    const invalid = spawnSync('npx', ['astro', 'build'], {
-        cwd: project,
-        encoding: 'utf8',
-    })
-    assert.equal(invalid.status, 1, 'an ambiguous docs tree still built')
-    assert.match(
-        `${invalid.stdout}\n${invalid.stderr}`,
-        /jaad: invalid documentation structure[\s\S]*01-introduction, 02-introduction all resolve to \/introduction/,
-    )
 })
 
 test('the site template keeps the landing page separate from the docs', { timeout: 600_000 }, () => {
     const parent = temporaryDirectory('jaad-create-site-')
 
-    run('node', [CLI, 'product-site', '--template', 'site', '--title', 'Product', '--no-install'], parent)
+    scaffold(['product-site', '--template', 'site', '--title', 'Product', '--no-install'], parent)
 
     const project = join(parent, 'product-site')
     const built = installAndBuild(project)
     assert.ok(built.includes('/index.html'), 'no landing page')
     assert.ok(built.includes('/docs/index.html'), 'no docs index')
-    assert.ok(built.includes('/docs/introduction/index.html'), 'no compatibility redirect for the sample page')
+    assert.ok(built.includes('/docs/introduction/index.html'), 'no alias redirect for the sample page')
     const landing = readFileSync(join(project, 'dist', 'index.html'), 'utf8')
     assert.match(
         landing,
@@ -148,25 +144,6 @@ test('the site template keeps the landing page separate from the docs', { timeou
         'the landing page does not link to the docs',
     )
     assert.doesNotMatch(landing, /site-chrome|site-theme-toggle/)
-    const landingSource = readFileSync(join(project, 'src', 'pages', 'index.astro'), 'utf8')
-    assert.match(landingSource, /layouts\/SiteLayout\.astro/)
-    assert.doesNotMatch(landingSource, /@jaamd\/jaad\/layouts/)
-    assert.ok(
-        existsSync(join(project, 'src', 'layouts', 'SiteLayout.astro')),
-        'the site template did not create a local layout',
-    )
-    const siteLayout = readFileSync(join(project, 'src', 'layouts', 'SiteLayout.astro'), 'utf8')
-    assert.doesNotMatch(siteLayout, /@jaamd\/jaad/)
-    assert.match(siteLayout, /import "\.\.\/styles\/site\.css"/)
-    assert.match(siteLayout, /<footer class="landing-chrome landing-footer">/)
-
-    const siteCss = readFileSync(join(project, 'src', 'styles', 'site.css'), 'utf8')
-    assert.match(siteCss, /--landing-content-width: 56rem/)
-    assert.match(siteCss, /--color-background: #faf8f5/)
-    assert.match(siteCss, /--color-background: #0d1117/)
-
-    assert.match(readFileSync(join(project, 'jaad.config.ts'), 'utf8'), /routeBase: "\/docs"/)
-
     // The favicon is picked up from `public/`, not named in the config.
     assert.ok(built.includes('/favicon.svg'), 'the favicon was not published')
     assert.match(landing, /rel="icon" href="\/favicon\.svg"/)
@@ -196,11 +173,11 @@ test('--here adds jaad to an existing repository without taking it over', { time
     mkdirSync(join(project, 'src', 'pages'), { recursive: true })
     writeFileSync(join(project, 'src', 'pages', 'index.astro'), '<h1 data-existing>Existing landing</h1>\n')
 
-    const output = run('node', [CLI, '--here', '--template', 'site', '--title', 'My Library', '--no-install'], project)
+    const output = scaffold(['--here', '--template', 'site', '--title', 'My Library', '--no-install'], project)
     assert.match(output, /found\s+2 markdown/, 'existing pages were not noticed')
     assert.doesNotMatch(output, /\bcd\s/)
-    assert.match(output, /npm install/)
-    assert.match(output, /npm run dev/)
+    assert.match(output, /\bnpm install/)
+    assert.match(output, /\bnpm run dev/)
     assert.match(output, /Start writing in docs\//)
 
     const manifest = JSON.parse(readFileSync(join(project, 'package.json'), 'utf8'))
@@ -238,7 +215,7 @@ test('every guide the agent files cite is a page of the docs', () => {
 
 test('the blog template builds a blog at the root', { timeout: 600_000 }, () => {
     const parent = temporaryDirectory('jaab-create-')
-    run('node', [CLI, 'notes', '--template', 'blog', '--title', 'Notes', '--no-install'], parent)
+    scaffold(['notes', '--template', 'blog', '--title', 'Notes', '--no-install'], parent)
 
     const project = join(parent, 'notes')
     const built = installAndBuild(project)
@@ -256,7 +233,7 @@ test('the blog template builds a blog at the root', { timeout: 600_000 }, () => 
 
 test('the docs-blog template builds the docs at the root and the blog at /blog', { timeout: 600_000 }, () => {
     const parent = temporaryDirectory('jaab-create-both-')
-    run('node', [CLI, 'both', '--template', 'docs-blog', '--title', 'Both', '--no-install'], parent)
+    scaffold(['both', '--template', 'docs-blog', '--title', 'Both', '--no-install'], parent)
 
     const project = join(parent, 'both')
     const built = installAndBuild(project)

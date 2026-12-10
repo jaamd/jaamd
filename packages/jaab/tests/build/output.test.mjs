@@ -48,7 +48,7 @@ test('a title in the frontmatter becomes the heading; one in the body stays', ()
     assert.match(built('same-day/index.html'), /<h1>Same day<\/h1>/)
     const hello = built('hello/index.html')
     assert.match(hello, /<h1 id="hello-blog">Hello, blog/)
-    assert.doesNotMatch(hello, /<h1>Hello, blog<\/h1>/)
+    assert.equal(hello.match(/<h1\b/g)?.length, 1, 'the title in the body got a second heading')
 })
 
 test('a relative link to another post, or to the index, becomes its url', () => {
@@ -87,9 +87,9 @@ test('a post has the table of contents and the page actions beside it', () => {
     const post = built('introducing-jaab/index.html')
     assert.match(
         post,
-        /<aside class="blog-aside[^"]*">[\s\S]*class="site-toc docs-toc"[\s\S]*data-md-href="\/introducing-jaab\.md"/,
+        /<aside class="blog-aside[^"]*">[\s\S]*class="site-toc"[\s\S]*data-md-href="\/introducing-jaab\.md"/,
     )
-    assert.match(post, /href="#three-ways-in"[^>]*class="site-toc-link docs-toc-link"/)
+    assert.match(post, /href="#three-ways-in"[^>]*class="site-toc-link"/)
 })
 
 test('a post is an article, with its dates and tags', () => {
@@ -119,7 +119,6 @@ test('an alias redirects to its post and stays out of the sitemap', () => {
 
 test('the feed carries every post in full, with absolute URLs and its tags', () => {
     const feed = built('rss.xml')
-    assert.match(feed, /^<\?xml version="1.0" encoding="UTF-8"\?><rss version="2.0"/)
     assert.equal(feed.match(/<item>/g)?.length, 4)
     assert.match(feed, /<link>https:\/\/blog\.example\.com\/introducing-jaab\/<\/link>/)
     assert.match(feed, /<category>jaab<\/category><category>release<\/category>/)

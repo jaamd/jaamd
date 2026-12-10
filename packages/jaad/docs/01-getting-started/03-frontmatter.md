@@ -116,5 +116,4 @@ link. Each author is also a `<meta name="author">`, a `<link rel="author">`
 when it has a url, and a `Person` of the structured data.
 
 Without `authors`, the page has the docs' default [`author`](../03-configuration/19-author.md),
-when there is one; `authors: []` names nobody, even then. The older `author`,
-a single name, still works where `authors` is not set.
+when there is one; `authors: []` names nobody, even then.
