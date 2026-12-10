@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { normaliseRemote, editBaseFrom, inferRepo, inferDescription } from '../../src/infer.ts'
+import { normaliseRemote, editBaseFrom, editUrl, inferRepo, inferDescription } from '../../src/infer.ts'
 
 test('ssh and https remotes normalise to the same browsable url', () => {
     const expected = 'https://github.com/owner/repo'
@@ -104,4 +104,13 @@ test('a site in a subdirectory keeps the subdirectory in the edit link', () => {
 test('inference degrades to null instead of throwing outside a repository', () => {
     assert.equal(inferRepo('/'), null)
     assert.equal(inferDescription('/'), null)
+})
+
+test("a page's edit link fills :path, or else follows the base after one slash", () => {
+    assert.equal(editUrl('https://cms.example/edit?file=:path', 'docs/a.md'), 'https://cms.example/edit?file=docs/a.md')
+    assert.equal(editUrl('https://github.com/o/r/edit/main/docs', 'a.md'), 'https://github.com/o/r/edit/main/docs/a.md')
+    assert.equal(
+        editUrl('https://github.com/o/r/edit/main/docs/', 'a.md'),
+        'https://github.com/o/r/edit/main/docs/a.md',
+    )
 })

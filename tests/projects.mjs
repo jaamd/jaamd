@@ -56,11 +56,13 @@ export function built(root) {
     /** The stylesheets one page links and inlines, so a layout's set is testable. */
     const cssOf = (relative) => {
         const html = read(relative)
-        const linked = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((match) => {
+        const linked = [...html.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"/g)].map((match) => {
             // The href carries Astro's base; the keys of the build do not.
-            return contents.get(match[1].slice(match[1].indexOf('/_astro/'))) ?? ''
+            const css = contents.get(match[1].slice(match[1].indexOf('/_astro/')))
+            assert.ok(css !== undefined, `${relative} links ${match[1]}, which was not built`)
+            return css
         })
-        const inlined = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((match) => {
+        const inlined = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((match) => {
             return match[1]
         })
         return [...linked, ...inlined].join('\n')

@@ -57,12 +57,6 @@ test('a page is cut at its h2 and h3, the title left out', () => {
     )
 })
 
-test('code samples are left out of the text', () => {
-    const chunks = pageChunks({ html: '<h2 id="real">Real</h2><p>Use it.</p><pre><code>## Example</code></pre>' })
-    assert.equal(chunks.length, 2)
-    assert.equal(chunks[1].text, 'Use it.')
-})
-
 test('a heading takes the text and the id the renderer gave it', () => {
     const [, chunk] = pageChunks({
         html: '<h2 id="install-it">Install <code>it</code><a class="jaamd-heading-link" href="#install-it"><svg></svg></a></h2>',

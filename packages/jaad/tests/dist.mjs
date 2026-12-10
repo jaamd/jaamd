@@ -1,6 +1,6 @@
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { allCss as allCssIn, readBuilt, walk } from '../../../tests/dist.mjs'
+import { allCss as allCssIn, brokenLinks as brokenLinksIn, readBuilt, walk } from '../../../tests/dist.mjs'
 
 export { missingFrom, packageClasses, walk } from '../../../tests/dist.mjs'
 
@@ -19,6 +19,10 @@ export function distFiles(ext) {
 
 export function allCss() {
     return allCssIn(DIST)
+}
+
+export function brokenLinks() {
+    return brokenLinksIn(DIST)
 }
 
 /** Custom properties declared in a stylesheet's `@theme` block. */

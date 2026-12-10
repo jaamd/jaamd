@@ -64,12 +64,19 @@ describe('docs at the root, with frontmatter and a header', () => {
                         logo: '/logo.svg',
                         nav: [{ label: 'API', href: 'https://api.example.dev' }],
                         social: { github: 'https://github.com/example/consumer' },
+                        footer: '© 2026 Example · :credit',
                     }),
                 ],
                 { site: SITE },
             ),
         )
         site = built(root)
+    })
+
+    test('a footer line of its own places the credit where it says', () => {
+        const footer = site.read('index.html').match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? ''
+        assert.match(footer, /© 2026 Example · [^:]*<a href="https:\/\/docs\.jaamd\.org\/jaad"/)
+        assert.doesNotMatch(footer, /:credit/)
     })
 
     test('every documentation page is built, nesting included', () => {

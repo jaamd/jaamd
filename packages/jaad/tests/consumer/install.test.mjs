@@ -161,7 +161,11 @@ describe('a project that installed the published tarball', () => {
     })
 
     test("the package's own styles survive a transitive install", () => {
-        const classes = packageClasses(join(PKG, 'src'))
+        // The shell's markup lives in @jaamd/site, installed with JAAD.
+        const classes = new Set([
+            ...packageClasses(join(PKG, 'src')),
+            ...packageClasses(join(PKG, '..', 'site', 'src')),
+        ])
         assert.deepEqual(missingFrom(built.css, classes), [], 'package utilities missing from the CSS')
         assert.ok(
             built.css.includes('var(--shiki-light)'),

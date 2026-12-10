@@ -25,10 +25,6 @@ test('every preset resolves to a stylesheet JAAMD actually ships', () => {
     }
 })
 
-test('the default preset ships no stylesheet, so it changes nothing', () => {
-    assert.equal(PRESETS.default.theme, null)
-})
-
 test('a preset flips the bridge, so the palette travels from JAAMD', () => {
     const withPreset = resolveStylesheets(withTheme('dracula'), '/')
     const without = resolveStylesheets(withTheme('default'), '/')

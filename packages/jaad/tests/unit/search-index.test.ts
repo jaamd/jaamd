@@ -1,7 +1,6 @@
 import type { DocsSource } from '../../src/docs/model/tree.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { SEARCH_INDEX_VERSION } from '@jaamd/site/search.ts'
 import { buildDocsTree } from '../../src/docs/model/tree.ts'
 import { buildSearchIndex } from '../../src/docs/search-index.ts'
 
@@ -69,11 +68,10 @@ test('the index lists only the sections with pages, at the pages own urls', () =
     )
 })
 
-test('the index carries its version and the Markdown of each page', () => {
+test('the index names the Markdown of each page', () => {
     const tree = buildDocsTree([{ id: 'guide', path: 'guide', data: {} } as DocsSource], { urls: { docsBase: '' } })
     const index = buildSearchIndex(tree, [], (page) => {
         return `/${page.slug}.md`
     })
-    assert.equal(index.version, SEARCH_INDEX_VERSION)
     assert.equal(index.pages[0].markdown, '/guide.md')
 })

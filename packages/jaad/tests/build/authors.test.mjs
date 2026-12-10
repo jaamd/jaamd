@@ -43,6 +43,7 @@ describe('the authors of a page', () => {
             /<p class="docs-page-meta"><span><a href="https:\/\/ada\.example" rel="author">Ada Lovelace<\/a> and <a href="\/repo\/people\/charles\/" rel="author">Charles Babbage<\/a><\/span><\/p>/,
         )
         assert.ok(named.indexOf('docs-page-meta') < named.indexOf('<h1'), 'the authors are not above the title')
+        assert.doesNotMatch(named, /min read/, 'reading time showed without readingTime')
     })
 
     test('are each a meta, and a link when they have a url', () => {

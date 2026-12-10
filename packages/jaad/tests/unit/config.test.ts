@@ -44,13 +44,6 @@ test('lang has to be a language tag', () => {
     }, /lang must be a language tag/)
 })
 
-test('a public url is root-relative or http(s), never protocol-relative', () => {
-    assert.equal(bare({ logo: '/logo.svg' }).logo, '/logo.svg')
-    assert.throws(() => {
-        return bare({ logo: '//evil.example/logo.svg' })
-    }, /logo must be a public url/)
-})
-
 test("astro passthrough keeps Astro's option types", () => {
     const config = defineJaadConfig({
         title: 'T',
@@ -71,7 +64,7 @@ test("astro passthrough keeps Astro's option types", () => {
 test('a missing title is rejected rather than defaulted', () => {
     assert.throws(() => {
         return resolveConfig({} as never, '/')
-    })
+    }, /title: Invalid input/)
 })
 
 test('the appearance follows the reader unless it is pinned', () => {
@@ -264,12 +257,15 @@ test('the root mount point is empty, so links stay single-slashed', () => {
     assert.equal(bare({ routeBase: '/' }).docs.base, '')
 })
 
-test('a logo has to be a public url, not a source path', () => {
+test('a logo is root-relative or http(s), never a source path or protocol-relative', () => {
     assert.equal(bare({ logo: '/logo.svg' }).logo, '/logo.svg')
     assert.equal(bare({ logo: 'https://cdn.dev/l.svg' }).logo, 'https://cdn.dev/l.svg')
     assert.throws(() => {
         return bare({ logo: './src/logo.svg' })
     }, /public url/)
+    assert.throws(() => {
+        return bare({ logo: '//evil.example/logo.svg' })
+    }, /logo must be a public url/)
 })
 
 test('the site name leads to the site root unless told otherwise', () => {

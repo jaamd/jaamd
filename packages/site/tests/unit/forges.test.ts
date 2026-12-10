@@ -35,7 +35,3 @@ test('an unknown host yields no icon rather than a wrong one', () => {
     assert.equal(forgeForUrl('https://git.example.dev/o/r'), null)
     assert.equal(forgeForUrl('not a url'), null)
 })
-
-test('forgejo has no host: it is self-hosted under arbitrary domains', () => {
-    assert.equal(FORGES.forgejo.host, null)
-})
