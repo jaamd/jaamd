@@ -15,15 +15,21 @@ const git = (args: string[], cwd: string): string | null => {
     }
 }
 
-/** `git@host:owner/repo.git` and `https://host/owner/repo.git` both become
- *  `https://host/owner/repo`. */
+/** `git@host:owner/repo.git`, `ssh://git@host/owner/repo.git` and
+ *  `https://host/owner/repo.git` all become `https://host/owner/repo`. */
 export function normaliseRemote(remote: string): string | null {
     const ssh = remote.match(/^[\w.-]+@([\w.-]+):(.+?)(?:\.git)?$/)
     if (ssh) {
         return `https://${ssh[1]}/${ssh[2]}`
     }
 
-    const https = remote.match(/^https?:\/\/(?:[^@/]+@)?([\w.-]+)\/(.+?)(?:\.git)?$/)
+    // An ssh port is the ssh server's, not the web's: it is left out.
+    const sshUrl = remote.match(/^ssh:\/\/(?:[^@/]+@)?([\w.-]+)(?::\d+)?\/(.+?)(?:\.git)?$/)
+    if (sshUrl) {
+        return `https://${sshUrl[1]}/${sshUrl[2]}`
+    }
+
+    const https = remote.match(/^https?:\/\/(?:[^@/]+@)?([\w.-]+(?::\d+)?)\/(.+?)(?:\.git)?$/)
     if (https) {
         return `https://${https[1]}/${https[2]}`
     }

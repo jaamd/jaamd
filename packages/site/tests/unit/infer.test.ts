@@ -14,12 +14,19 @@ test('ssh and https remotes normalise to the same browsable url', () => {
         'https://github.com/owner/repo.git',
         'https://github.com/owner/repo',
         'https://token@github.com/owner/repo.git',
+        'ssh://git@github.com/owner/repo.git',
+        // The ssh port is the ssh server's: the web is served on its own.
+        'ssh://git@github.com:22/owner/repo.git',
     ]) {
         assert.equal(normaliseRemote(remote), expected, remote)
     }
 })
 
 test('non-github hosts and nested groups survive', () => {
+    assert.equal(
+        normaliseRemote('https://git.example.dev:8443/group/repo.git'),
+        'https://git.example.dev:8443/group/repo',
+    )
     assert.equal(normaliseRemote('git@gitlab.com:group/sub/repo.git'), 'https://gitlab.com/group/sub/repo')
 })
 
