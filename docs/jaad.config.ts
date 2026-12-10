@@ -17,6 +17,7 @@ export default defineJaadConfig({
         jaad: { dir: '../packages/jaad/docs', label: 'JAAD' },
         jaab: { dir: '../packages/jaab/docs', label: 'JAAB' },
     },
+    collapsibleSidebar: true,
     footer: 'MIT License · <a href="https://github.com/jaamd/jaamd">GitHub</a> · <a href="https://www.npmjs.com/org/jaamd">npm</a>',
     social: {
         github: { href: 'https://github.com/jaamd/jaamd', label: 'GitHub', svg: GITHUB_ICON },
