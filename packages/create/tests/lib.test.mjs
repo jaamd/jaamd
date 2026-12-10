@@ -201,24 +201,28 @@ test('the dev command is the script, unless the script is not Astro', () => {
 // ── Non-interactive completeness ─────────────────────────────────────────────
 
 test('a non-interactive run is told everything it still needs', () => {
-    const missing = missingAnswers({
-        here: false,
-        dir: null,
-        template: null,
-        title: null,
-        install: null,
-    })
-    assert.equal(missing.length, 4)
+    const missing = missingAnswers({ here: false, dir: null, template: null, title: null, install: null })
+    assert.deepEqual(missing, [
+        'directory ([directory] or --here)',
+        'template (--template <name>)',
+        'title (--title <title>)',
+        'installation (--install or --no-install)',
+    ])
 
     assert.deepEqual(missingAnswers({ here: true, dir: null, template: 'docs', title: 'T', install: false }), [])
 })
 
-test('a non-interactive run must name a template', () => {
-    const answers = { here: true, dir: null, template: null, title: 'T', install: false }
-    assert.deepEqual(missingAnswers(answers), ['template (--template <name>)'])
-    assert.deepEqual(missingAnswers({ ...answers, template: 'blog' }), [])
-})
+test('a post is dated by the day where it is written', (t) => {
+    // Kiritimati is UTC+14: its first hours of a day are the day before in UTC.
+    const zone = process.env.TZ
+    process.env.TZ = 'Pacific/Kiritimati'
+    t.after(() => {
+        if (zone === undefined) {
+            delete process.env.TZ
+        } else {
+            process.env.TZ = zone
+        }
+    })
 
-test('a post is dated by the day where it is written', () => {
-    assert.equal(localDay(new Date(2026, 0, 5, 0, 30)), '2026-01-05')
+    assert.equal(localDay(new Date('2026-01-05T00:30:00+14:00')), '2026-01-05')
 })

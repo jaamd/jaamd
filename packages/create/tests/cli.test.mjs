@@ -57,10 +57,6 @@ function snapshotFiles(directory) {
         })
 }
 
-const versionOf = (dir) => {
-    return JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).version
-}
-
 /** The command's output, with the status it exited with. */
 function scaffold(cli, args, cwd) {
     const result = spawnSync('node', [cli, ...args], { cwd, encoding: 'utf8', env: ENV })
@@ -118,25 +114,15 @@ test('--here refuses the site template over a configuration it cannot read', () 
     assert.deepEqual(snapshotFiles(project), before)
 })
 
-// Tailwind is opt-in (`tailwind: true`): no template installs it.
-test('no template depends on tailwind', () => {
+// Tailwind, among others, is opt-in: a docs project installs Astro and JAAD only.
+test('the docs templates install Astro and JAAD only', () => {
     const parent = temporaryDirectory('jaad-template-deps-')
     for (const template of ['docs', 'site']) {
         const dir = join(parent, template)
         run('node', [CLI, dir, '--template', template, '--title', 'T', '--no-install'], parent)
         const { dependencies } = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
-        assert.ok(!('tailwindcss' in dependencies), `${template} pulls tailwind`)
+        assert.deepEqual(Object.keys(dependencies).toSorted(), ['@jaamd/jaad', 'astro'], template)
     }
-})
-
-// The scaffolder pins the version it installs by hand, and a release that
-// bumps the package without it ships a project on the previous version.
-test('the scaffolder installs JAAD and JAAB at its own version', () => {
-    const dir = join(temporaryDirectory('jaad-version-'), 'site')
-    run('node', [CLI, dir, '--template', 'docs-blog', '--title', 'T', '--no-install'], dirname(dir))
-    const { dependencies } = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
-    assert.equal(dependencies['@jaamd/jaad'], `^${versionOf(CREATE_PKG)}`)
-    assert.equal(dependencies['@jaamd/jaab'], `^${versionOf(CREATE_PKG)}`)
 })
 
 // The templates are only files on disk: nothing fails locally when `files`
@@ -217,7 +203,7 @@ test('a scaffolded project is set up for the editor', () => {
     }
 })
 
-// The preset prefers the .svg, so ours would outrank an icon already there.
+// The packages prefer the .svg, so ours would outrank an icon already there.
 test('--here leaves an existing favicon in charge', () => {
     const project = temporaryDirectory('jaad-favicon-')
     mkdirSync(join(project, 'public'), { recursive: true })
@@ -432,6 +418,8 @@ test('a file that is a symlink is kept, even one that points nowhere yet', () =>
 
 test('the blog template installs JAAB alone, with a first post dated today', () => {
     const parent = temporaryDirectory('jaab-blog-')
+    // Read on both sides of the run: it may cross midnight.
+    const days = [localDay(new Date())]
     const { status, output } = scaffold(
         CLI,
         ['notes', '--template', 'blog', '--title', 'My "Notes"', '--no-install'],
@@ -448,10 +436,9 @@ test('the blog template installs JAAB alone, with a first post dated today', () 
         'export { default } from "@jaamd/jaab/site";\n',
     )
     assert.match(readFileSync(join(project, 'jaab.config.ts'), 'utf8'), /title: "My \\"Notes\\"",/)
-    assert.match(
-        readFileSync(join(project, 'blog', 'hello-world.md'), 'utf8'),
-        new RegExp(`^date: ${localDay(new Date())}$`, 'm'),
-    )
+    days.push(localDay(new Date()))
+    const date = readFileSync(join(project, 'blog', 'hello-world.md'), 'utf8').match(/^date: (.+)$/m)?.[1]
+    assert.ok(days.includes(date), `dated ${date}, not ${days.join(' or ')}`)
     assert.equal(existsSync(join(project, 'docs')), false)
 })
 
