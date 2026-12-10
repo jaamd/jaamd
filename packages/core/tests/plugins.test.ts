@@ -275,15 +275,6 @@ for (const [name, render] of Object.entries(processors)) {
             assert.match(html, /tabindex="0">npm<\/button>/)
         })
 
-        test('two code-tabs groups get two ids', async () => {
-            const html = await render({}, `${SOURCE}\n${SOURCE.replace('## Setup', '## Again')}`)
-            const ids = [...html.matchAll(/class="jaamd-code-tabs" id="(jaamd-tabs-[a-z0-9]+)"/g)].map((m) => {
-                return m[1]
-            })
-            assert.equal(ids.length, 2)
-            assert.notEqual(ids[0], ids[1])
-        })
-
         test('a feature turned off leaves its markdown alone', async () => {
             const html = await render({ features: { alerts: false, tables: false, headingLinks: false } })
             assert.doesNotMatch(html, /markdown-alert|jaamd-table-wrapper|jaamd-heading-link/)
@@ -306,7 +297,7 @@ for (const [name, render] of Object.entries(processors)) {
     })
 }
 
-test('both processors give code-tabs groups the same ids', async () => {
+test('both processors give two code-tabs groups the same two ids', async () => {
     const source = `${SOURCE}\n${SOURCE.replace('## Setup', '## Again')}`
     const ids = (html: string) => {
         return [...html.matchAll(/class="jaamd-code-tabs" id="(jaamd-tabs-[a-z0-9]+)"/g)].map((m) => {
@@ -315,6 +306,7 @@ test('both processors give code-tabs groups the same ids', async () => {
     }
     const [a, b] = await Promise.all([processors.unified({}, source), processors.satteri({}, source)])
     assert.equal(ids(a).length, 2)
+    assert.notEqual(ids(a)[0], ids(a)[1])
     assert.deepEqual(ids(a), ids(b))
 })
 

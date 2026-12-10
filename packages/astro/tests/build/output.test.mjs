@@ -44,7 +44,7 @@ for (const type of ['note', 'tip', 'important', 'warning', 'caution']) {
     check(
         `alert: ${type}`,
         html.includes(`markdown-alert-${type}`),
-        'remarkAlert did not run; check the markdown.processor detection in index.ts',
+        'remarkAlert did not run; check the processor detection in src/processors.ts',
     )
 }
 
@@ -110,7 +110,7 @@ check(
 
 check(
     "toc: author's list left intact",
-    tocNav.includes('<ul>') && tocNav.includes('<ul>\n<li><a href="#third-level"'),
+    /<ul>\s*<li><a href="#third-level"/.test(tocNav),
     'the nested list should pass through untouched',
 )
 
@@ -159,7 +159,7 @@ check(
 check(
     'tables: wrapped at build',
     countOf(/<table/g) > 0 && countOf(/<div class="jaamd-table-wrapper">\s*<table/g) === countOf(/<table/g),
-    'the table wrapper plugin did not run; check the hast/rehype registration in index.ts',
+    'the table wrapper plugin did not run; check the hast/rehype registration in src/processors.ts',
 )
 
 check(
@@ -213,13 +213,8 @@ check(
     'Shiki did not highlight; check shikiConfig merging',
 )
 
-check(
-    'stylesheet linked',
-    /<link[^>]+rel="stylesheet"/.test(html),
-    'no stylesheet reached the page; the CSS import chain is broken',
-)
-
-check('markdown styles shipped', css.includes('--jaamd-'), 'markdown.css did not reach the linked stylesheets')
+// The CSS is read from the page's links only: none linked, none found.
+check('markdown styles shipped', css.includes('--jaamd-'), 'styles.css did not reach the linked stylesheets')
 
 // Per-element sizes are opt-in fallbacks: a minifier dropping them goes
 // unnoticed until someone sets one.
