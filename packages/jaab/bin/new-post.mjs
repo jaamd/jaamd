@@ -1,6 +1,6 @@
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
-import { languageDirectory } from '@jaamd/site/disk.mjs'
+import { isHidden, languageDirectory } from '@jaamd/site/disk.mjs'
 import { isLocale } from '@jaamd/site/locale-codes.mjs'
 import { slug } from 'github-slugger'
 
@@ -60,10 +60,44 @@ export function localDay(date) {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
+// As `postSlug` in src/model/posts.ts reads a file name: a date before it is not part of the url.
+const DATE_PREFIX = /^\d{4}-\d{2}-\d{2}-(.+)$/
+
+/** The entry of `dir` already served at the slug `name`: a post's file, or
+ *  the directory of its `index.md`, with or without a date. */
+function takenBy(dir, name) {
+    if (!existsSync(dir)) {
+        return undefined
+    }
+
+    return readdirSync(dir, { withFileTypes: true }).find((entry) => {
+        if (isHidden(entry.name)) {
+            return false
+        }
+
+        const isPost = entry.isDirectory() ? existsSync(join(dir, entry.name, 'index.md')) : entry.name.endsWith('.md')
+        if (!isPost) {
+            return false
+        }
+
+        const bare = entry.name.replace(/\.md$/, '')
+        const undated = DATE_PREFIX.exec(bare)?.[1] ?? bare
+        return slug(undated) === name
+    })
+}
+
 /** The new post's file and its text, dated `today`. */
 export function newPost({ title, dir, lang = null, blogDir }, cwd, today) {
     const name = slug(title)
     const parent = languageDirectory(join(cwd, blogDir), lang, { shownDir: blogDir, what: 'post' })
+
+    // Two posts on one url stop the build: say so before writing the second.
+    const taken = takenBy(parent, name)
+    if (taken) {
+        const shown = relative(cwd, join(parent, taken.name))
+        throw new Error(`${shown} has that url already. Pick another title, or edit that post.`)
+    }
+
     const file = join(parent, dir ? join(name, 'index.md') : `${name}.md`)
     const day = localDay(today)
     // JSON is YAML too: the title keeps its quotes and colons.

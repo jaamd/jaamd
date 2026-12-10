@@ -33,6 +33,27 @@ test('an existing post is left alone', () => {
     }, /blog\/twice\.md already exists/)
 })
 
+// The build would stop on two posts served at one url.
+test('a title whose url a post already has is refused, dated or in a directory', () => {
+    const blogDir = join('taken', 'blog')
+    mkdirSync(join(cwd, blogDir, 'photos'), { recursive: true })
+    writeFileSync(join(cwd, blogDir, '2026-11-23-oxlint.md'), '')
+    writeFileSync(join(cwd, blogDir, 'photos', 'index.md'), '')
+    mkdirSync(join(cwd, blogDir, 'notes'))
+
+    assert.throws(() => {
+        return newPost(parseArgs(['new', 'Oxlint', '--blog-dir', blogDir]), cwd, TODAY)
+    }, /taken\/blog\/2026-11-23-oxlint\.md has that url already/)
+    assert.throws(() => {
+        return newPost(parseArgs(['new', 'Photos', '--blog-dir', blogDir]), cwd, TODAY)
+    }, /taken\/blog\/photos has that url already/)
+    // A directory without an index.md holds posts of its own: it is no post.
+    assert.equal(
+        newPost(parseArgs(['new', 'Notes', '--blog-dir', blogDir]), cwd, TODAY).file,
+        join(cwd, blogDir, 'notes.md'),
+    )
+})
+
 test('without a title, or with two, it says how to call it', () => {
     assert.match(parseArgs(['new']).error, /^Usage: jaab new/)
     assert.match(parseArgs(['publish']).error, /^Usage: jaab new/)
