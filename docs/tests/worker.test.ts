@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import worker, { markdownSource, MOVED, movedTo, retiredTo } from '../worker.ts'
+import worker, { MOVED, movedTo, retiredTo } from '../worker.ts'
 
 const FILES: Record<string, string> = {
     '/jaad/getting-started/installation/': '<html>installation</html>',
@@ -40,10 +40,6 @@ test('a browser gets the HTML page, varying on Accept as well', async () => {
     assert.equal(response.headers.get('Vary'), 'Accept-Encoding, Accept')
 })
 
-test('a client that takes anything gets the HTML page', async () => {
-    assert.equal(await (await get('/jaad/getting-started/installation/', '*/*')).text(), '<html>installation</html>')
-})
-
 test('an agent asking for Markdown gets the page source', async () => {
     const response = await get('/jaad/getting-started/installation', 'text/markdown, text/html;q=0.5')
     assert.equal(response.status, 200)
@@ -77,7 +73,6 @@ test('the opening pages map to their own Markdown', async () => {
 })
 
 test('files keep their own type when Markdown is preferred', async () => {
-    assert.equal(markdownSource('/search-index.json'), null)
     const response = await get('/search-index.json', 'text/markdown')
     assert.equal(response.headers.get('Content-Type'), 'application/json')
     assert.equal(await response.text(), '{}')

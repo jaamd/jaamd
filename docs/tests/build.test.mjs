@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { brokenLinks, readBuilt, walk } from '../../tests/dist.mjs'
-import { MARKDOWN_SOURCES, MOVED } from '../worker.ts'
+import { MARKDOWN_SOURCES, MOVED, RETIRED } from '../worker.ts'
 
 const DIST = fileURLToPath(new URL('../dist', import.meta.url))
 const PACKAGES = fileURLToPath(new URL('../../packages', import.meta.url))
@@ -72,9 +72,19 @@ test('every moved page has a built target', () => {
     assert.deepEqual(missing, [])
 })
 
+// The Worker answers these paths with a redirect: a page built there would never be seen.
+test('no page is built where the Worker redirects away', () => {
+    const shadowed = [...Object.keys(MOVED), ...RETIRED].filter((path) => {
+        return existsSync(join(DIST, path, 'index.html'))
+    })
+    assert.deepEqual(shadowed, [])
+})
+
 test('the header holds the J mark, leading to jaamd.org, and no text links', () => {
     const header = page('index.html').match(/<header[\s\S]*?<\/header>/)[0]
-    assert.match(header, /<a href="https:\/\/jaamd\.org"[^>]*class="site-brand-link">\s*<img src="\/mark\.svg"/)
+    const brand = header.match(/<a [^>]*class="site-brand-link"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? ''
+    assert.match(brand, /href="https:\/\/jaamd\.org"/)
+    assert.match(brand, /<img src="\/mark\.svg"/)
     assert.doesNotMatch(header, /site-nav-link/)
 })
 
