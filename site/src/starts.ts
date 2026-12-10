@@ -45,8 +45,18 @@ import MarkdownContent from '@jaamd/astro/components'
 
 const DOCUMENTATION = 'Documentation'
 
-/** The directories match each template's default in `@jaamd/create`. */
+/** JAAMD in an existing Astro site first; then the sites `@jaamd/create` starts,
+ *  whose directories match each template's default. */
 export const STARTS: Start[] = [
+    {
+        id: 'astro',
+        label: 'My Astro site',
+        name: '@jaamd/astro',
+        what: 'JAAMD as an Astro integration, with a component to wrap the markdown of the site you already have.',
+        link: { label: DOCUMENTATION, href: 'https://docs.jaamd.org/jaamd' },
+        commands: byPackageManager(astroAddCommand),
+        snippet: ASTRO_SNIPPET,
+    },
     {
         id: 'docs',
         label: 'Docs',
@@ -79,15 +89,6 @@ export const STARTS: Start[] = [
             return createCommand(pm, 'docs-blog', 'my-site')
         }),
         shots: [JAAD_DOCS, { src: jaabPost, alt: 'A JAAB post in Catppuccin Mocha' }],
-    },
-    {
-        id: 'astro',
-        label: 'My Astro site',
-        name: '@jaamd/astro',
-        what: 'JAAMD as an Astro integration, with a component to wrap the markdown of the site you already have.',
-        link: { label: DOCUMENTATION, href: 'https://docs.jaamd.org/jaamd' },
-        commands: byPackageManager(astroAddCommand),
-        snippet: ASTRO_SNIPPET,
     },
 ]
 

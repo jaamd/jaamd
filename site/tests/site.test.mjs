@@ -103,14 +103,14 @@ test('each thing to build starts with one command, for npm and for pnpm', () => 
     })
 
     assert.deepEqual(commands, [
+        'npx astro add @jaamd/astro',
+        'pnpm astro add @jaamd/astro',
         'npm create @jaamd@latest my-docs -- --template docs',
         'pnpm create @jaamd my-docs --template docs',
         'npm create @jaamd@latest my-blog -- --template blog',
         'pnpm create @jaamd my-blog --template blog',
         'npm create @jaamd@latest my-site -- --template docs-blog',
         'pnpm create @jaamd my-site --template docs-blog',
-        'npx astro add @jaamd/astro',
-        'pnpm astro add @jaamd/astro',
     ])
 })
 
@@ -157,7 +157,7 @@ test('without scripts, the editor shows the pane its pressed button names', () =
     assert.deepEqual(pressed, [shown])
 })
 
-test('without scripts, the docs show first and the other choices are hidden', () => {
+test('without scripts, the Astro integration shows first and the other choices are hidden', () => {
     const start = startSection()
     const selected = [...start.matchAll(/id="start-tab-([^"]+)"[^>]*aria-selected="true"/g)].map((match) => {
         return match[1]
@@ -166,7 +166,7 @@ test('without scripts, the docs show first and the other choices are hidden', ()
         return match[0]
     })
 
-    assert.deepEqual(selected, ['docs'])
+    assert.deepEqual(selected, ['astro'])
     assert.equal(panels.length, 4)
     assert.doesNotMatch(panels[0], /\shidden/)
     for (const panel of panels.slice(1)) {
