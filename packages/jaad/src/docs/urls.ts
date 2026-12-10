@@ -1,35 +1,18 @@
-import { localisedPath } from '@jaamd/site/locales.ts'
-import { normaliseBasePath, withDeploymentBase } from '@jaamd/site/urls.ts'
+import { mountFileHref, mountPageHref, type MountUrlOptions } from '@jaamd/site/urls.ts'
 
-export interface DocsUrlOptions {
+export interface DocsUrlOptions extends MountUrlOptions {
     /** routeBase, normalised here: empty at the application root. */
     docsBase: string
-    /** Astro's deployment base. */
-    deploymentBase?: string | undefined
-    /** Locale of the page, when the docs are localised. */
-    locale?: string | undefined
-    /** The one locale that owns the unprefixed urls. */
-    defaultLocale?: string | undefined
-    /** Page urls end with a slash, as Astro builds them. */
-    trailingSlash?: boolean | undefined
 }
 
 /** Public href for a documentation page. Empty slug means the opening page. */
 export function docsPageHref(slug: string, urls: DocsUrlOptions): string {
-    const mount = normaliseBasePath(urls.docsBase)
-    const path = localisedPath(slug, urls.locale, urls.defaultLocale)
-    const slash = urls.trailingSlash ? '/' : ''
-
-    // An empty path is the mount itself, or the site root.
-    const href = path ? `${mount}/${path}${slash}` : mount ? `${mount}${slash}` : '/'
-    return withDeploymentBase(href, urls.deploymentBase ?? '')
+    return mountPageHref(urls.docsBase, slug, urls)
 }
 
 /** Public href for a file below the docs mount, such as `search-index.json`. */
 export function docsFileHref(file: string, urls: DocsUrlOptions): string {
-    const mount = normaliseBasePath(urls.docsBase)
-    const path = localisedPath(file, urls.locale, urls.defaultLocale)
-    return withDeploymentBase(`${mount}/${path}`, urls.deploymentBase ?? '')
+    return mountFileHref(urls.docsBase, file, urls)
 }
 
 /** Raw Markdown keeps the page's named slug, including for the opener. */
