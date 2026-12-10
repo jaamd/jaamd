@@ -1,6 +1,9 @@
 ---
 import type { DocsNavEntry, DocsNavGroup } from '../navigation.ts'
-import { slugToTitle } from '../model/ids.ts'
+import config from 'virtual:jaad/config'
+import { holdsCurrentPage } from '../navigation.ts'
+import DocsNavChevron from './DocsNavChevron.astro'
+import DocsNavEntries from './DocsNavEntries.astro'
 
 interface Props {
     groups: DocsNavGroup[]
@@ -12,48 +15,38 @@ const { groups } = Astro.props
 const loose = groups.filter((group): group is DocsNavEntry => {
     return group.type !== 'section'
 })
-const blocks = [
-    ...(loose.length > 0 ? [{ entries: loose, label: null }] : []),
-    ...groups.flatMap((group) => {
-        return group.type === 'section' ? [{ entries: group.entries, label: group.label }] : []
-    }),
-]
+const sections = groups.filter((group): group is Extract<DocsNavGroup, { type: 'section' }> => {
+    return group.type === 'section'
+})
+
+const collapsible = config.docs.collapsibleSidebar
+// The top level folds: the sections, or the chapters when there are none.
+const foldSections = collapsible && sections.length > 0
+const foldChapters = collapsible && sections.length === 0
 ---
 
-{blocks.map(({ entries, label }) => (
-    <div class:list={[label && 'docs-sidebar-section']}>
-        {label && <p class="docs-sidebar-section-title">{label}</p>}
-        <ul class="docs-sidebar-list">
-            {entries.map((entry) =>
-                entry.type === 'page' ? (
-                    <li>
-                        <a
-                            href={entry.item.href}
-                            class="docs-sidebar-link"
-                            aria-current={entry.item.isActive ? 'page' : undefined}
-                        >
-                            {entry.item.title}
-                        </a>
-                    </li>
-                ) : (
-                    <li class="docs-sidebar-chapter">
-                        <p class="docs-sidebar-chapter-title">{slugToTitle(entry.chapter)}</p>
-                        <ul class="docs-sidebar-list">
-                            {entry.items.map((item) => (
-                                <li>
-                                    <a
-                                        href={item.href}
-                                        class="docs-sidebar-link"
-                                        aria-current={item.isActive ? 'page' : undefined}
-                                    >
-                                        {item.title}
-                                    </a>
-                                </li>
-                            ))}
-                        </ul>
-                    </li>
-                ),
-            )}
-        </ul>
+{loose.length > 0 && (
+    <div>
+        <DocsNavEntries entries={loose} {foldChapters} />
     </div>
-))}
+)}
+{sections.map((section) =>
+    foldSections ? (
+        <details
+            class="docs-sidebar-section docs-sidebar-group"
+            data-group={section.section}
+            open={holdsCurrentPage(section)}
+        >
+            <summary class="docs-sidebar-section-title docs-sidebar-summary">
+                {section.label}
+                <DocsNavChevron />
+            </summary>
+            <DocsNavEntries entries={section.entries} />
+        </details>
+    ) : (
+        <div class="docs-sidebar-section">
+            <p class="docs-sidebar-section-title">{section.label}</p>
+            <DocsNavEntries entries={section.entries} />
+        </div>
+    ),
+)}

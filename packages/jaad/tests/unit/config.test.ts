@@ -25,6 +25,11 @@ test('title is the only thing you must supply', () => {
     assert.deepEqual(config.social, {})
 })
 
+test('the sidebar folds only when asked', () => {
+    assert.equal(bare().docs.collapsibleSidebar, false)
+    assert.equal(bare({ collapsibleSidebar: true }).docs.collapsibleSidebar, true)
+})
+
 test('the default author must be in authors', () => {
     assert.throws(() => {
         return bare({ author: 'ada' })

@@ -17,6 +17,22 @@ export interface DocsNavigation {
     nextPage: DocsNavItem | null
 }
 
+/** The pages of an entry: the page itself, or a chapter's pages. */
+function entryItems(entry: DocsNavEntry): DocsNavItem[] {
+    return entry.type === 'page' ? [entry.item] : entry.items
+}
+
+/** Whether the page being read is in `group`: the group a folding sidebar opens. */
+export function holdsCurrentPage(group: DocsNavGroup): boolean {
+    const entries = group.type === 'section' ? group.entries : [group]
+
+    return entries.some((entry) => {
+        return entryItems(entry).some((item) => {
+            return item.isActive
+        })
+    })
+}
+
 /** Each chapter sits where its first page does. */
 function groupByChapter(items: DocsNavItem[]): DocsNavEntry[] {
     const chapters = new Map<string, DocsNavItem[]>()

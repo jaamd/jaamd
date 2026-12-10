@@ -1,0 +1,15 @@
+---
+import type { DocsNavItem } from '../types.ts'
+
+interface Props {
+    item: DocsNavItem
+}
+
+const { item } = Astro.props
+---
+
+<li>
+    <a href={item.href} class="docs-sidebar-link" aria-current={item.isActive ? 'page' : undefined}>
+        {item.title}
+    </a>
+</li>
