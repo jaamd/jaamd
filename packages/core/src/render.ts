@@ -60,7 +60,7 @@ export function readAlertMarker<Node extends InlineNode>(
     const found = { type: type.toLowerCase(), title: match[2], first, second }
 
     const afterMarker = first.value.slice(match[0].length)
-    const lineEnd = /^[ \t]*\n/.exec(afterMarker)
+    const lineEnd = /^[ \t]*\r?\n/.exec(afterMarker)
     if (lineEnd) {
         return { ...found, rest: afterMarker.slice(lineEnd[0].length), dropsBreak: false, emptiesParagraph: false }
     }

@@ -142,6 +142,13 @@ for (const [name, render] of Object.entries(processors)) {
             assert.doesNotMatch(html, /\[!WARNING\]/)
         })
 
+        // A file saved on Windows, or checked out there with core.autocrlf.
+        test('alert in a file with CRLF line endings', async () => {
+            const html = await render({}, '> [!NOTE]\r\n> Body.\r\n')
+            assert.match(html, /<div class="markdown-alert markdown-alert-note" dir="auto">/)
+            assert.doesNotMatch(html, /\[!NOTE\]/)
+        })
+
         test('code tabs', async () => {
             const html = await render()
             assert.match(html, /<div class="jaamd-code-tabs" id="jaamd-tabs-[a-z0-9]+"/)
