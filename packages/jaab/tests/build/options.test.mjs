@@ -32,6 +32,14 @@ describe('feed', () => {
         assert.doesNotMatch(feed, /&lt;h1/)
     })
 
+    // The feed reads each creator back as XML: an entity it does not decode would show as written.
+    test("an author's name reads in the feed as written", async () => {
+        const feed = (await blog({ authors: { conan: { name: "Conan O'Brien & <Co>" } }, author: 'conan' })).read(
+            'rss.xml',
+        )
+        assert.match(feed, /<dc:creator>Conan O&apos;Brien &amp; &lt;Co&gt;<\/dc:creator>/)
+    })
+
     test('false leaves it out, and its links with it', async () => {
         const site = await blog({ feed: false })
         assert.equal(site.files.includes('/rss.xml'), false)

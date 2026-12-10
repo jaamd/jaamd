@@ -121,11 +121,14 @@ const DUBLIN_CORE = 'http://purl.org/dc/elements/1.1/'
 const ATOM = 'http://www.w3.org/2005/Atom'
 
 /** A post's authors as the feed names them: RSS's own `<author>` is an email
- *  address, so each is a Dublin Core `<dc:creator>`, as feeds commonly write it. */
+ *  address, so each is a Dublin Core `<dc:creator>`, as feeds commonly write it.
+ *  Only `&` and `<` are escaped: @astrojs/rss parses this back as XML, which
+ *  leaves the `&#39;` of escapeHtml undecoded, to be escaped a second time. */
 function creators(post: BlogPost): string {
     return post.authors
         .map((author) => {
-            return `<dc:creator>${escapeHtml(author.name)}</dc:creator>`
+            const name = author.name.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+            return `<dc:creator>${name}</dc:creator>`
         })
         .join('')
 }
