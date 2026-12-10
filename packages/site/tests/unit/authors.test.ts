@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { absoluteAuthorUrl, assertDefaultAuthor, authorHref, pageAuthors, resolveAuthors } from '../../src/authors.ts'
+import {
+    absoluteAuthorUrl,
+    assertDefaultAuthor,
+    authorHref,
+    authorShape,
+    pageAuthors,
+    resolveAuthors,
+} from '../../src/authors.ts'
 
 const PEOPLE = {
     ada: { name: 'Ada Lovelace', url: 'https://ada.example' },
@@ -51,4 +58,19 @@ test("a root-relative url follows the deployment base; metadata's is absolute", 
         'https://ada.example',
     )
     assert.equal(authorHref({ name: 'Grace', url: null }, '/'), null)
+})
+
+// A contributor writes the frontmatter: the browser would run what it reads as `javascript:`.
+test('an author url that a browser reads as script is refused, however it is padded', () => {
+    const accepts = (url: string) => {
+        return authorShape.safeParse({ name: 'X', url }).success
+    }
+
+    assert.equal(accepts('/charles/'), true)
+    assert.equal(accepts('mailto:x@example.dev'), true)
+    assert.equal(accepts('javascript:alert(1)'), false)
+    assert.equal(accepts(' javascript:alert(1)'), false)
+    assert.equal(accepts('\u0001javascript:alert(1)'), false)
+    assert.equal(accepts('java\tscript:alert(1)'), false)
+    assert.equal(accepts('java\nscript:alert(1)'), false)
 })

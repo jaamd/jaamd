@@ -17,7 +17,9 @@ export function publicUrl(field: string, example: string) {
 export function linkHref(field: string) {
     return z.string().refine(
         (v) => {
-            return !/^[a-z][a-z\d+.-]*:/i.test(v) || /^(https?|mailto|tel):/i.test(v)
+            // A browser drops leading spaces and controls, and tabs and newlines anywhere: drop them all.
+            const url = v.replace(/[\p{Cc}\s]/gu, '')
+            return !/^[a-z][a-z\d+.-]*:/i.test(url) || /^(https?|mailto|tel):/i.test(url)
         },
         {
             message: `${field} must be a path or an http(s), mailto or tel URL`,
