@@ -22,8 +22,6 @@ export interface DocsPageData {
     order?: number
     keywords: string[]
     authors?: AuthorsField
-    /** The older single name; `authors` is the field to write. */
-    author?: string
     ogImage?: string | false
     lastUpdated?: Date
 }

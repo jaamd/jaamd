@@ -24,11 +24,8 @@ test('a key is its person, any other string a name, an object as written', () =>
     assert.deepEqual(resolveAuthors(undefined, PEOPLE), [])
 })
 
-test("a page's authors, else its older author, else the default", () => {
-    assert.deepEqual(pageAuthors({ authors: ['ada'], author: 'Mary' }, PEOPLE, 'grace'), [
-        { name: 'Ada Lovelace', url: 'https://ada.example' },
-    ])
-    assert.deepEqual(pageAuthors({ author: 'ada' }, PEOPLE, 'grace'), [
+test("a page's authors, else the default", () => {
+    assert.deepEqual(pageAuthors({ authors: ['ada'] }, PEOPLE, 'grace'), [
         { name: 'Ada Lovelace', url: 'https://ada.example' },
     ])
     assert.deepEqual(pageAuthors({}, PEOPLE, 'grace'), [{ name: 'Grace Hopper', url: null }])
