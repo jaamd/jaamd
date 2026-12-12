@@ -129,7 +129,9 @@ test('the docs templates install Astro and JAAD only', () => {
 // forgets them, and everything fails once published.
 test('the published scaffolder carries its templates', () => {
     const output = run('npm', ['pack', '--dry-run', '--json'], CREATE_PKG)
-    const packed = JSON.parse(output)[0].files.map((entry) => {
+    // npm 11 prints an array of tarballs, npm 12 an object keyed by package name.
+    const [tarball] = Object.values(JSON.parse(output))
+    const packed = tarball.files.map((entry) => {
         return entry.path
     })
 
