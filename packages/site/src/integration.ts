@@ -187,8 +187,8 @@ function siteLocales(contributions: Map<string, SiteContribution>): Locale[] {
     return [...byCode.values()]
 }
 
-/** The site's own llms files, when no single package serves them, and the
- *  404 of the package at the root, each unless the project has its own. */
+/** The site's own llms files, when no single package serves them, and a
+ *  package's 404 (see `notFoundPage`), each unless the project has its own. */
 function injectRootFiles({ config: astroConfig, injectRoute, logger }: SetupParams, members: SiteMember[]): void {
     if (rootLlmsServer(members) === 'site') {
         const own = ROOT_LLMS_FILES.flatMap((file) => {

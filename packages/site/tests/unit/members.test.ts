@@ -114,10 +114,18 @@ test('the root llms files are the only writer at the root, the site otherwise', 
     assert.equal(rootLlmsServer([member({ llms: null })]), null)
 })
 
-test('the 404 comes with the package mounted at the root', () => {
+test('the 404 comes with the package mounted at the root, else with any package that has one', () => {
     assert.equal(notFoundPage([member()]), '/404.astro')
-    assert.equal(notFoundPage([member({ base: '/docs' })]), null)
-    assert.equal(notFoundPage([member({ base: '/docs' }), member({ package: '@jaamd/jaab' })]), '/404.astro')
+    assert.equal(notFoundPage([member({ base: '/docs' })]), '/404.astro')
+    assert.equal(
+        notFoundPage([member({ base: '/docs', notFound: '/docs-404.astro' }), member({ package: '@jaamd/jaab' })]),
+        '/404.astro',
+    )
+    assert.equal(
+        notFoundPage([member({ base: '/docs' }), member({ package: '@jaamd/jaab', notFound: null })]),
+        '/404.astro',
+    )
+    assert.equal(notFoundPage([member({ base: '/docs', notFound: null })]), null)
 })
 
 test('a project page on the route of a package is a clash, any other route is not', () => {

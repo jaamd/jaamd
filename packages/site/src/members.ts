@@ -208,11 +208,19 @@ export function rootLlmsServer(members: SiteMember[]): SiteMember | 'site' | nul
     return 'site'
 }
 
-/** The 404 of the package mounted at the root; elsewhere the project has
- *  pages of its own, and its own 404 with them. */
+/** The 404 of the package mounted at the root, else of the first package
+ *  that has one: a project with pages of its own and no 404 still gets a
+ *  themed one. A 404 of the project's own wins over both. */
 export function notFoundPage(members: SiteMember[]): string | null {
     const atRoot = members.find((member) => {
         return member.base === ''
     })
-    return atRoot?.notFound ?? null
+    if (atRoot?.notFound) {
+        return atRoot.notFound
+    }
+
+    const withPage = members.find((member) => {
+        return member.notFound !== null
+    })
+    return withPage?.notFound ?? null
 }
