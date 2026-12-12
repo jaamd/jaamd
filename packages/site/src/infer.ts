@@ -54,6 +54,7 @@ function ciBranch(env: NodeJS.ProcessEnv): string | null {
         githubBranch,
         env.CI_COMMIT_BRANCH, // GitLab CI
         env.CF_PAGES_BRANCH, // Cloudflare Pages
+        env.WORKERS_CI_BRANCH, // Cloudflare Workers Builds
         env.VERCEL_GIT_COMMIT_REF, // Vercel
         env.BRANCH, // Netlify
     ]

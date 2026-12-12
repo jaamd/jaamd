@@ -20,8 +20,9 @@ self-hosted forge counts when its host starts with the forge's name, as
 `gitlab.example.dev`.
 
 In CI, where the checkout is often detached, the branch is the one GitHub
-Actions, GitLab CI, Cloudflare Pages, Vercel or Netlify names. When neither the
-remote nor the branch can be found, the link is left out.
+Actions, GitLab CI, Cloudflare Pages, Cloudflare Workers Builds, Vercel or
+Netlify names. When neither the remote nor the branch can be found, the link is
+left out.
 
 ### Another forge, or another branch
 

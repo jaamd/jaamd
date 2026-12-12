@@ -91,6 +91,7 @@ test('a detached checkout takes the branch CI names, never "HEAD"', () => {
         assert.equal(inferRepo(dir, { GITHUB_REF_TYPE: 'branch', GITHUB_REF_NAME: 'docs' })?.branch, 'docs')
         assert.equal(inferRepo(dir, { GITHUB_REF_TYPE: 'tag', GITHUB_REF_NAME: 'v1.0.0' })?.branch, null)
         assert.equal(inferRepo(dir, { CF_PAGES_BRANCH: 'preview' })?.branch, 'preview')
+        assert.equal(inferRepo(dir, { WORKERS_CI_BRANCH: 'main' })?.branch, 'main')
     } finally {
         rmSync(dir, { recursive: true, force: true })
     }
