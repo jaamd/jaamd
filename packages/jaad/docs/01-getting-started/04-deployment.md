@@ -1,5 +1,5 @@
 ---
-description: Build JAAD as a static site and publish it on GitHub Pages or any static host.
+description: Build JAAD as a static site and publish it on GitHub Pages, Cloudflare Workers or any static host.
 ---
 
 # Deployment
@@ -66,6 +66,34 @@ jobs:
             - id: deployment
               uses: actions/deploy-pages@v5
 ```
+
+## Cloudflare Workers
+
+A Worker that serves only static assets runs no code, so its requests are free
+and unlimited. Add a `wrangler.jsonc` next to `package.json`:
+
+```jsonc
+{
+    "name": "my-project",
+    "compatibility_date": "2026-12-01",
+    // not_found_handling serves the site's 404 page for missing pages.
+    "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+    // A custom domain of your Cloudflare zone, optional.
+    "routes": [{ "pattern": "docs.example.dev", "custom_domain": true }],
+}
+```
+
+Without `main` the Worker has no script: it only serves the files in `dist/`.
+
+To deploy on every push, import the repository in **Workers & Pages › Create**
+and let Workers Builds build it:
+
+- **Build command:** `npm run build`;
+- **Deploy command:** `npx wrangler deploy`;
+- **Root directory:** the project's folder, when it lives in a monorepo. Add
+  build watch paths so a change elsewhere doesn't rebuild it.
+
+The Worker's name in the dashboard must match `name` in `wrangler.jsonc`.
 
 ## Other hosts
 
