@@ -223,7 +223,7 @@ describe('docs below a landing page, at a deployment base, with a pinned appeara
         assert.ok(site.pages.includes('/docs/getting-started/index.html'), 'pages not remounted')
         assert.ok(site.pages.includes('/docs/guides/deep-dive/index.html'))
         assert.ok(site.pages.includes('/docs/index.html'), 'no index at the nested docs root')
-        assert.ok(!site.pages.includes('/404.html'), "JAAD still owns the site's global 404 when docs are nested")
+        assert.match(site.read('404.html'), /site-not-found/, 'nested docs left the site without a 404')
         assert.match(site.read('docs/index.html'), /docs-sidebar-left/, 'the nested page is not the docs index')
 
         const page = site.read('docs/guides/deep-dive/index.html')

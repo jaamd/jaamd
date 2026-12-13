@@ -83,7 +83,8 @@ describe('docs and another package on one site', () => {
         const sitemap = read(root, 'sitemap-0.xml')
         assert.match(sitemap, /https:\/\/example\.dev\/docs\//)
         assert.match(sitemap, /https:\/\/example\.dev\/notes\//)
-        assert.ok(!existsSync(join(root, 'dist/404.html')), 'a 404 without a package at the root')
+        // No package at the root and no 404 of the project's own: the docs lend theirs.
+        assert.match(read(root, '404.html'), /site-not-found/, 'no 404 without a package at the root')
     })
 
     test('docs at the root give the site their llms files, and keep their 404', async () => {
