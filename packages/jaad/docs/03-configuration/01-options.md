@@ -36,23 +36,24 @@ export default defineJaadConfig({
 `site.config.ts`, shared by both: see
 [Docs and a blog](https://docs.jaamd.org/jaab/getting-started/installation#docs-and-a-blog).
 
-| Option                             | Type               | Default         | What it does                          |
-| ---------------------------------- | ------------------ | --------------- | ------------------------------------- |
-| [`title`](02-title.md)             | `string`           | required        | The site name                         |
-| [`description`](03-description.md) | `string`           | `package.json`  | The site description                  |
-| [`lang`](04-lang.md)               | `string`           | `"en"`          | The language, the default one if many |
-| [`logo`](05-logo.md)               | `string`           | none            | An image in place of the site name    |
-| [`homeLink`](06-homeLink.md)       | `string`           | `"/"`           | Where the site name leads             |
-| [`nav`](14-nav.md)                 | `object[]`         | `[]`            | Text links in the header              |
-| [`social`](15-social.md)           | `object`           | from git        | Icon links in the header              |
-| [`footer`](16-footer.md)           | `string \| false`  | credit, `:feed` | The footer                            |
-| [`authors`](18-authors.md)         | `object`           | `{}`            | The people who write the site         |
-| [`head`](20-head.md)               | `object[]`         | `[]`            | Extra tags in `<head>`                |
-| [`ogImage`](21-ogImage.md)         | `string \| false`  | detected        | The social image                      |
-| [`theme`](23-theme.md)             | `string \| object` | `"default"`     | The colours of the interface and code |
-| [`appearance`](24-appearance.md)   | `string`           | `"auto"`        | Light, dark, or the reader's choice   |
-| [`tailwind`](25-tailwind.md)       | `boolean`          | `false`         | Tailwind in your pages and styles     |
-| [`ui`](26-ui.md)                   | `object`           | `{}`            | The interface strings, per language   |
+| Option                                                  | Type               | Default         | What it does                          |
+| ------------------------------------------------------- | ------------------ | --------------- | ------------------------------------- |
+| [`title`](02-title.md)                                  | `string`           | required        | The site name                         |
+| [`description`](03-description.md)                      | `string`           | `package.json`  | The site description                  |
+| [`lang`](04-lang.md)                                    | `string`           | `"en"`          | The language, the default one if many |
+| [`logo`](05-logo.md)                                    | `string`           | none            | An image in place of the site name    |
+| [`homeLink`](06-homeLink.md)                            | `string`           | `"/"`           | Where the site name leads             |
+| [`nav`](14-nav.md)                                      | `object[]`         | `[]`            | Text links in the header              |
+| [`social`](15-social.md)                                | `object`           | from git        | Icon links in the header              |
+| [`footer`](16-footer.md)                                | `string \| false`  | credit, `:feed` | The footer                            |
+| [`authors`](18-authors.md)                              | `object`           | `{}`            | The people who write the site         |
+| [`head`](20-head.md)                                    | `object[]`         | `[]`            | Extra tags in `<head>`                |
+| [`ogImage`](21-ogImage.md)                              | `string \| false`  | detected        | The social image                      |
+| [`ogImageRenderer`](21-ogImage.md#a-card-for-each-page) | `string`           | none            | A card drawn for each page            |
+| [`theme`](23-theme.md)                                  | `string \| object` | `"default"`     | The colours of the interface and code |
+| [`appearance`](24-appearance.md)                        | `string`           | `"auto"`        | Light, dark, or the reader's choice   |
+| [`tailwind`](25-tailwind.md)                            | `boolean`          | `false`         | Tailwind in your pages and styles     |
+| [`ui`](26-ui.md)                                        | `object`           | `{}`            | The interface strings, per language   |
 
 ## Astro options
 

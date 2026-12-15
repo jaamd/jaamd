@@ -154,6 +154,14 @@ test('technical routes stay inside the documentation mount', () => {
     )
 })
 
+test('a site with an ogImageRenderer gets a card next to each page Markdown', () => {
+    const patterns = getInjectedRoutes('/docs', [], true, true, true).map(([pattern]) => {
+        return pattern
+    })
+
+    assert.deepEqual(patterns.slice(-3), ['/docs/[...slug]', '/docs/[...slug].md', '/docs/[...slug].png'])
+})
+
 test('at the root, the site may serve the llms files in place of the docs', () => {
     assert.deepEqual(
         getInjectedRoutes('', ['it'], true, false).map(([pattern]) => {

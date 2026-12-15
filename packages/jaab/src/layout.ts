@@ -6,13 +6,14 @@ import type { StructuredDataProps } from '@jaamd/site/structured-data.ts'
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js'
 import { fill } from '@jaamd/site/helpers.ts'
 import { hreflangLinks, type LocaleAlternate } from '@jaamd/site/locales.ts'
+import { cardImageSize } from '@jaamd/site/og-image.ts'
 import { pageDescription, pageHeadings, renderedTitle, type PageHeading } from '@jaamd/site/rendered.ts'
 import { languageOf, ui } from '@jaamd/site/runtime.ts'
 import { render } from 'astro:content'
 import config from 'virtual:jaab/config'
 import { pageCount, pagePosts } from './model/posts.ts'
 import { getAlternates, getIntro, getPosts } from './posts.ts'
-import { blogUrls } from './runtime.ts'
+import { blogCardHref, blogUrls } from './runtime.ts'
 import { blogFileHref, blogPageHref, indexPageHref } from './urls.ts'
 
 export type { BlogPost } from './posts.ts'
@@ -93,6 +94,17 @@ const feedHref = (locale: string): string | null => {
     return config.blog.feed ? blogFileHref('rss.xml', blogUrls(locale)) : null
 }
 
+/** What every page of the index of `locale` says: `blog/index.md`'s title,
+ *  else "Blog", and its description. */
+export async function indexIntro(locale: string = config.defaultLocale) {
+    const intro = await getIntro(locale)
+    const introTitle = intro ? (intro.data.title ?? renderedTitle(intro.rendered)) : null
+    const heading = introTitle ?? ui(locale)('blog.label')
+    const description = intro?.data.description ?? pageDescription(intro?.rendered, heading) ?? undefined
+
+    return { intro, introTitle, heading, description }
+}
+
 /** Index page `page` of `locale`, counted from 1. */
 export async function indexPage(
     page: number,
@@ -105,15 +117,13 @@ export async function indexPage(
     const alternates = await getAlternates(null)
 
     // `blog/index.md` introduces the first page; the others carry its title only.
-    const intro = await getIntro(locale)
-    const introTitle = intro ? (intro.data.title ?? renderedTitle(intro.rendered)) : null
-    const heading = introTitle ?? t('blog.label')
+    const { intro, introTitle, heading, description } = await indexIntro(locale)
     const Content = intro && page === 1 ? (await render(intro as never)).Content : null
     const ownHeading = Content !== null && renderedTitle(intro?.rendered) !== null
 
     const pageLabel = fill(t('blog.page'), { page, pages })
     const title = page === 1 ? (introTitle ?? undefined) : `${heading} · ${pageLabel}`
-    const description = intro?.data.description ?? pageDescription(intro?.rendered, heading) ?? undefined
+    const card = blogCardHref('index', locale)
     // Each language's first page is the other's translation; a later page has none,
     // so its head names no alternates, while the switcher still leads to each index.
     const headAlternates = page === 1 ? alternates : []
@@ -135,7 +145,14 @@ export async function indexPage(
             ownHeading,
             indexHref: indexPageHref(1, urls),
             feedHref: feedHref(locale),
-            meta: { head: { ...documentText(title, description), ...languageMeta(locale, headAlternates) } },
+            meta: {
+                head: {
+                    ...documentText(title, description),
+                    ...languageMeta(locale, headAlternates),
+                    image: card,
+                    imageSize: cardImageSize(undefined, card),
+                },
+            },
         },
     }
 }
@@ -163,6 +180,10 @@ export async function postPage(post: BlogPost): Promise<BlogPage<BlogPostProps>>
         { name: post.title, url: absolute(post.href) },
     ]
 
+    // The post's own image, else its card when the site draws them, else the site's.
+    const card = blogCardHref(post.slug, locale)
+    const image = entry.data.ogImage ?? card
+
     const { Content } = await render(entry as never)
 
     return {
@@ -184,7 +205,8 @@ export async function postPage(post: BlogPost): Promise<BlogPage<BlogPostProps>>
                     ...languageMeta(locale, alternates),
                     keywords,
                     authors: post.authors,
-                    image: entry.data.ogImage,
+                    image,
+                    imageSize: cardImageSize(entry.data.ogImage, card),
                     modified: post.updated ?? undefined,
                     markdown: config.blog.llms ? post.markdownHref : undefined,
                     article: { published: post.date, tags: post.tags },
@@ -198,7 +220,7 @@ export async function postPage(post: BlogPost): Promise<BlogPage<BlogPostProps>>
                     authors: post.authors,
                     published: post.date,
                     modified: post.updated ?? undefined,
-                    image: entry.data.ogImage,
+                    image,
                 },
             },
         },

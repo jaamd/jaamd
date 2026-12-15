@@ -3,6 +3,7 @@
 import type { BlogUrlOptions } from './urls.ts'
 import { prefixedLocales } from '@jaamd/site/locales.ts'
 import config from 'virtual:jaab/config'
+import { blogImageHref } from './urls.ts'
 
 /** The codes of the blog's languages, read once: none for a blog in one. */
 export const BLOG_LOCALES: string[] = config.locales.map((locale) => {
@@ -32,4 +33,13 @@ export function blogUrls(locale: string = config.defaultLocale): BlogUrlOptions 
         defaultLocale: config.defaultLocale,
         trailingSlash: config.blog.trailingSlash,
     }
+}
+
+/** The card of a page of `locale`, a post's slug or `index`; none when the
+ *  site draws no cards. */
+export function blogCardHref(slug: string, locale: string = config.defaultLocale): string | undefined {
+    if (!config.ogImageRenderer) {
+        return undefined
+    }
+    return blogImageHref(slug, blogUrls(locale))
 }

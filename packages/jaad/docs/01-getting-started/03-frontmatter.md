@@ -91,7 +91,8 @@ chapter and body. They are metadata, not a visible list: JAAD renders nothing fo
 them, though a frame of your own can, through
 [`page.data`](../02-guides/05-advanced-layout.md).
 
-`ogImage` overrides the site's social image for one page, in Open Graph and in
+`ogImage` overrides the site's social image, or the page's card from
+[`ogImageRenderer`](../03-configuration/21-ogImage.md#a-card-for-each-page), for one page, in Open Graph and in
 structured data. It takes a public path or an absolute URL, and `false` removes
 the image from that page. Local paths need `site` to resolve, as elsewhere.
 

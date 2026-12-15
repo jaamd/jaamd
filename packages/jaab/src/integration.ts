@@ -69,6 +69,8 @@ interface RouteOptions {
     /** True when a language other than the default has posts below its code:
      *  its index and files need routes of their own. */
     prefixed: boolean
+    /** Each page's social card, for a site with an `ogImageRenderer`. */
+    ogImages?: boolean | undefined
 }
 
 /** The routes of the prefixed languages, each below its code: the posts
@@ -94,7 +96,7 @@ function localeRoutes(base: string, { llms, feed }: { llms: boolean; feed: boole
  *  false leaves the llms files out of a blog at the root, where the site
  *  serves its own; `feed` false leaves out `rss.xml`. */
 export function getInjectedRoutes(base: string, options: RouteOptions): [string, string][] {
-    const { llms, rootLlms, feed, prefixed } = options
+    const { llms, rootLlms, feed, prefixed, ogImages = false } = options
     const routes: [string, string][] = [
         [base, 'index.astro'],
         [`${base}/page/[page]`, 'index-page.astro'],
@@ -114,6 +116,9 @@ export function getInjectedRoutes(base: string, options: RouteOptions): [string,
     routes.push([`${base}/[...slug]`, 'post.astro'])
     if (llms) {
         routes.push([`${base}/[...slug].md`, 'post.md.ts'])
+    }
+    if (ogImages) {
+        routes.push([`${base}/[...slug].png`, 'post.png.ts'])
     }
 
     return routes
@@ -284,6 +289,7 @@ export function createJaabIntegration(options: JaabUserConfig, site: SiteIntegra
                     rootLlms: coordinator.servesRootLlms(member),
                     feed,
                     prefixed: postLocales.prefixed.length > 0,
+                    ogImages: Boolean(config.ogImageRenderer),
                 })
                 for (const [pattern, entrypoint] of routes) {
                     injectRoute({ pattern, entrypoint: routeEntrypoint(entrypoint), prerender: true })

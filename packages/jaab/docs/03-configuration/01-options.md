@@ -36,23 +36,24 @@ export default defineJaabConfig({
 These are JAAD's, documented with it. Beside JAAD, they go in `site.config.ts`,
 shared by both: see [Docs and a blog](../01-getting-started/01-installation.md#docs-and-a-blog).
 
-| Option                                                                 | What it does                               |
-| ---------------------------------------------------------------------- | ------------------------------------------ |
-| [`title`](../../../jaad/docs/03-configuration/02-title.md)             | The site name                              |
-| [`description`](../../../jaad/docs/03-configuration/03-description.md) | The site description                       |
-| [`lang`](../../../jaad/docs/03-configuration/04-lang.md)               | The language                               |
-| [`logo`](../../../jaad/docs/03-configuration/05-logo.md)               | An image in place of the site name         |
-| [`homeLink`](../../../jaad/docs/03-configuration/06-homeLink.md)       | Where the site name leads                  |
-| [`nav`](../../../jaad/docs/03-configuration/14-nav.md)                 | Text links in the header                   |
-| [`social`](../../../jaad/docs/03-configuration/15-social.md)           | Icon links in the header                   |
-| [`footer`](../../../jaad/docs/03-configuration/16-footer.md)           | The footer, with `:feed` for the feed link |
-| [`authors`](../../../jaad/docs/03-configuration/18-authors.md)         | The people who write the site              |
-| [`head`](../../../jaad/docs/03-configuration/20-head.md)               | Extra tags in `<head>`                     |
-| [`ogImage`](../../../jaad/docs/03-configuration/21-ogImage.md)         | The social image                           |
-| [`theme`](../../../jaad/docs/03-configuration/23-theme.md)             | The colours of the interface and code      |
-| [`appearance`](../../../jaad/docs/03-configuration/24-appearance.md)   | Light, dark, or the reader's choice        |
-| [`tailwind`](../../../jaad/docs/03-configuration/25-tailwind.md)       | Tailwind in your pages and styles          |
-| [`ui`](../../../jaad/docs/03-configuration/26-ui.md)                   | The interface strings, per language        |
+| Option                                                                                      | What it does                               |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| [`title`](../../../jaad/docs/03-configuration/02-title.md)                                  | The site name                              |
+| [`description`](../../../jaad/docs/03-configuration/03-description.md)                      | The site description                       |
+| [`lang`](../../../jaad/docs/03-configuration/04-lang.md)                                    | The language                               |
+| [`logo`](../../../jaad/docs/03-configuration/05-logo.md)                                    | An image in place of the site name         |
+| [`homeLink`](../../../jaad/docs/03-configuration/06-homeLink.md)                            | Where the site name leads                  |
+| [`nav`](../../../jaad/docs/03-configuration/14-nav.md)                                      | Text links in the header                   |
+| [`social`](../../../jaad/docs/03-configuration/15-social.md)                                | Icon links in the header                   |
+| [`footer`](../../../jaad/docs/03-configuration/16-footer.md)                                | The footer, with `:feed` for the feed link |
+| [`authors`](../../../jaad/docs/03-configuration/18-authors.md)                              | The people who write the site              |
+| [`head`](../../../jaad/docs/03-configuration/20-head.md)                                    | Extra tags in `<head>`                     |
+| [`ogImage`](../../../jaad/docs/03-configuration/21-ogImage.md)                              | The social image                           |
+| [`ogImageRenderer`](../../../jaad/docs/03-configuration/21-ogImage.md#a-card-for-each-page) | A card drawn for each post and the index   |
+| [`theme`](../../../jaad/docs/03-configuration/23-theme.md)                                  | The colours of the interface and code      |
+| [`appearance`](../../../jaad/docs/03-configuration/24-appearance.md)                        | Light, dark, or the reader's choice        |
+| [`tailwind`](../../../jaad/docs/03-configuration/25-tailwind.md)                            | Tailwind in your pages and styles          |
+| [`ui`](../../../jaad/docs/03-configuration/26-ui.md)                                        | The interface strings, per language        |
 
 ## Astro options
 

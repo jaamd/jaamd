@@ -21,3 +21,9 @@ export function blogFileHref(file: string, urls: BlogUrlOptions): string {
 export function indexPageHref(page: number, urls: BlogUrlOptions): string {
     return blogPageHref(page === 1 ? '' : `page/${page}`, urls)
 }
+
+/** A page's social card, next to its Markdown: a post's slug, or `index`.
+ *  Below the deployment base, as an `ogImage` is written: the metadata adds the base. */
+export function blogImageHref(slug: string, urls: BlogUrlOptions): string {
+    return blogFileHref(`${slug}.png`, { ...urls, deploymentBase: undefined })
+}

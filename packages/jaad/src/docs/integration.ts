@@ -164,12 +164,14 @@ export function findTrespasses(
 }
 
 /** `rootLlms` false leaves the default-language llms files out of a docs
- *  mount at the root, where the site serves its own. */
+ *  mount at the root, where the site serves its own; `ogImages` adds each
+ *  page's social card, for a site with an `ogImageRenderer`. */
 export function getInjectedRoutes(
     docsBase: string,
     locales: string[] = [],
     llms: boolean = true,
     rootLlms: boolean = true,
+    ogImages: boolean = false,
 ): [string, string][] {
     const llmsRoutes: [string, string][] =
         llms && (docsBase !== '' || rootLlms)
@@ -201,6 +203,7 @@ export function getInjectedRoutes(
         ...perLocale,
         [`${docsBase}/[...slug]`, 'docs-slug.astro'],
         [`${docsBase}/[...slug].md`, 'docs-slug.md.ts'],
+        ...(ogImages ? ([[`${docsBase}/[...slug].png`, 'docs-slug.png.ts']] as [string, string][]) : []),
     ]
 }
 
@@ -242,6 +245,7 @@ export function setupDocs(
         prefixedLocales(config.locales, config.defaultLocale),
         config.docs.llms,
         rootLlms,
+        Boolean(config.ogImageRenderer),
     )
     for (const [pattern, entrypoint] of routes) {
         injectRoute({

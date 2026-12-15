@@ -12,3 +12,10 @@ declare module 'virtual:jaamd/llms' {
     const sources: import('./llms-root.ts').LlmsSourceModule[]
     export default sources
 }
+
+// The project's `ogImageRenderer`; null without one.
+declare module 'virtual:jaamd/og-image-renderer' {
+    // oxlint-disable-next-line typescript/consistent-type-imports
+    const renderer: import('./og-image.ts').OgImageRenderer | null
+    export default renderer
+}

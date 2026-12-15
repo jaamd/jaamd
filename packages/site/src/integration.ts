@@ -8,7 +8,7 @@ import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sitemap from '@astrojs/sitemap'
 import jaamd from '@jaamd/astro'
-import { resolveSiteConfig, resolveStylesheets, shikiTheme } from './config.ts'
+import { resolveOgImageRenderer, resolveSiteConfig, resolveStylesheets, shikiTheme } from './config.ts'
 import { shellFonts } from './fonts.ts'
 import { inferRepo } from './infer.ts'
 import { defaultLocaleOf } from './locales.ts'
@@ -302,7 +302,12 @@ async function setupSite(
     updateConfig({
         vite: {
             plugins: [
-                siteVirtualPlugin(siteConfig, resolveStylesheets(options, paths), llms),
+                siteVirtualPlugin(
+                    siteConfig,
+                    resolveStylesheets(options, paths),
+                    llms,
+                    resolveOgImageRenderer(options, paths),
+                ),
                 ...(options.tailwind ? [loadTailwindPlugin(paths.root, astroConfig.vite.plugins)] : []),
             ],
             // Package .astro sources must reach the Astro compiler.

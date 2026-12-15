@@ -2,7 +2,7 @@ import type { Locale } from './locales.ts'
 import type { SiteStylesheets } from './virtual.ts'
 import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { z } from 'astro/zod'
 import { authorShape } from './authors.ts'
@@ -70,6 +70,8 @@ export const siteConfigShape = {
         )
         .default([]),
     ogImage: z.union([publicUrl('ogImage', '/og-image.png'), z.literal(false)]).optional(),
+    /** A module, from the project's root, whose default export draws each page's social card. */
+    ogImageRenderer: z.string().min(1).optional(),
 
     theme: z
         .union([
@@ -221,4 +223,24 @@ export function resolveStylesheets(
         bridge: styleInPackage(slug ? 'jaamd-reverse.css' : 'jaamd-forward.css'),
         tailwind: config.tailwind ? styleInPackage('tailwind.css') : null,
     }
+}
+
+/** The `ogImageRenderer` module, absolute; null when the site draws no cards.
+ *  One that names no file stops the build, saying what to create. */
+export function resolveOgImageRenderer(
+    config: Pick<SiteConfig, 'ogImageRenderer'>,
+    paths: ProjectPaths,
+): string | null {
+    if (!config.ogImageRenderer) {
+        return null
+    }
+
+    const file = resolve(paths.root, config.ogImageRenderer)
+    if (!existsSync(file)) {
+        throw new Error(
+            `jaamd: ogImageRenderer is "${config.ogImageRenderer}", which does not exist\n` +
+                '  Create it, with a default export that draws a page as a PNG, or leave ogImageRenderer out.',
+        )
+    }
+    return file
 }

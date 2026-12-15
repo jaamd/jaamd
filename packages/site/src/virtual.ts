@@ -16,6 +16,10 @@ const BRIDGE_CSS_ID = 'virtual:jaamd/bridge.css'
 const TAILWIND_CSS_ID = 'virtual:jaamd/tailwind.css'
 const RESOLVED_TAILWIND_CSS = '\0' + TAILWIND_CSS_ID
 
+// The project's card renderer. Only the card routes import it, and they exist only with one.
+const OG_IMAGE_RENDERER_ID = 'virtual:jaamd/og-image-renderer'
+const RESOLVED_OG_IMAGE_RENDERER = '\0' + OG_IMAGE_RENDERER_ID
+
 export interface SiteStylesheets {
     user: string | null
     theme: string | null
@@ -56,9 +60,14 @@ function llmsModule(sources: LlmsSource[]): string {
     return [...imports, `export default [${entries.join(', ')}];`].join('\n')
 }
 
-/** The resolved site config, the llms modules, and the stylesheets the site
- *  may or may not have. */
-export function siteVirtualPlugin(config: () => object, stylesheets: SiteStylesheets, llms: LlmsSource[]) {
+/** The resolved site config, the llms modules, the stylesheets the site
+ *  may or may not have, and the card renderer, absolute, when it has one. */
+export function siteVirtualPlugin(
+    config: () => object,
+    stylesheets: SiteStylesheets,
+    llms: LlmsSource[],
+    ogImageRenderer: string | null,
+) {
     const site = serialisedModule('jaamd:site-config', SITE_ID, config)
 
     return {
@@ -83,6 +92,9 @@ export function siteVirtualPlugin(config: () => object, stylesheets: SiteStylesh
             if (source === TAILWIND_CSS_ID) {
                 return stylesheets.tailwind ?? RESOLVED_TAILWIND_CSS
             }
+            if (source === OG_IMAGE_RENDERER_ID) {
+                return ogImageRenderer ?? RESOLVED_OG_IMAGE_RENDERER
+            }
             return null
         },
         load(id: string) {
@@ -94,6 +106,9 @@ export function siteVirtualPlugin(config: () => object, stylesheets: SiteStylesh
             }
             if (id === RESOLVED_USER_CSS || id === RESOLVED_THEME_CSS || id === RESOLVED_TAILWIND_CSS) {
                 return ''
+            }
+            if (id === RESOLVED_OG_IMAGE_RENDERER) {
+                return 'export default null;'
             }
             return null
         },

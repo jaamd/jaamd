@@ -31,6 +31,16 @@ test('the routes follow the feed and the llms files', () => {
     )
 })
 
+test('a site with an ogImageRenderer gets a card next to each post, without the llms files too', () => {
+    const options = { llms: false, rootLlms: true, feed: false, prefixed: false, ogImages: true }
+    assert.deepEqual(patterns(getInjectedRoutes('/blog', options)), [
+        '/blog',
+        '/blog/page/[page]',
+        '/blog/[...slug]',
+        '/blog/[...slug].png',
+    ])
+})
+
 test('at the root, the site may serve the llms files in place of the blog', () => {
     const routes = patterns(getInjectedRoutes('', { llms: true, rootLlms: false, feed: true, prefixed: false }))
     assert.deepEqual(routes, ['', '/page/[page]', '/rss.xml', '/[...slug]', '/[...slug].md'])

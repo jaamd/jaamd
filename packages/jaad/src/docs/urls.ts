@@ -19,3 +19,9 @@ export function docsFileHref(file: string, urls: DocsUrlOptions): string {
 export function docsMarkdownHref(slug: string, urls: DocsUrlOptions): string {
     return docsFileHref(`${slug}.md`, urls)
 }
+
+/** A page's social card, next to its Markdown. Below the deployment base, as
+ *  an `ogImage` is written: the metadata adds the base. */
+export function docsImageHref(slug: string, urls: DocsUrlOptions): string {
+    return docsFileHref(`${slug}.png`, { ...urls, deploymentBase: undefined })
+}
