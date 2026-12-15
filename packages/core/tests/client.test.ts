@@ -11,10 +11,8 @@ const { document } = window
 for (const name of [
     'document',
     'Element',
-    'HTMLElement',
     'HTMLButtonElement',
     'HTMLDialogElement',
-    'KeyboardEvent',
     'IntersectionObserver',
     'getComputedStyle',
     'getSelection',
@@ -27,7 +25,7 @@ for (const name of [
 Object.defineProperty(window.HTMLButtonElement.prototype, 'command', { value: '', writable: true, configurable: true })
 
 // After the globals: the module reads `document` when called, not when loaded.
-const { enhance } = await import('../src/client/index.ts')
+const { enhance, initToc } = await import('../src/client/index.ts')
 
 const tabs = codeTabsHtml('jaamd-tabs-x', ['npm', 'pnpm'])
 const MARKDOWN = `
@@ -40,12 +38,25 @@ ${tabs.open}${tabs.panelOpen(0)}<pre><code>a</code></pre>${tabs.panelClose}${tab
 `
 
 /** A wrapper with the markdown in it, attached to the page. */
-function mount(): HTMLElement {
+function mount(html = MARKDOWN): HTMLElement {
     const root = document.createElement('div')
     root.className = 'jaamd-content'
-    root.innerHTML = MARKDOWN
+    root.innerHTML = html
     document.body.append(root)
     return root as unknown as HTMLElement
+}
+
+/** `run` with `IntersectionObserver` replaced by `Fake`, restored after. */
+function withObserver(Fake: unknown, run: () => void) {
+    Object.defineProperty(globalThis, 'IntersectionObserver', { value: Fake, configurable: true })
+    try {
+        run()
+    } finally {
+        Object.defineProperty(globalThis, 'IntersectionObserver', {
+            value: window.IntersectionObserver,
+            configurable: true,
+        })
+    }
 }
 
 const click = (el: Element | null) => {
@@ -291,11 +302,8 @@ test('the lightbox shows the image of the button that opened it', () => {
 })
 
 test('headings with the same text get numbered ids, as GitHub gives them', () => {
-    const root = document.createElement('div')
-    root.className = 'jaamd-content'
-    root.innerHTML = '<h2>Setup</h2><h2>Setup</h2><h3>Setup</h3>'
-    document.body.append(root)
-    const dispose = enhance(root as unknown as HTMLElement)
+    const root = mount('<h2>Setup</h2><h2>Setup</h2><h3>Setup</h3>')
+    const dispose = enhance(root)
 
     assert.deepEqual(
         [...root.querySelectorAll('h2, h3')].map((heading) => {
@@ -325,9 +333,7 @@ test('the cleanup releases the listeners once no call is left', () => {
     disposeSecond()
 })
 
-test("the cleanup of an earlier TOC run leaves a later run's observer alone", async () => {
-    const { initToc } = await import('../src/client/modules/toc.ts')
-
+test("the cleanup of an earlier TOC run leaves a later run's observer alone", () => {
     const observers: { disconnected: boolean }[] = []
     class FakeObserver {
         disconnected = false
@@ -339,15 +345,11 @@ test("the cleanup of an earlier TOC run leaves a later run's observer alone", as
             this.disconnected = true
         }
     }
-    Object.defineProperty(globalThis, 'IntersectionObserver', { value: FakeObserver, configurable: true })
 
-    const root = document.createElement('div')
-    root.innerHTML = '<h2 id="setup">Setup</h2><nav class="jaamd-toc"><a href="#setup">Setup</a></nav>'
-    document.body.append(root)
-
-    try {
-        const stopFirst = initToc(root as unknown as ParentNode)
-        const stopSecond = initToc(root as unknown as ParentNode)
+    const root = mount('<h2 id="setup">Setup</h2><nav class="jaamd-toc"><a href="#setup">Setup</a></nav>')
+    withObserver(FakeObserver, () => {
+        const stopFirst = initToc(root)
+        const stopSecond = initToc(root)
         assert.equal(observers.length, 2)
         assert.equal(observers[0].disconnected, true, 'the second run did not replace the first')
 
@@ -356,18 +358,11 @@ test("the cleanup of an earlier TOC run leaves a later run's observer alone", as
 
         stopSecond()
         assert.equal(observers[1].disconnected, true)
-    } finally {
-        root.remove()
-        Object.defineProperty(globalThis, 'IntersectionObserver', {
-            value: window.IntersectionObserver,
-            configurable: true,
-        })
-    }
+    })
+    root.remove()
 })
 
-test('a selector points the TOC watching at navs of another markup', async () => {
-    const { initToc } = await import('../src/client/index.ts')
-
+test('a selector points the TOC watching at navs of another markup', () => {
     const observed: Element[] = []
     class FakeObserver {
         observe(target: Element) {
@@ -375,17 +370,13 @@ test('a selector points the TOC watching at navs of another markup', async () =>
         }
         disconnect() {}
     }
-    Object.defineProperty(globalThis, 'IntersectionObserver', { value: FakeObserver, configurable: true })
 
-    const root = document.createElement('div')
-    root.innerHTML = '<h2 id="setup">Setup</h2><nav id="side"><a href="#setup">Setup</a></nav>'
-    document.body.append(root)
-
-    try {
-        initToc(root as unknown as ParentNode)()
+    const root = mount('<h2 id="setup">Setup</h2><nav id="side"><a href="#setup">Setup</a></nav>')
+    withObserver(FakeObserver, () => {
+        initToc(root)()
         assert.equal(observed.length, 0, 'a nav without the JAAMD class was watched by default')
 
-        const stop = initToc(root as unknown as ParentNode, { selector: '#side' })
+        const stop = initToc(root, { selector: '#side' })
         assert.deepEqual(
             observed.map((target) => {
                 return target.id
@@ -393,11 +384,24 @@ test('a selector points the TOC watching at navs of another markup', async () =>
             ['setup'],
         )
         stop()
-    } finally {
-        root.remove()
-        Object.defineProperty(globalThis, 'IntersectionObserver', {
-            value: window.IntersectionObserver,
-            configurable: true,
-        })
+    })
+    root.remove()
+})
+
+test("a link to another page's heading of the same name is not this page's", () => {
+    const observed: Element[] = []
+    class FakeObserver {
+        observe(target: Element) {
+            observed.push(target)
+        }
+        disconnect() {}
     }
+
+    const root = mount('<h2 id="setup">Setup</h2><nav id="side"><a href="/other/#setup">Setup</a></nav>')
+    withObserver(FakeObserver, () => {
+        initToc(root, { selector: '#side' })()
+    })
+    root.remove()
+
+    assert.equal(observed.length, 0)
 })

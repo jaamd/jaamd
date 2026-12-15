@@ -37,9 +37,15 @@ export function initToc(root: ParentNode, options: TocOptions = {}): () => void 
 
         const links = new Map<Element, HTMLAnchorElement>()
 
+        const page = document.location
         nav.querySelectorAll<HTMLAnchorElement>('a[href*="#"]').forEach((link) => {
             const id = link.hash.slice(1)
             if (!id) {
+                return
+            }
+
+            // A heading of another page can share an id with one of this page.
+            if (link.origin !== page.origin || link.pathname !== page.pathname) {
                 return
             }
 
@@ -58,7 +64,7 @@ export function initToc(root: ParentNode, options: TocOptions = {}): () => void 
             continue
         }
 
-        const setCurrent = (target: Element | null) => {
+        const setCurrent = (target: Element) => {
             links.forEach((link, key) => {
                 if (key === target) {
                     link.setAttribute('aria-current', 'location')
@@ -79,10 +85,9 @@ export function initToc(root: ParentNode, options: TocOptions = {}): () => void 
                 }
 
                 // Several headings can share the band; the topmost one wins.
-                const current =
-                    order.find((el) => {
-                        return visible.has(el)
-                    }) ?? null
+                const current = order.find((el) => {
+                    return visible.has(el)
+                })
                 if (current) {
                     setCurrent(current)
                 }
