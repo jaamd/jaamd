@@ -118,6 +118,23 @@ dates and tags, its `BlogPosting` data, and the links to the feed and to the
 post's Markdown. The `<title>` stays the layout's: `props.meta.head.title` holds
 the whole one.
 
+A page of the site's own that is no part of the blog gets the same metadata
+from `SiteMeta`, given its title and description:
+
+```astro
+---
+import SiteMeta from '@jaamd/jaab/components/SiteMeta.astro'
+---
+
+<head>
+    <title>About | My site</title>
+    <SiteMeta head={{ title: 'About | My site', description: 'Who we are.' }} />
+</head>
+```
+
+`head` takes an `image`, with its `imageSize` when it is known, and
+`noindex: true` keeps a page such as a 404 out of search results.
+
 ## The Markdown
 
 JAAMD styles the Markdown inside an element with the class `jaamd-content`: put

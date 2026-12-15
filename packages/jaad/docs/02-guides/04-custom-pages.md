@@ -119,6 +119,27 @@ Search comes with the header, as its icon. There is no sidebar and no table of
 contents: the page has no place in the documentation's navigation. To restructure documentation pages themselves, use
 [Advanced layout](05-advanced-layout.md).
 
+## The documentation's metadata in a layout of your own
+
+A layout of your own writes its own `<head>`. `SiteMeta` gives it what the
+documentation's pages have: the description, the canonical URL, Open Graph and
+Twitter, the alternates and the feed:
+
+```astro
+---
+import SiteMeta from '@jaamd/jaad/components/SiteMeta.astro'
+---
+
+<head>
+    <title>Changelog | My docs</title>
+    <SiteMeta head={{ title: 'Changelog | My docs', description: 'What changed, release by release.' }} />
+</head>
+```
+
+`head` takes an `image`, with its `imageSize` when it is known, and
+`noindex: true` keeps a page such as a 404 out of search results;
+`structuredData` adds JSON-LD.
+
 ## Matching the documentation's layout
 
 - `.site-chrome`: the column of the header's content, shared by the footer:

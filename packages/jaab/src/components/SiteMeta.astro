@@ -1,0 +1,10 @@
+---
+import type { ComponentProps } from 'astro/types'
+import SiteMeta from '@jaamd/site/components/SiteMeta.astro'
+
+/** The metadata of the blog's pages, for a page of the project's own:
+ *  `<SiteMeta head={{ title, description }} />` in its `<head>`. */
+type Props = ComponentProps<typeof SiteMeta>
+---
+
+<SiteMeta {...Astro.props} />

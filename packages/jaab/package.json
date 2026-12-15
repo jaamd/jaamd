@@ -39,6 +39,7 @@
         "./layout": "./src/layout.ts",
         "./posts": "./src/posts.ts",
         "./components/BlogMeta.astro": "./src/components/BlogMeta.astro",
+        "./components/SiteMeta.astro": "./src/components/SiteMeta.astro",
         "./site": "./site.ts"
     },
     "publishConfig": {
