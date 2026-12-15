@@ -48,8 +48,6 @@ const t = ui(current)
 </site-locale-switcher>
 
 <script>
-    import { nextSwitcherMarkup } from './locale-switcher.ts'
-
     class SiteLocaleSwitcher extends HTMLElement {
         #onDocumentPointerDown = (event: PointerEvent) => {
             if (!this.contains(event.target as Node)) {
@@ -65,9 +63,10 @@ const t = ui(current)
 
         /** The header persists across navigations; its links must not. */
         #onBeforeSwap = (event: Event) => {
-            const markup = nextSwitcherMarkup((event as Event & { newDocument: Document }).newDocument)
-            if (markup !== null) {
-                this.innerHTML = markup
+            const incoming = (event as Event & { newDocument: Document }).newDocument
+            const next = incoming.querySelector('site-locale-switcher')
+            if (next) {
+                this.innerHTML = next.innerHTML
             }
         }
 

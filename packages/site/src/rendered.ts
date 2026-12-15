@@ -40,7 +40,7 @@ const CODE_LIMIT = 2000
 const PRE = /<pre\b[^>]*>([\s\S]*?)<\/pre>/gi
 
 /** The text of the code blocks of an HTML fragment, cut at `CODE_LIMIT`. */
-export function codeText(html: string): string {
+function codeText(html: string): string {
     const blocks = [...html.matchAll(PRE)].map((match) => {
         // Line breaks are kept: they separate the tokens of a listing.
         return decodeEntities((match[1] ?? '').replace(/<[^>]*>/g, ''))

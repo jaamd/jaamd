@@ -60,11 +60,6 @@ const t = ui(locale)
             return res.text()
         })
 
-        if (typeof ClipboardItem === 'undefined') {
-            await navigator.clipboard.writeText(await text)
-            return
-        }
-
         const blob = text.then((markdown) => {
             return new Blob([markdown], { type: 'text/plain' })
         })

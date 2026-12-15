@@ -30,7 +30,6 @@ class SiteSearch extends HTMLElement {
     /** The section key results are limited to; empty for all. */
     #section = ''
     #restoreFocus: HTMLElement | null = null
-    #previousOverflow = ''
     /** The persisted header is moved on every navigation, which disconnects
      *  and reconnects it: the children's listeners are bound once. */
     #bound = false
@@ -164,8 +163,6 @@ class SiteSearch extends HTMLElement {
         }
 
         this.#restoreFocus = document.activeElement as HTMLElement | null
-        this.#previousOverflow = document.body.style.overflow
-        document.body.style.overflow = 'hidden'
         this.#overlay.showModal()
         this.#input.focus()
         void this.#loadIndex().then(() => {
@@ -175,7 +172,6 @@ class SiteSearch extends HTMLElement {
     }
 
     #onClose() {
-        document.body.style.overflow = this.#previousOverflow
         this.#input.value = ''
         this.#restoreFocus?.focus?.()
     }

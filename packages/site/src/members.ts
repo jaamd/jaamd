@@ -16,7 +16,7 @@ export interface SiteMember {
     base: string
     /** A module exporting `llmsSection` and `llmsFullPages`; null without llms files. */
     llms: string | null
-    /** Its 404 page, served when it is mounted at the root. */
+    /** Its 404 page; `notFoundPage` picks the one the site serves. */
     notFound: string | null
 }
 

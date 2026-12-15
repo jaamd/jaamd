@@ -12,7 +12,7 @@ const { locale } = Astro.props
 const t = ui(locale)
 
 const links = config.credits.map((credit) => {
-    return `<a href="${escapeHtml(credit.href)}" rel="noopener">${escapeHtml(credit.name)}</a>`
+    return `<a href="${escapeHtml(credit.href)}">${escapeHtml(credit.name)}</a>`
 })
 // Joined in the page's language: "JAAD and JAAB", "JAAD e JAAB".
 const packages = new Intl.ListFormat(languageOf(locale), { type: 'conjunction' })

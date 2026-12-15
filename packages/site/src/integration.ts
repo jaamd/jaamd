@@ -1,6 +1,7 @@
 import type { SiteFeed, SiteModuleConfig } from './config.ts'
 import type { Locale } from './locales.ts'
 import type { ReservedPath, SiteEntry, SiteInstance, SiteMember } from './members.ts'
+import type { ProjectPaths } from './paths.ts'
 import type { AstroIntegration, AstroUserConfig, IntegrationResolvedRoute } from 'astro'
 import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -21,7 +22,6 @@ import {
     pathsReservedInside,
     rootLlmsServer,
 } from './members.ts'
-import { toProjectPaths } from './paths.ts'
 import { siteVirtualPlugin } from './virtual.ts'
 
 type SetupParams = Parameters<NonNullable<AstroIntegration['hooks']['astro:config:setup']>>[0]
@@ -217,7 +217,7 @@ function injectRootFiles({ config: astroConfig, injectRoute, logger }: SetupPara
 
 /** The site sets JAAMD up itself: one added by the project too would load
  *  its styles and scripts twice, each with its own theme. */
-export function assertNoOwnJaamd(integrations: { name: string }[], members: SiteMember[]): void {
+function assertNoOwnJaamd(integrations: { name: string }[], members: SiteMember[]): void {
     const own = integrations.some((integration) => {
         return integration.name === '@jaamd/astro'
     })
@@ -265,11 +265,11 @@ async function setupSite(
     }
 
     const { options, fonts: fontVariables } = owner.entry
-    const paths = toProjectPaths({
+    const paths: ProjectPaths = {
         root: fileURLToPath(astroConfig.root),
         publicDir: fileURLToPath(astroConfig.publicDir),
         srcDir: fileURLToPath(astroConfig.srcDir),
-    })
+    }
 
     assertNoOwnJaamd(astroConfig.integrations, members)
 

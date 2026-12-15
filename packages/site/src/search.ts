@@ -64,29 +64,23 @@ const WEIGHTS = {
     code: 0.5,
 }
 
-const WORD = /[\p{L}\p{M}\p{N}]+/gu
-
 /** Lowercase, without accents. */
-export function fold(text: string): string {
+function fold(text: string): string {
     return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 }
 
-/** Word boundaries from the platform where it has them: they also split
- *  Chinese, Japanese and Thai, which write no spaces between words. */
-const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(undefined, { granularity: 'word' }) : null
+/** Word boundaries from the platform: they also split Chinese, Japanese and
+ *  Thai, which write no spaces between words. */
+const segmenter = new Intl.Segmenter(undefined, { granularity: 'word' })
 
 /** The folded words of a text. */
 function words(text: string | undefined): string[] {
     if (!text) {
         return []
     }
-    const folded = fold(text)
-    if (!segmenter) {
-        return folded.match(WORD) ?? []
-    }
 
     const found: string[] = []
-    for (const segment of segmenter.segment(folded)) {
+    for (const segment of segmenter.segment(fold(text))) {
         if (segment.isWordLike) {
             found.push(segment.segment)
         }
@@ -96,12 +90,6 @@ function words(text: string | undefined): string[] {
 
 /** The words of `text` where they stand in it, split as `words` splits them. */
 function wordsAt(text: string): { word: string; index: number }[] {
-    if (!segmenter) {
-        return [...text.matchAll(WORD)].map((match) => {
-            return { word: match[0], index: match.index }
-        })
-    }
-
     return [...segmenter.segment(text)]
         .filter((segment) => {
             return segment.isWordLike

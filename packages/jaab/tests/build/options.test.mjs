@@ -118,7 +118,7 @@ test('the footer and the 404 are in the language of the site', async () => {
     assert.match(index, /<h2[^>]*id="footer-heading">\s*Piè di pagina del sito\s*<\/h2>/)
     assert.match(
         index,
-        /Realizzato con <a href="https:\/\/docs\.jaamd\.org\/jaab" rel="noopener">JAAB<\/a> · <a href="\/rss\.xml">Feed RSS<\/a>/,
+        /Realizzato con <a href="https:\/\/docs\.jaamd\.org\/jaab">JAAB<\/a> · <a href="\/rss\.xml">Feed RSS<\/a>/,
     )
 
     const notFound = site.read('404.html')

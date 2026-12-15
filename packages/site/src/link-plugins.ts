@@ -44,7 +44,7 @@ interface SatteriContext {
 }
 
 /** Sätteri: rewrites the links `resolve` knows into page urls. */
-export function satteriLinks(name: string, resolve: LinkResolver) {
+function satteriLinks(name: string, resolve: LinkResolver) {
     return {
         name,
         element: {

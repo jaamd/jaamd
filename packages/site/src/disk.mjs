@@ -22,7 +22,7 @@ export function isHidden(name) {
  * @param {string} dir
  * @returns {{ languages: string[]; localised: boolean }}
  */
-export function languageTree(dir) {
+function languageTree(dir) {
     if (!existsSync(dir)) {
         return { languages: [], localised: false }
     }

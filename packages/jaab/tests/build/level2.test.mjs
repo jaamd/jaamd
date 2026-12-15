@@ -92,7 +92,7 @@ describe('docs at the root and a blog at /blog', () => {
     test('the footer credits both', () => {
         assert.match(
             read('blog/first/index.html'),
-            /Built with <a href="https:\/\/docs\.jaamd\.org\/jaad" rel="noopener">JAAD<\/a> and <a href="https:\/\/docs\.jaamd\.org\/jaab" rel="noopener">JAAB<\/a> · <a href="\/blog\/rss\.xml">RSS feed<\/a>/,
+            /Built with <a href="https:\/\/docs\.jaamd\.org\/jaad">JAAD<\/a> and <a href="https:\/\/docs\.jaamd\.org\/jaab">JAAB<\/a> · <a href="\/blog\/rss\.xml">RSS feed<\/a>/,
         )
     })
 })

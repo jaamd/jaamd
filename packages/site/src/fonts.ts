@@ -4,7 +4,7 @@ const file = (name: string) => {
     return new URL(`./fonts/${name}.woff2`, import.meta.url)
 }
 
-export const fonts = [
+const fonts = [
     {
         provider: fontProviders.local(),
         name: 'Inter',

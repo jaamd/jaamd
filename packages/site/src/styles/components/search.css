@@ -29,6 +29,11 @@
         @apply flex;
     }
 
+    /* The page under the open palette stays put. */
+    body:has(.site-search-overlay[open]) {
+        overflow: hidden;
+    }
+
     /* The panel draws its own backdrop. */
     .site-search-overlay::backdrop {
         background: transparent;

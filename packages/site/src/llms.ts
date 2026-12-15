@@ -9,7 +9,7 @@ export function absoluteHref(href: string, site: URL | undefined): string {
 }
 
 /** Text that cannot close the brackets of a Markdown link. */
-export function linkText(text: string): string {
+function linkText(text: string): string {
     return text.replace(/[\\[\]]/g, '\\$&')
 }
 

@@ -152,7 +152,7 @@ test('every page links the feed: in the head, the header and the footer', () => 
         assert.match(html, /<a href="\/rss\.xml" class="site-icon-button" aria-label="RSS feed"/, name)
         assert.match(
             html,
-            /Built with <a href="https:\/\/docs\.jaamd\.org\/jaab" rel="noopener">JAAB<\/a> · <a href="\/rss\.xml">RSS feed<\/a>/,
+            /Built with <a href="https:\/\/docs\.jaamd\.org\/jaab">JAAB<\/a> · <a href="\/rss\.xml">RSS feed<\/a>/,
             name,
         )
     }

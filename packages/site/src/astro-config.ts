@@ -10,7 +10,6 @@ export type AstroPassthroughConfig = AstroUserConfig<
     string | SessionDriverConfig | undefined,
     // Any provider, its family's options as loose as Astro types them for it: the
     // default would make every family's options undefined.
-    // eslint-disable-next-line typescript/no-explicit-any
     FontProvider<any>[]
 >
 
