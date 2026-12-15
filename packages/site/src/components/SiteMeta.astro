@@ -1,17 +1,12 @@
 ---
-import type { MetaProps } from '../meta.ts'
-import type { StructuredDataProps } from '../structured-data.ts'
+import type { SiteMetaProps } from '../meta.ts'
 import Meta from './Meta.astro'
 import StructuredData from './StructuredData.astro'
 
 /** A page of the project's own, with the metadata the site's pages have:
  *  `<SiteMeta head={{ title, description }} />` in its `<head>`, whose
  *  `<title>` stays the page's. JAAD and JAAB export it. */
-interface Props {
-    head: MetaProps
-    /** JSON-LD, for a page that is one of schema.org's types. */
-    structuredData?: StructuredDataProps | undefined
-}
+type Props = SiteMetaProps
 
 const { head, structuredData } = Astro.props
 ---

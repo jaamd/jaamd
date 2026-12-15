@@ -18,7 +18,6 @@ const RESOLVED_TAILWIND_CSS = '\0' + TAILWIND_CSS_ID
 
 // The project's card renderer. Only the card routes import it, and they exist only with one.
 const OG_IMAGE_RENDERER_ID = 'virtual:jaamd/og-image-renderer'
-const RESOLVED_OG_IMAGE_RENDERER = '\0' + OG_IMAGE_RENDERER_ID
 
 export interface SiteStylesheets {
     user: string | null
@@ -93,7 +92,7 @@ export function siteVirtualPlugin(
                 return stylesheets.tailwind ?? RESOLVED_TAILWIND_CSS
             }
             if (source === OG_IMAGE_RENDERER_ID) {
-                return ogImageRenderer ?? RESOLVED_OG_IMAGE_RENDERER
+                return ogImageRenderer
             }
             return null
         },
@@ -106,9 +105,6 @@ export function siteVirtualPlugin(
             }
             if (id === RESOLVED_USER_CSS || id === RESOLVED_THEME_CSS || id === RESOLVED_TAILWIND_CSS) {
                 return ''
-            }
-            if (id === RESOLVED_OG_IMAGE_RENDERER) {
-                return 'export default null;'
             }
             return null
         },

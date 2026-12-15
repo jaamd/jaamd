@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { after, before, describe, test } from 'node:test'
 import { build } from 'astro'
-import { FAKE_RENDERER, metaOf as meta, readCard } from '../../../../tests/og-image.mjs'
+import { FAKE_RENDERER, jsonLdOf, metaOf as meta, readCard } from '../../../../tests/og-image.mjs'
 import jaad from '../../index.ts'
 import { built, inline, project, removeProjects } from './projects.mjs'
 
@@ -97,9 +97,7 @@ describe('a site with an ogImageRenderer', () => {
         assert.equal(meta(html, 'og:image:alt'), 'Deep Dive | Cards')
         assert.equal(meta(html, 'twitter:card'), 'summary_large_image')
 
-        const block = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)
-        assert.ok(block, 'no JSON-LD')
-        const data = JSON.parse(block[1])
+        const data = jsonLdOf(html)
         assert.equal(data.image, `${SITE}/docs/guides/deep-dive.png`)
         assert.equal(data.url, `${SITE}/docs/guides/deep-dive/`)
         assert.equal(data.isPartOf.url, `${SITE}/`)
@@ -117,18 +115,17 @@ describe('a site with an ogImageRenderer', () => {
         assert.doesNotMatch(site.read('404.html'), /<link rel="canonical"|property="og:url"/)
         assert.equal(meta(site.read('docs/index.html'), 'robots'), null)
     })
-})
 
-test('SiteMeta gives a page of the project the metadata of the docs', async () => {
-    const root = project(DOCS)
-    await build(inline(root, [jaad({ site: SITE, title: 'Cards', routeBase: '/docs' })], { site: SITE }))
-    const html = built(root).read('about/index.html')
+    // The page sets its own image: the renderer has no say in it.
+    test('SiteMeta gives a page of the project the metadata of the docs', () => {
+        const html = site.read('about/index.html')
 
-    assert.match(html, /<link rel="canonical" href="https:\/\/example\.dev\/about\/"/)
-    assert.equal(meta(html, 'og:site_name'), 'Cards')
-    assert.equal(meta(html, 'og:image'), `${SITE}/about.png`)
-    assert.equal(meta(html, 'og:image:width'), '1200')
-    assert.equal(meta(html, 'twitter:description'), 'Who we are.')
+        assert.match(html, /<link rel="canonical" href="https:\/\/example\.dev\/about\/"/)
+        assert.equal(meta(html, 'og:site_name'), 'Cards')
+        assert.equal(meta(html, 'og:image'), `${SITE}/about.png`)
+        assert.equal(meta(html, 'og:image:width'), '1200')
+        assert.equal(meta(html, 'twitter:description'), 'Who we are.')
+    })
 })
 
 test('an ogImageRenderer that names no file stops the build', async () => {

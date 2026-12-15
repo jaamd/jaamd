@@ -16,7 +16,7 @@ import {
 } from '@jaamd/site/llms.ts'
 import { localeSegment } from '@jaamd/site/locales.ts'
 import { exportMarkdown, sourceKey } from '@jaamd/site/markdown-export.ts'
-import { languageOf, oncePerBuild } from '@jaamd/site/runtime.ts'
+import { languageOf, oncePerBuild, siteDescription } from '@jaamd/site/runtime.ts'
 import config from 'virtual:jaab/config'
 import { absoluteUrls, feedContent } from './model/html.ts'
 import { getAllPosts, getPosts } from './posts.ts'
@@ -160,7 +160,7 @@ export async function rssResponse(site: URL, locale: string = config.defaultLoca
 
     return rss({
         title: config.title,
-        description: config.description ?? config.title,
+        description: siteDescription(),
         site: index,
         items,
         customData:

@@ -5,8 +5,6 @@ import SiteMeta from '@jaamd/site/components/SiteMeta.astro'
 /** A blog page's metadata, for the `<head>` of a layout of the project's own:
  *  `<BlogMeta {...Astro.props.meta} />`. The `<title>` stays the layout's. */
 type Props = BlogMeta
-
-const { head, structuredData } = Astro.props
 ---
 
-<SiteMeta {head} {structuredData} />
+<SiteMeta {...Astro.props} />

@@ -4,7 +4,7 @@ import config from 'virtual:jaamd/site'
 import Footer from '../components/Footer.astro'
 import Head from '../components/Head.astro'
 import Header from '../components/Header.astro'
-import { languageOf } from '../runtime.ts'
+import { documentTitle, languageOf, siteDescription } from '../runtime.ts'
 // No stylesheets here: the page imports the site's, then its package's, then
 // the project's, so a project's CSS comes last.
 
@@ -24,8 +24,8 @@ interface Props {
 
 const { title, description, bare = false, class: className, header, head, footer = true } = Astro.props
 
-const pageTitle = title ? `${title} | ${config.title}` : config.title
-const pageDescription = description ?? config.description ?? config.title
+const pageTitle = documentTitle(title)
+const pageDescription = siteDescription(description)
 ---
 
 <!doctype html>

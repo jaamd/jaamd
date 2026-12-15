@@ -5,7 +5,16 @@
 import type { Author } from './authors.ts'
 import type { SiteFeed } from './config.ts'
 import type { HreflangLink } from './locales.ts'
+import type { StructuredDataProps } from './structured-data.ts'
 import { withDeploymentBase } from './urls.ts'
+
+/** What `SiteMeta` writes in a page's `<head>`. */
+export interface SiteMetaProps {
+    /** For `<meta>`, `<link>` and Open Graph; `title` is the whole page title. */
+    head: MetaProps
+    /** JSON-LD, for a page that is one of schema.org's types. */
+    structuredData?: StructuredDataProps | undefined
+}
 
 export interface MetaProps {
     title: string

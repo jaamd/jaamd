@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { after, before, describe, test } from 'node:test'
 import { build } from 'astro'
-import { FAKE_RENDERER, metaOf as meta, readCard } from '../../../../tests/og-image.mjs'
+import { FAKE_RENDERER, jsonLdOf, metaOf as meta, readCard } from '../../../../tests/og-image.mjs'
 import jaab from '../../index.ts'
 import { built, inline, project, removeProjects } from './projects.mjs'
 
@@ -80,7 +80,7 @@ describe('a blog on a site with an ogImageRenderer', () => {
         assert.equal(meta(post, 'og:image:width'), '1200')
         assert.equal(meta(post, 'og:image:height'), '630')
 
-        const data = JSON.parse(post.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])
+        const data = jsonLdOf(post)
         assert.equal(data.image, `${SITE}/blog/first.png`)
 
         assert.equal(meta(site.read('blog/index.html'), 'og:image'), `${SITE}/blog/index.png`)

@@ -155,7 +155,7 @@ test('technical routes stay inside the documentation mount', () => {
 })
 
 test('a site with an ogImageRenderer gets a card next to each page Markdown', () => {
-    const patterns = getInjectedRoutes('/docs', [], true, true, true).map(([pattern]) => {
+    const patterns = getInjectedRoutes('/docs', { ogImages: true }).map(([pattern]) => {
         return pattern
     })
 
@@ -164,7 +164,7 @@ test('a site with an ogImageRenderer gets a card next to each page Markdown', ()
 
 test('at the root, the site may serve the llms files in place of the docs', () => {
     assert.deepEqual(
-        getInjectedRoutes('', ['it'], true, false).map(([pattern]) => {
+        getInjectedRoutes('', { locales: ['it'], rootLlms: false }).map(([pattern]) => {
             return pattern
         }),
         [
@@ -179,7 +179,7 @@ test('at the root, the site may serve the llms files in place of the docs', () =
     )
     // Below the root the files are the docs' own either way.
     assert.ok(
-        getInjectedRoutes('/docs', [], true, false).some(([pattern]) => {
+        getInjectedRoutes('/docs', { rootLlms: false }).some(([pattern]) => {
             return pattern === '/docs/llms.txt'
         }),
     )
@@ -187,7 +187,7 @@ test('at the root, the site may serve the llms files in place of the docs', () =
 
 test('llms: false leaves out the files for language models, not the Markdown of each page', () => {
     assert.deepEqual(
-        getInjectedRoutes('/docs', ['it'], false).map(([pattern]) => {
+        getInjectedRoutes('/docs', { locales: ['it'], llms: false }).map(([pattern]) => {
             return pattern
         }),
         [
@@ -203,7 +203,7 @@ test('llms: false leaves out the files for language models, not the Markdown of 
 // The rest param already absorbs "it/guide": only the fixed endpoints fan out.
 test('a localised site adds one route per fixed endpoint, not per locale', () => {
     assert.deepEqual(
-        getInjectedRoutes('/docs', ['it', 'fr']).map(([pattern]) => {
+        getInjectedRoutes('/docs', { locales: ['it', 'fr'] }).map(([pattern]) => {
             return pattern
         }),
         [

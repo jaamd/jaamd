@@ -26,6 +26,13 @@ export function readCard(root, relative) {
     return JSON.parse(bytes.subarray(PNG_SIGNATURE.length).toString('utf8'))
 }
 
+/** The page's JSON-LD, parsed; fails when it has none. */
+export function jsonLdOf(html) {
+    const block = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)
+    assert.ok(block, 'no JSON-LD')
+    return JSON.parse(block[1])
+}
+
 /** The content of the first `<meta>` named or of property `key`; null when the page has none. */
 export function metaOf(html, key) {
     return html.match(new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)"`))?.[1] ?? null

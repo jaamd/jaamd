@@ -1,5 +1,4 @@
 import type { JaadUserConfig } from './config.ts'
-import type { IntegrationState } from './docs/integration.ts'
 import type { SiteIntegration } from '@jaamd/site/integration.ts'
 import type { AstroIntegration } from 'astro'
 import { fileURLToPath } from 'node:url'
@@ -7,14 +6,15 @@ import { siteCoordinator, siteMember } from '@jaamd/site/integration.ts'
 import { pageUrlsEndWithSlash } from '@jaamd/site/urls.ts'
 import { serialisedModule } from '@jaamd/site/virtual.ts'
 import { resolveConfig } from './config.ts'
-import { setupDocs } from './docs/integration.ts'
+import { setupDocs, type DocsSetup } from './docs/integration.ts'
+
+/** Until setup knows the docs, a dev server has nothing to watch. */
+const watchNothing: DocsSetup['watchRedirects'] = () => {}
 
 /** The docs, on the site `site` sets up, resolved against the project Astro loaded. */
-export function createJaadIntegration(
-    options: JaadUserConfig,
-    state: IntegrationState,
-    site: SiteIntegration,
-): AstroIntegration {
+export function createJaadIntegration(options: JaadUserConfig, site: SiteIntegration): AstroIntegration {
+    let watchRedirects = watchNothing
+
     return {
         name: 'jaad',
         hooks: {
@@ -51,16 +51,17 @@ export function createJaadIntegration(
 
                 const member = siteMember(site)
                 const coordinator = siteCoordinator(site)
-                const routes = setupDocs(params, config, state, {
+                const docs = setupDocs(params, config, {
                     rootLlms: coordinator.servesRootLlms(member),
                     reserved: coordinator.reservedInside(member),
                 })
+                watchRedirects = docs.watchRedirects
 
-                coordinator.register(member, { locales: config.locales, routes })
+                coordinator.register(member, { locales: config.locales, routes: docs.routes })
             },
 
             'astro:server:setup': ({ server }) => {
-                state.watchRedirects(server)
+                watchRedirects(server)
             },
         },
     }

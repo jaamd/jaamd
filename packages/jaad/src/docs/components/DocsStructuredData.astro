@@ -3,7 +3,7 @@ import type { Author } from '@jaamd/site/authors.ts'
 import type { Crumb } from '@jaamd/site/structured-data.ts'
 import StructuredData from '@jaamd/site/components/StructuredData.astro'
 import config from 'virtual:jaad/config'
-import { getSectionLinks } from '../collection.ts'
+import { getSectionLink } from '../collection.ts'
 import { slugToTitle } from '../model/ids.ts'
 import { docsUrls } from '../runtime.ts'
 import { docsPageHref } from '../urls.ts'
@@ -29,11 +29,7 @@ const { section, chapter, locale, ...page } = Astro.props
 const home = new URL(docsPageHref('', docsUrls(locale)), Astro.url.origin).href
 const crumbs: Crumb[] = [{ name: config.title, url: home }]
 
-const sectionLink = section
-    ? (await getSectionLinks(locale)).find((link) => {
-          return link.key === section
-      })
-    : undefined
+const sectionLink = await getSectionLink(section, locale)
 if (sectionLink) {
     crumbs.push({ name: sectionLink.label, url: new URL(sectionLink.href, Astro.url.origin).href })
 }

@@ -6,7 +6,6 @@ import { siteIntegration } from '@jaamd/site/integration.ts'
 import { packageVersion } from '@jaamd/site/members.ts'
 import { normaliseBasePath } from '@jaamd/site/urls.ts'
 import { parseConfig, type JaadUserConfig } from './src/config.ts'
-import { createIntegrationState } from './src/docs/integration.ts'
 import { createJaadIntegration } from './src/integration.ts'
 
 const own = (path: string) => {
@@ -31,7 +30,7 @@ export default function jaad(options: JaadUserConfig): AstroIntegration[] {
             notFound: own('./src/docs/routes/404.astro'),
         },
     })
-    return [site, createJaadIntegration(options, createIntegrationState(), site)]
+    return [site, createJaadIntegration(options, site)]
 }
 
 export { defineJaadConfig } from './src/config.ts'
@@ -39,4 +38,3 @@ export type { JaadUserConfig } from './src/config.ts'
 export { defineSiteConfig } from '@jaamd/site/config.ts'
 export type { SiteUserConfig } from '@jaamd/site/config.ts'
 export type { OgImagePage, OgImageRenderer } from '@jaamd/site/og-image.ts'
-export { OG_IMAGE_SIZE } from '@jaamd/site/og-image.ts'

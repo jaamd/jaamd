@@ -27,14 +27,14 @@ const DOCS_FRAME_ID = 'virtual:jaad/docs-frame'
 const RESOLVED_DOCS_FRAME = '\0' + DOCS_FRAME_ID
 
 /** The frame around every docs page: the project's own, or JAAD's. */
-function docsFrameVirtualPlugin(docsFrame: () => string) {
+function docsFrameVirtualPlugin(docsFrame: string) {
     return {
         name: 'jaad:docs-frame',
         resolveId: (source: string) => {
             return source === DOCS_FRAME_ID ? RESOLVED_DOCS_FRAME : null
         },
         load: (id: string) => {
-            return id === RESOLVED_DOCS_FRAME ? `export { default } from ${JSON.stringify(docsFrame())};` : null
+            return id === RESOLVED_DOCS_FRAME ? `export { default } from ${JSON.stringify(docsFrame)};` : null
         },
     }
 }
@@ -46,11 +46,14 @@ export interface DocsAlias {
     canonical: string
 }
 
-export interface IntegrationState {
-    docsFrame: string
+export interface DocsSetup {
+    /** The patterns of the routes a project page must not take. */
+    routes: string[]
     /** Set up with the redirects: watches the docs on the dev server. */
     watchRedirects: (server: ServerParams['server']) => void
 }
+
+const DEFAULT_DOCS_FRAME = fileURLToPath(new URL('./layouts/DefaultDocsFrame.astro', import.meta.url))
 
 const INDEX_PAGE_NAMES = ['index.astro', 'index.md', 'index.mdx', 'index.html', 'index.js', 'index.ts']
 
@@ -163,55 +166,47 @@ export function findTrespasses(
     })
 }
 
-/** `rootLlms` false leaves the default-language llms files out of a docs
- *  mount at the root, where the site serves its own; `ogImages` adds each
- *  page's social card, for a site with an `ogImageRenderer`. */
-export function getInjectedRoutes(
-    docsBase: string,
-    locales: string[] = [],
-    llms: boolean = true,
-    rootLlms: boolean = true,
-    ogImages: boolean = false,
-): [string, string][] {
-    const llmsRoutes: [string, string][] =
-        llms && (docsBase !== '' || rootLlms)
-            ? [
-                  [`${docsBase}/llms.txt`, 'llms.txt.ts'],
-                  [`${docsBase}/llms-full.txt`, 'llms-full.txt.ts'],
-              ]
-            : []
+export interface DocsRouteOptions {
+    /** The other languages, each served below its code. */
+    locales?: string[]
+    llms?: boolean
+    /** False leaves the default-language llms files out of a docs mount at
+     *  the root, where the site serves its own. */
+    rootLlms?: boolean
+    /** Each page's social card, for a site with an `ogImageRenderer`. */
+    ogImages?: boolean
+}
+
+/** The routes of the docs, by pattern, and the file serving each. */
+export function getInjectedRoutes(docsBase: string, options: DocsRouteOptions = {}): [string, string][] {
+    const { locales = [], llms = true, rootLlms = true, ogImages = false } = options
+    const routes: [string, string][] = [
+        [docsBase, 'docs-index.astro'],
+        [`${docsBase}/search-index.json`, 'search-index.json.ts'],
+    ]
+
+    if (llms && (docsBase !== '' || rootLlms)) {
+        routes.push([`${docsBase}/llms.txt`, 'llms.txt.ts'])
+        routes.push([`${docsBase}/llms-full.txt`, 'llms-full.txt.ts'])
+    }
 
     // `[...slug]` already absorbs "it/guide" and "it". Only the fixed
     // endpoints need a route of their own, and `[locale]` hands them the code.
-    const perLocale: [string, string][] =
-        locales.length > 0
-            ? [
-                  [`${docsBase}/[locale]/search-index.json`, 'search-index-locale.json.ts'],
-                  ...(llms
-                      ? ([
-                            [`${docsBase}/[locale]/llms.txt`, 'llms-locale.txt.ts'],
-                            [`${docsBase}/[locale]/llms-full.txt`, 'llms-full-locale.txt.ts'],
-                        ] as [string, string][])
-                      : []),
-              ]
-            : []
-
-    return [
-        [docsBase, 'docs-index.astro'],
-        [`${docsBase}/search-index.json`, 'search-index.json.ts'],
-        ...llmsRoutes,
-        ...perLocale,
-        [`${docsBase}/[...slug]`, 'docs-slug.astro'],
-        [`${docsBase}/[...slug].md`, 'docs-slug.md.ts'],
-        ...(ogImages ? ([[`${docsBase}/[...slug].png`, 'docs-slug.png.ts']] as [string, string][]) : []),
-    ]
-}
-
-export function createIntegrationState(): IntegrationState {
-    return {
-        watchRedirects: () => {},
-        docsFrame: fileURLToPath(new URL('./layouts/DefaultDocsFrame.astro', import.meta.url)),
+    if (locales.length > 0) {
+        routes.push([`${docsBase}/[locale]/search-index.json`, 'search-index-locale.json.ts'])
+        if (llms) {
+            routes.push([`${docsBase}/[locale]/llms.txt`, 'llms-locale.txt.ts'])
+            routes.push([`${docsBase}/[locale]/llms-full.txt`, 'llms-full-locale.txt.ts'])
+        }
     }
+
+    routes.push([`${docsBase}/[...slug]`, 'docs-slug.astro'])
+    routes.push([`${docsBase}/[...slug].md`, 'docs-slug.md.ts'])
+    if (ogImages) {
+        routes.push([`${docsBase}/[...slug].png`, 'docs-slug.png.ts'])
+    }
+
+    return routes
 }
 
 export interface DocsSetupOptions {
@@ -221,44 +216,39 @@ export interface DocsSetupOptions {
     reserved: ReservedPath[]
 }
 
-/** Routes, the docs frame, aliases and the link plugins. Returns the patterns
- *  of the routes a project page must not take. */
+/** Routes, the docs frame, aliases and the link plugins. */
 export function setupDocs(
     params: SetupParams,
     config: JaadResolvedConfig,
-    state: IntegrationState,
     { rootLlms, reserved }: DocsSetupOptions,
-): string[] {
+): DocsSetup {
     const { config: astroConfig, updateConfig, injectRoute, addWatchFile, logger } = params
+
+    // The project's own frame, when it has one, in place of the default.
+    const customDocsFrame = new URL('jaad/DocsFrame.astro', astroConfig.srcDir)
+    let docsFrame = DEFAULT_DOCS_FRAME
+    if (existsSync(customDocsFrame)) {
+        docsFrame = fileURLToPath(customDocsFrame)
+        addWatchFile(customDocsFrame)
+    }
     updateConfig({
         vite: {
-            plugins: [
-                docsFrameVirtualPlugin(() => {
-                    return state.docsFrame
-                }),
-            ],
+            plugins: [docsFrameVirtualPlugin(docsFrame)],
         },
     })
 
-    const routes = getInjectedRoutes(
-        config.docs.base,
-        prefixedLocales(config.locales, config.defaultLocale),
-        config.docs.llms,
+    const routes = getInjectedRoutes(config.docs.base, {
+        locales: prefixedLocales(config.locales, config.defaultLocale),
+        llms: config.docs.llms,
         rootLlms,
-        Boolean(config.ogImageRenderer),
-    )
+        ogImages: Boolean(config.ogImageRenderer),
+    })
     for (const [pattern, entrypoint] of routes) {
         injectRoute({
             pattern,
             entrypoint: routeEntrypoint(entrypoint),
             prerender: true,
         })
-    }
-
-    const customDocsFrame = new URL('jaad/DocsFrame.astro', astroConfig.srcDir)
-    if (existsSync(customDocsFrame)) {
-        state.docsFrame = fileURLToPath(customDocsFrame)
-        addWatchFile(customDocsFrame)
     }
 
     const root = fileURLToPath(astroConfig.root)
@@ -307,7 +297,7 @@ export function setupDocs(
     })
 
     // The other names of a page, such as the opening page's own slug.
-    state.watchRedirects = setupRedirects(params, {
+    const watchRedirects = setupRedirects(params, {
         dirs: roots.map((docsRoot) => {
             return docsRoot.dir
         }),
@@ -330,9 +320,11 @@ export function setupDocs(
 
     // The docs index is left out: a landing page of the project's own has long
     // been allowed to take it, with the warning above.
-    return routes.flatMap(([pattern, entrypoint]) => {
+    const claimed = routes.flatMap(([pattern, entrypoint]) => {
         return entrypoint === 'docs-index.astro' ? [] : [pattern]
     })
+
+    return { routes: claimed, watchRedirects }
 }
 
 /** Each alias as one of Astro's `redirects`: the source without the

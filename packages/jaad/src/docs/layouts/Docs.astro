@@ -10,8 +10,8 @@ import Head from '@jaamd/site/components/Head.astro'
 import Header from '@jaamd/site/components/Header.astro'
 import TableOfContents from '@jaamd/site/components/TableOfContents.astro'
 import { hreflangLinks } from '@jaamd/site/locales.ts'
-import { cardImageSize } from '@jaamd/site/og-image.ts'
-import { DEFAULT_LOCALE, languageOf } from '@jaamd/site/runtime.ts'
+import { pageImage } from '@jaamd/site/og-image.ts'
+import { DEFAULT_LOCALE, documentTitle, languageOf } from '@jaamd/site/runtime.ts'
 import { ClientRouter } from 'astro:transitions'
 import config from 'virtual:jaad/config'
 import DocsFrame from 'virtual:jaad/docs-frame'
@@ -44,14 +44,11 @@ interface Props {
 
 const { title, page, headings = [], navigation, authors, readingTime } = Astro.props
 
-const pageTitle = title ? `${title} | ${config.title}` : config.title
+const pageTitle = documentTitle(title)
 
 const description = docsPageDescription(page)
 
-// The page's own image, else its card when the site draws them, else the site's.
-const card = docsCardHref(page)
-const image = page.data.ogImage ?? card
-const imageSize = cardImageSize(page.data.ogImage, card)
+const { image, imageSize } = pageImage(page.data.ogImage, docsCardHref(page))
 
 const locale = page.locale ?? DEFAULT_LOCALE
 const language = languageOf(locale)

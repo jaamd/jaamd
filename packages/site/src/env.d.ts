@@ -13,9 +13,9 @@ declare module 'virtual:jaamd/llms' {
     export default sources
 }
 
-// The project's `ogImageRenderer`; null without one.
+// The project's `ogImageRenderer`. Imported only by the card routes, which exist only with one.
 declare module 'virtual:jaamd/og-image-renderer' {
     // oxlint-disable-next-line typescript/consistent-type-imports
-    const renderer: import('./og-image.ts').OgImageRenderer | null
+    const renderer: import('./og-image.ts').OgImageRenderer
     export default renderer
 }

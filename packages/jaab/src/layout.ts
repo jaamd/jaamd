@@ -1,14 +1,13 @@
 /// <reference path="./env.d.ts" />
 
 import type { BlogPost } from './posts.ts'
-import type { MetaProps } from '@jaamd/site/meta.ts'
-import type { StructuredDataProps } from '@jaamd/site/structured-data.ts'
+import type { SiteMetaProps } from '@jaamd/site/meta.ts'
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js'
 import { fill } from '@jaamd/site/helpers.ts'
 import { hreflangLinks, type LocaleAlternate } from '@jaamd/site/locales.ts'
-import { cardImageSize } from '@jaamd/site/og-image.ts'
+import { pageImage } from '@jaamd/site/og-image.ts'
 import { pageDescription, pageHeadings, renderedTitle, type PageHeading } from '@jaamd/site/rendered.ts'
-import { languageOf, ui } from '@jaamd/site/runtime.ts'
+import { documentTitle, languageOf, siteDescription, ui } from '@jaamd/site/runtime.ts'
 import { render } from 'astro:content'
 import config from 'virtual:jaab/config'
 import { pageCount, pagePosts } from './model/posts.ts'
@@ -18,13 +17,8 @@ import { blogFileHref, blogPageHref, indexPageHref } from './urls.ts'
 
 export type { BlogPost } from './posts.ts'
 
-/** What `BlogMeta` writes in a layout's `<head>`. */
-export interface BlogMeta {
-    /** For `<meta>`, `<link>` and Open Graph; `title` is the whole page title. */
-    head: MetaProps
-    /** JSON-LD, on a post. */
-    structuredData?: StructuredDataProps | undefined
-}
+/** What `BlogMeta` writes in a layout's `<head>`: JSON-LD on a post only. */
+export type BlogMeta = SiteMetaProps
 
 /** What every page of the blog hands its layout. */
 interface BlogPageProps {
@@ -75,14 +69,6 @@ export type BlogLayoutProps = BlogIndexProps | BlogPostProps
 export interface BlogPage<Props extends BlogLayoutProps> {
     props: Props
     Content: AstroComponentFactory | null
-}
-
-/** The page's whole title and description, as the site's shell writes them. */
-function documentText(title: string | undefined, description: string | undefined) {
-    return {
-        title: title ? `${title} | ${config.title}` : config.title,
-        description: description ?? config.description ?? config.title,
-    }
 }
 
 /** What `<head>` says of a page's languages: its own, and its translations. */
@@ -147,10 +133,10 @@ export async function indexPage(
             feedHref: feedHref(locale),
             meta: {
                 head: {
-                    ...documentText(title, description),
+                    title: documentTitle(title),
+                    description: siteDescription(description),
                     ...languageMeta(locale, headAlternates),
-                    image: card,
-                    imageSize: cardImageSize(undefined, card),
+                    ...pageImage(undefined, card),
                 },
             },
         },
@@ -166,7 +152,7 @@ export async function postPage(post: BlogPost): Promise<BlogPage<BlogPostProps>>
     const alternates = await getAlternates(post)
 
     const keywords = [...post.keywords, ...post.tags]
-    const description = post.description ?? config.description ?? config.title
+    const description = siteDescription(post.description)
 
     const absolute = (href: string): string | null => {
         return site ? new URL(href, site).href : null
@@ -180,9 +166,7 @@ export async function postPage(post: BlogPost): Promise<BlogPage<BlogPostProps>>
         { name: post.title, url: absolute(post.href) },
     ]
 
-    // The post's own image, else its card when the site draws them, else the site's.
-    const card = blogCardHref(post.slug, locale)
-    const image = entry.data.ogImage ?? card
+    const { image, imageSize } = pageImage(entry.data.ogImage, blogCardHref(post.slug, locale))
 
     const { Content } = await render(entry as never)
 
@@ -201,12 +185,13 @@ export async function postPage(post: BlogPost): Promise<BlogPage<BlogPostProps>>
             feedHref: feedHref(locale),
             meta: {
                 head: {
-                    ...documentText(post.title, description),
+                    title: documentTitle(post.title),
+                    description,
                     ...languageMeta(locale, alternates),
                     keywords,
                     authors: post.authors,
                     image,
-                    imageSize: cardImageSize(entry.data.ogImage, card),
+                    imageSize,
                     modified: post.updated ?? undefined,
                     markdown: config.blog.llms ? post.markdownHref : undefined,
                     article: { published: post.date, tags: post.tags },

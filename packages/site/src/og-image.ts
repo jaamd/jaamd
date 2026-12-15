@@ -21,16 +21,19 @@ export interface OgImagePage {
     tags?: string[] | undefined
 }
 
-/** The default export of the `ogImageRenderer` module: a PNG of `OG_IMAGE_SIZE`. */
+/** The default export of the `ogImageRenderer` module: a PNG of 1200×630. */
 export type OgImageRenderer = (page: OgImagePage) => Uint8Array | Promise<Uint8Array>
 
 /** The size Open Graph and X expect of a large card. */
-export const OG_IMAGE_SIZE = { width: 1200, height: 630 } as const
+const OG_IMAGE_SIZE = { width: 1200, height: 630 } as const
 
-/** The size a page's image is announced with: the card's when the page uses
- *  it, unknown for an image of the page's or the site's own. */
-export function cardImageSize(own: string | false | undefined, card: string | undefined) {
-    return own === undefined && card !== undefined ? OG_IMAGE_SIZE : undefined
+/** A page's image: its own, else its card when the site draws them, else the
+ *  site's (undefined). Only the card's size is known. */
+export function pageImage(own: string | false | undefined, card: string | undefined) {
+    if (own !== undefined || card === undefined) {
+        return { image: own, imageSize: undefined }
+    }
+    return { image: card, imageSize: OG_IMAGE_SIZE }
 }
 
 /** The PNG `renderer` draws for `page`, as the response of its route. */

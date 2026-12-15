@@ -2,11 +2,10 @@ import type { DocsSourceEntry } from './collection.ts'
 import type { DocsPage } from './model/tree.ts'
 import type { OgImagePage } from '@jaamd/site/og-image.ts'
 import { pageDescription } from '@jaamd/site/rendered.ts'
-import { DEFAULT_LOCALE } from '@jaamd/site/runtime.ts'
+import { DEFAULT_LOCALE, siteDescription } from '@jaamd/site/runtime.ts'
 import config from 'virtual:jaad/config'
-import { getSectionLinks } from './collection.ts'
 import { slugToTitle } from './model/ids.ts'
-import { docsUrls } from './runtime.ts'
+import { SECTIONS, docsUrls } from './runtime.ts'
 import { docsImageHref } from './urls.ts'
 
 type Page = DocsPage<DocsSourceEntry>
@@ -15,7 +14,7 @@ type Page = DocsPage<DocsSourceEntry>
 export function docsPageDescription(page: Page): string {
     const fromContent = pageDescription(page.source.rendered, page.title)
 
-    return page.data.description ?? fromContent ?? config.description ?? config.title
+    return siteDescription(page.data.description ?? fromContent)
 }
 
 /** The page's card, below the deployment base as `ogImage` is written; none
@@ -28,17 +27,14 @@ export function docsCardHref(page: Page): string | undefined {
 }
 
 /** Where the page sits, as the breadcrumbs name it: its section, then its chapter. */
-async function docsTrail(page: Page): Promise<string[]> {
+function docsTrail(page: Page): string[] {
     const trail: string[] = []
 
-    if (page.section) {
-        const sections = await getSectionLinks(page.locale)
-        const section = sections.find((link) => {
-            return link.key === page.section
-        })
-        if (section) {
-            trail.push(section.label)
-        }
+    const section = SECTIONS.find((known) => {
+        return known.key === page.section
+    })
+    if (section) {
+        trail.push(section.label)
     }
 
     if (page.chapter) {
@@ -49,7 +45,7 @@ async function docsTrail(page: Page): Promise<string[]> {
 }
 
 /** What the renderer draws for `page`. */
-export async function docsCard(page: Page): Promise<OgImagePage> {
+export function docsCard(page: Page): OgImagePage {
     return {
         kind: 'docs',
         title: page.title || config.title,
@@ -57,6 +53,6 @@ export async function docsCard(page: Page): Promise<OgImagePage> {
         siteTitle: config.title,
         path: page.href,
         locale: page.locale ?? DEFAULT_LOCALE,
-        trail: await docsTrail(page),
+        trail: docsTrail(page),
     }
 }

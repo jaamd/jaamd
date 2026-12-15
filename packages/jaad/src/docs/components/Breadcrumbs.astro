@@ -1,6 +1,6 @@
 ---
 import { ui } from '@jaamd/site/runtime.ts'
-import { getSectionLinks } from '../collection.ts'
+import { getSectionLink } from '../collection.ts'
 import { formatChapterTitle } from '../model/ids.ts'
 
 interface Props {
@@ -13,11 +13,7 @@ interface Props {
 const { section, chapter, locale } = Astro.props
 const t = ui(locale)
 const chapterTitle = formatChapterTitle(chapter)
-const sectionLink = section
-    ? (await getSectionLinks(locale)).find((link) => {
-          return link.key === section
-      })
-    : undefined
+const sectionLink = await getSectionLink(section, locale)
 ---
 
 {(sectionLink || chapterTitle) && (

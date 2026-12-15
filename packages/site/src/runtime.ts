@@ -34,6 +34,16 @@ export function feedOf(language: string = languageOf()): SiteFeed | undefined {
     return feedFor(config.feeds, language, languageOf())
 }
 
+/** A page's whole title: its own, then the site's; the site's alone without one. */
+export function documentTitle(title?: string): string {
+    return title ? `${title} | ${config.title}` : config.title
+}
+
+/** A page's description: its own, else the site's, else the site's title. */
+export function siteDescription(own?: string | null): string {
+    return own ?? config.description ?? config.title
+}
+
 /** The interface strings for a page, already resolved. */
 export function ui(locale: string = DEFAULT_LOCALE) {
     return (key: UiKey) => {

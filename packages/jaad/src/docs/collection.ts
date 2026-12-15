@@ -1,16 +1,16 @@
 /// <reference path="../env.d.ts" />
 
-import type { DocsSource, DocsTree } from './model/tree.ts'
+import type { DocsPage, DocsSource, DocsTree } from './model/tree.ts'
 import type { DocsEntry } from './types.ts'
 import type { LocaleAlternate } from '@jaamd/site/locales.ts'
 import { splitLocale } from '@jaamd/site/locales.ts'
-import { DEFAULT_LOCALE } from '@jaamd/site/runtime.ts'
+import { DEFAULT_LOCALE, localePrefix } from '@jaamd/site/runtime.ts'
 import { getCollection } from 'astro:content'
 import config from 'virtual:jaad/config'
 import { collectionName } from './model/ids.ts'
 import { buildDocsTree } from './model/tree.ts'
 import { validateDocsStructure } from './model/validate.ts'
-import { DOCS_LOCALES, SECTIONS, docsPrefixedCodes, docsUrls } from './runtime.ts'
+import { DOCS_LOCALES, SECTIONS, docsBuildLocales, docsPrefixedCodes, docsUrls } from './runtime.ts'
 import { docsPageHref } from './urls.ts'
 
 /** A collection entry, placed in its locale and section. */
@@ -88,6 +88,33 @@ export async function getSectionLinks(locale: string = DEFAULT_LOCALE): Promise<
         })
         return first ? [{ key, label, href: first.href }] : []
     })
+}
+
+/** The link of a page's section, when it has one. */
+export async function getSectionLink(section: string | undefined, locale?: string): Promise<SectionLink | undefined> {
+    if (!section) {
+        return undefined
+    }
+    return (await getSectionLinks(locale)).find((link) => {
+        return link.key === section
+    })
+}
+
+/** Every page of the languages the docs build, at its slug below the docs' base:
+ *  the paths of the routes beside each page, as its Markdown. */
+export async function getDocsPagePaths() {
+    const paths: { params: { slug: string }; props: { page: DocsPage<DocsSourceEntry> } }[] = []
+
+    for (const locale of docsBuildLocales()) {
+        const { pages } = await getDocsTree(locale)
+        const prefix = localePrefix(locale)
+
+        for (const page of pages) {
+            paths.push({ params: { slug: `${prefix}${page.slug}` }, props: { page } })
+        }
+    }
+
+    return paths
 }
 
 /** Where a page lives in every locale, paired by `translationKey` or by slug.
