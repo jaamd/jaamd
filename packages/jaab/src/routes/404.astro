@@ -6,6 +6,6 @@ import Layout from '../layouts/Blog.astro'
 const t = ui()
 ---
 
-<Layout title="404" description={t('notFound.text')}>
+<Layout title="404" description={t('notFound.text')} head={{ noindex: true }}>
     <NotFound />
 </Layout>

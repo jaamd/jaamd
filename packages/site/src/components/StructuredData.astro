@@ -29,18 +29,21 @@ const people = authors.map((author) => {
 const imageUrl = pageImageUrl(image ?? config.ogImage, import.meta.env.BASE_URL, Astro.site)
 
 // Relative ids are worthless to a crawler, so without `site` emit nothing.
+const home = Astro.site ? new URL(import.meta.env.BASE_URL, Astro.site).href : null
 const data = Astro.site && {
     '@context': 'https://schema.org',
     '@type': type,
     headline: title,
     description,
+    url: Astro.url.href,
+    mainEntityOfPage: Astro.url.href,
     inLanguage: language,
     ...(keywords.length > 0 ? { keywords } : {}),
     ...(people.length > 0 ? { author: people.length === 1 ? people[0] : people } : {}),
     ...(published ? { datePublished: published.toISOString() } : {}),
     ...(modified ? { dateModified: modified.toISOString() } : {}),
     ...(imageUrl ? { image: imageUrl } : {}),
-    isPartOf: { '@type': 'WebSite', name: config.title },
+    isPartOf: { '@type': 'WebSite', name: config.title, url: home },
     breadcrumb: {
         '@type': 'BreadcrumbList',
         itemListElement: crumbs.map((crumb, i) => {

@@ -15,6 +15,10 @@ export interface MetaProps {
     /** Each a `<meta name="author">`, and a `<link rel="author">` when it has a url. */
     authors?: Author[] | undefined
     image?: string | false | undefined
+    /** What the image shows, for those who cannot see it; the title otherwise. */
+    imageAlt?: string | undefined
+    /** Known for a generated card; an image of the page's or the site's own has none. */
+    imageSize?: { width: number; height: number } | undefined
     modified?: Date | undefined
     /** BCP-47 tag of this page's locale. */
     language?: string | undefined
@@ -26,6 +30,8 @@ export interface MetaProps {
     markdown?: string | undefined
     /** A dated piece, such as a post: the page is an Open Graph article. */
     article?: { published: Date; tags: string[] } | undefined
+    /** Kept out of search results, as a 404. */
+    noindex?: boolean | undefined
 }
 
 /** The feed a page in `language` links: the one in its language, else the one
@@ -56,4 +62,20 @@ export function pageImageUrl(chosen: string | false, deploymentBase: string, sit
         return null
     }
     return new URL(withDeploymentBase(chosen, deploymentBase), site).href
+}
+
+const IMAGE_TYPES: Record<string, string> = {
+    png: 'image/png',
+    jpg: 'image/jpeg',
+    jpeg: 'image/jpeg',
+    webp: 'image/webp',
+    gif: 'image/gif',
+    avif: 'image/avif',
+}
+
+/** The media type of an image, by the extension of its url; null when it has none known. */
+export function imageType(url: string): string | null {
+    const path = new URL(url, 'https://example.invalid').pathname
+    const extension = path.split('.').pop()?.toLowerCase() ?? ''
+    return IMAGE_TYPES[extension] ?? null
 }
