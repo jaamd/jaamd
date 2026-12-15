@@ -123,6 +123,14 @@ test("errors name each address below the blog's own base", () => {
     assert.ok(errors.includes("blog/hello.md has the alias /blog/page, a route of the blog's own. Remove it."))
 })
 
+test("a post named index would take the index's social card", () => {
+    const [error] = errorsOf([post('2026-01-01-index.md')])
+    assert.equal(
+        error,
+        "blog/2026-01-01-index.md would be served at /index, a route of the blog's own. Rename the file.",
+    )
+})
+
 test('well-formed posts pass', () => {
     const posts = [post('a.md', { authors: ['luca'], aliases: ['/old-a/'] }), post('b.md')]
     assert.deepEqual(errorsOf(posts), [])

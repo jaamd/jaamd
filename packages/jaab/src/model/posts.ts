@@ -11,8 +11,9 @@ const DATE_PREFIX = /^\d{4}-\d{2}-\d{2}-(.+)$/
  *  read in the build machine's zone. */
 const POST_DATE = /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2}))?$/
 
-/** Paths of the blog's own routes, below its base, that no post may take. */
-const RESERVED_PATHS = ['page', 'rss.xml', 'llms.txt', 'llms-full.txt']
+/** Paths of the blog's own routes, below its base, that no post may take.
+ *  `index` is the name of the index's social card. */
+const RESERVED_PATHS = ['index', 'page', 'rss.xml', 'llms.txt', 'llms-full.txt']
 
 /** A post's slug from its path below `blogDir`: the file name, or the
  *  directory of an `index.md`, without a date prefix. Null for the blog's own
