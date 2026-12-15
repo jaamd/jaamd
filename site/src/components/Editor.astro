@@ -43,7 +43,6 @@ import { SAMPLE } from '../sample.ts'
 
 <script>
     import { enhance } from '@jaamd/core/client'
-    import { pressOnly } from '../pressed.ts'
 
     type Render = (typeof import('../markdown.ts'))['render']
 
@@ -127,9 +126,9 @@ import { SAMPLE } from '../sample.ts'
             for (const button of buttons) {
                 button.addEventListener('click', () => {
                     this.dataset.show = button.dataset.show
-                    pressOnly(buttons, (other) => {
-                        return other === button
-                    })
+                    for (const other of buttons) {
+                        other.setAttribute('aria-pressed', String(other === button))
+                    }
                 })
             }
         }

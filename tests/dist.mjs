@@ -9,10 +9,25 @@ export function walk(dir) {
         throw new Error(`no build at ${dir}: run the build first`)
     }
 
-    return readdirSync(dir).flatMap((entry) => {
-        const path = join(dir, entry)
-        return statSync(path).isDirectory() ? walk(path) : [path]
-    })
+    return readdirSync(dir, { recursive: true, withFileTypes: true })
+        .filter((entry) => {
+            return !entry.isDirectory()
+        })
+        .map((entry) => {
+            return join(entry.parentPath, entry.name)
+        })
+}
+
+const PNG_SIGNATURE = '89504e470d0a1a0a'
+
+/** The size of a built PNG, read from its header; fails when the file is no PNG. */
+export function pngSize(dist, relative) {
+    const bytes = readFileSync(join(dist, relative))
+    if (bytes.subarray(0, 8).toString('hex') !== PNG_SIGNATURE) {
+        throw new Error(`${relative} is not a PNG`)
+    }
+    // IHDR, the first chunk, starts with the width and the height.
+    return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) }
 }
 
 /** A built file of `dist`, by its path inside it. */

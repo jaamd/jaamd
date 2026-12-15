@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { brokenLinks, readBuilt, walk } from '../../tests/dist.mjs'
+import { brokenLinks, pngSize, readBuilt, walk } from '../../tests/dist.mjs'
 import { MARKDOWN_SOURCES, MOVED, RETIRED } from '../worker.ts'
 
 const DIST = fileURLToPath(new URL('../dist', import.meta.url))
@@ -56,6 +56,15 @@ test('a page title names its section, the opening page the site alone', () => {
     assert.equal(title('index.html'), 'JAAMD Docs')
     assert.equal(title('jaamd/index.html'), 'Overview · JAAMD | JAAMD Docs')
     assert.equal(title('jaad/getting-started/installation/index.html'), 'Installation · JAAD | JAAMD Docs')
+})
+
+test("each page has a card of the site's drawing", () => {
+    const installation = page('jaad/getting-started/installation/index.html')
+    assert.match(
+        installation,
+        /<meta property="og:image" content="https:\/\/docs\.jaamd\.org\/jaad\/getting-started\/installation\.png">/,
+    )
+    assert.deepEqual(pngSize(DIST, 'jaad/getting-started/installation.png'), { width: 1200, height: 630 })
 })
 
 test('the Markdown of every opening page is built where the Worker looks for it', () => {

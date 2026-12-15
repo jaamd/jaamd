@@ -64,6 +64,10 @@ jobs:
                   if echo "$changed" | grep -qE '^packages/site/src/styles/'; then
                     filter="$filter --filter=site"
                   fi
+                  # docs.jaamd.org draws its cards with the site's code.
+                  if echo "$changed" | grep -qE '^site/src/og/'; then
+                    filter="$filter --filter=docs"
+                  fi
                   echo "filter=$filter" >> "$GITHUB_OUTPUT"
 
             # The filter goes through the environment: a step output never becomes shell source.

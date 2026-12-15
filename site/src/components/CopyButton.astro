@@ -56,11 +56,7 @@ const { text } = Astro.props
     }
 
     async function copy(button: HTMLElement): Promise<void> {
-        if (!navigator.clipboard) {
-            selectInstead(button)
-            return
-        }
-
+        // Without a clipboard, as over plain http, the call throws as well.
         try {
             await navigator.clipboard.writeText(button.dataset.copy ?? '')
             showCopied(button)

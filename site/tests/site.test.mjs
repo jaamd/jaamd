@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { allCss, brokenLinks, readBuilt } from '../../tests/dist.mjs'
+import { allCss, brokenLinks, pngSize, readBuilt } from '../../tests/dist.mjs'
 
 const DIST = fileURLToPath(new URL('../dist', import.meta.url))
 const page = (relative) => {
@@ -71,6 +71,14 @@ test('the blog lists each post with its description, and each post leads back to
     assert.match(post, /<link rel="canonical" href="https:\/\/jaamd\.org\/blog\/jaamd-1-2\/">/)
     assert.match(post, /class="blog-back" href="\/blog\/"/)
     assert.equal(post.match(/<title>/g)?.length, 1)
+})
+
+test("each post, and the blog's index, has a card of the site's drawing", () => {
+    const post = page('blog/jaamd-1-2/index.html')
+    assert.match(post, /<meta property="og:image" content="https:\/\/jaamd\.org\/blog\/jaamd-1-2\.png">/)
+
+    assert.deepEqual(pngSize(DIST, 'blog/jaamd-1-2.png'), { width: 1200, height: 630 })
+    assert.deepEqual(pngSize(DIST, 'blog/index.png'), { width: 1200, height: 630 })
 })
 
 const section = (name) => {

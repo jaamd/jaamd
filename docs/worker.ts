@@ -65,11 +65,6 @@ export function movedTo(path: string): string | null {
     return markdown ? `${target}.md` : `${target}/`
 }
 
-/** Where the Markdown of a page is, or null for a file of another type. */
-export function markdownSource(path: string): string | null {
-    return markdownPathFor(path, MARKDOWN_SOURCES)
-}
-
 /** The response, varying on Accept besides whatever it already varies on. */
 function withHeaders(response: Response, headers: Record<string, string> = {}): Response {
     const copy = new Response(response.body, response)
@@ -119,7 +114,7 @@ export default {
         }
 
         if (prefersMarkdown(request)) {
-            const source = markdownSource(path)
+            const source = markdownPathFor(path, MARKDOWN_SOURCES)
             if (source) {
                 const markdown = await env.ASSETS.fetch(requestFor(request, source))
                 if (markdown.ok) {

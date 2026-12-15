@@ -64,8 +64,7 @@ function eyebrowOf(page: OgImagePage): string {
 
 /** The page's address, without the scheme or the trailing slash. */
 function addressOf(domain: string, page: OgImagePage): string {
-    const path = page.path === '/' ? '' : page.path.replace(/\/$/, '')
-    return `${domain}${path}`
+    return `${domain}${page.path.replace(/\/$/, '')}`
 }
 
 /** Text cut after `lines` lines, with an ellipsis, by satori itself. */
@@ -128,14 +127,19 @@ function card(domain: string, page: OgImagePage): CardNode {
         [eyebrow, title, rule, description],
     )
 
+    // Out of the flow, so the body stays in the middle of the card.
     const address = h(
         'div',
-        { marginBottom: 40, fontFamily: 'Inter', fontWeight: 600, fontSize: 18, color: COLORS.muted },
+        {
+            position: 'absolute',
+            bottom: 40,
+            fontFamily: 'Inter',
+            fontWeight: 600,
+            fontSize: 18,
+            color: COLORS.muted,
+        },
         addressOf(domain, page),
     )
-
-    // A spacer of the address's height keeps the body in the middle of the card.
-    const spacer = h('div', { height: 22, marginTop: 40 })
 
     return h(
         'div',
@@ -143,12 +147,12 @@ function card(domain: string, page: OgImagePage): CardNode {
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            justifyContent: 'space-between',
+            justifyContent: 'center',
             width: WIDTH,
             height: HEIGHT,
             backgroundColor: COLORS.background,
         },
-        [spacer, body, address],
+        [body, address],
     )
 }
 
