@@ -1,21 +1,12 @@
 /** The scaffolder run as a command, without installing what it writes. */
 
 import assert from 'node:assert/strict'
-import { execFileSync, spawnSync } from 'node:child_process'
-import {
-    existsSync,
-    mkdirSync,
-    mkdtempSync,
-    readFileSync,
-    readdirSync,
-    rmSync,
-    symlinkSync,
-    writeFileSync,
-} from 'node:fs'
-import { tmpdir } from 'node:os'
+import { spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { after, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { cleanupTemporaryDirectories, run, temporaryDirectory } from '../../core/tests/consumer/helpers.mjs'
 import { localDay } from '../lib.mjs'
 
 const CREATE_PKG = fileURLToPath(new URL('..', import.meta.url))
@@ -25,23 +16,7 @@ const TEMPLATE_NAMES = ['docs', 'site', 'blog', 'docs-blog']
 // The commands it prints name the package manager that ran it: npm, not the one running the tests.
 const ENV = { ...process.env, npm_config_user_agent: 'npm/11.0.0 node/v24.0.0' }
 
-const temporaryDirectories = new Set()
-
-function temporaryDirectory(prefix) {
-    const dir = mkdtempSync(join(tmpdir(), prefix))
-    temporaryDirectories.add(dir)
-    return dir
-}
-
-after(() => {
-    for (const dir of temporaryDirectories) {
-        rmSync(dir, { recursive: true })
-    }
-})
-
-function run(command, args, cwd) {
-    return execFileSync(command, args, { cwd, encoding: 'utf8', stdio: 'pipe' })
-}
+after(cleanupTemporaryDirectories)
 
 function snapshotFiles(directory) {
     const files = readdirSync(directory, { recursive: true, withFileTypes: true }).filter((entry) => {

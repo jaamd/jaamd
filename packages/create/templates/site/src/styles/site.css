@@ -1,7 +1,6 @@
 :root {
   color-scheme: light;
   --color-background: #faf8f5;
-  --color-surface: #ffffff;
   --color-foreground: #3a3a3a;
   --color-foreground-bright: #1a1a1a;
   --color-primary: #2d2d2d;
@@ -125,7 +124,6 @@ main {
   :root {
     color-scheme: dark;
     --color-background: #0d1117;
-    --color-surface: #21262d;
     --color-foreground: #c9d1d9;
     --color-foreground-bright: #e6edf3;
     --color-primary: #c9d1d9;

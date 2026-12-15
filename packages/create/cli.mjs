@@ -46,15 +46,10 @@ function markdownUnder(dir) {
         return 0
     }
 
-    let count = 0
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
-        if (entry.isDirectory()) {
-            count += markdownUnder(join(dir, entry.name))
-        } else if (entry.name.endsWith('.md')) {
-            count += 1
-        }
-    }
-    return count
+    const markdown = readdirSync(dir, { recursive: true, withFileTypes: true }).filter((entry) => {
+        return entry.isFile() && entry.name.endsWith('.md')
+    })
+    return markdown.length
 }
 
 /** The project's page at `/`, as `src/pages/index.astro`; null when it has none. */
