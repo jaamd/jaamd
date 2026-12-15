@@ -6,9 +6,25 @@ import Packages from '../components/Packages.astro'
 import Page from '../layouts/Page.astro'
 import { previewCss } from '../preview-styles.ts'
 import '../styles/landing.css'
+
+// What search engines read of the project itself.
+const project = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareSourceCode',
+    name: 'JAAMD',
+    alternateName: 'Just Another Astro Markdown',
+    description:
+        'Markdown plugins, client-side enhancements and styles as one Astro integration, with JAAD for documentation and JAAB for blogs.',
+    url: new URL('/', Astro.site).href,
+    image: new URL('/og-image.png', Astro.site).href,
+    codeRepository: 'https://github.com/jaamd/jaamd',
+    programmingLanguage: 'TypeScript',
+    runtimePlatform: 'Astro',
+    license: 'https://opensource.org/licenses/MIT',
+}
 ---
 
-<Page>
+<Page jsonLd={project}>
     <style is:inline slot="head" set:html={previewCss()} />
 
     <Hero />
