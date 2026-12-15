@@ -18,6 +18,8 @@ export default defineJaadConfig({
         jaab: { dir: '../packages/jaab/docs', label: 'JAAB' },
     },
     collapsibleSidebar: true,
+    // Each page's card; public/og-image.png stays the image of the pages without one.
+    ogImageRenderer: './src/og-image.ts',
     footer: 'MIT License · <a href="https://github.com/jaamd/jaamd">GitHub</a> · <a href="https://www.npmjs.com/org/jaamd">npm</a>',
     social: {
         github: { href: 'https://github.com/jaamd/jaamd', label: 'GitHub', svg: GITHUB_ICON },

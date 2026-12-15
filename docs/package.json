@@ -13,7 +13,9 @@
     },
     "dependencies": {
         "@jaamd/jaad": "workspace:^",
-        "astro": "^7.4.2"
+        "astro": "^7.4.2",
+        "satori": "^0.65.0",
+        "sharp": "^0.35.5"
     },
     "devDependencies": {
         "@astrojs/check": "^0.9.12",

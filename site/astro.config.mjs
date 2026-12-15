@@ -11,6 +11,8 @@ export default defineConfig({
             description: 'Notes on JAAMD releases.',
             routeBase: '/blog',
             layout: './src/layouts/Blog.astro',
+            // Each post's card, and the index's; the home page keeps public/og-image.png.
+            ogImageRenderer: './src/og-image.ts',
         }),
     ],
 })
