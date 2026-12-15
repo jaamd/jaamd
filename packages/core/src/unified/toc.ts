@@ -2,7 +2,7 @@ import type { Nodes, Root, RootContent } from 'mdast'
 import type { Plugin } from 'unified'
 import { visit } from 'unist-util-visit'
 import { DEFAULT_LABELS } from '../markup.ts'
-import { TOC_CLOSE_HTML, tocOpenHtml } from '../render.ts'
+import { isDirectiveLabel, TOC_CLOSE_HTML, tocOpenHtml } from '../render.ts'
 
 export interface RemarkTocOptions {
     /** Name of a landmark written without a title. */
@@ -42,7 +42,7 @@ export const remarkToc: Plugin<[RemarkTocOptions?], Root> = function remarkJaamd
             // remark-directive puts `[label]` in a flagged paragraph.
             const first = children[0]
             let title = ''
-            if (first?.type === 'paragraph' && first.data?.directiveLabel === true) {
+            if (isDirectiveLabel(first)) {
                 title = textOf(first).trim()
                 children.shift()
             }

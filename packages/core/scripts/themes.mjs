@@ -6,10 +6,8 @@
  * A dual theme covers both modes itself and gets none.
  */
 
-import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { themes } from '../src/themes/index.ts'
 
 const THEMES = fileURLToPath(new URL('../src/themes', import.meta.url))
 
@@ -117,23 +115,15 @@ function block(palette, selector) {
     return [...lines, '}'].join('\n')
 }
 
-/** The CSS a theme's palette produces. `dark` is null for a dual theme. */
-export async function render(slug) {
-    const path = join(THEMES, slug, 'palette.js')
-    if (!existsSync(path)) {
-        throw new Error(`${slug}: no palette.js`)
-    }
-
+/** The CSS a theme of the manifest produces from its palette. `dark` is null for a dual theme. */
+export async function render(theme) {
+    const path = join(THEMES, theme.slug, 'palette.js')
     const { light, dark } = (await import(pathToFileURL(path).href)).default
-    const theme = themes.find((t) => {
-        return t.slug === slug
-    })
-    const name = theme?.name ?? slug
     const shiki =
-        typeof theme?.shiki === 'string' ? `"${theme.shiki}"` : `"${theme?.shiki.light}" and "${theme?.shiki.dark}"`
+        typeof theme.shiki === 'string' ? `"${theme.shiki}"` : `"${theme.shiki.light}" and "${theme.shiki.dark}"`
 
     const header = (suffix) => {
-        return `/* JAAMD theme: ${name}${suffix}. Pairs with Shiki theme ${shiki}. */\n\n`
+        return `/* JAAMD theme: ${theme.name}${suffix}. Pairs with Shiki theme ${shiki}. */\n\n`
     }
 
     if (light && dark) {

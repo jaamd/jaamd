@@ -21,17 +21,22 @@ const unified = (options: object = {}) => {
     }
 }
 
+/** The names of registered plugins, nested entries and `[plugin, options]` pairs included. */
 const names = (entries: unknown[]): string[] => {
     return entries.flatMap((entry) => {
-        return Array.isArray(entry)
-            ? names(entry)
-            : typeof entry === 'function'
-              ? [entry.name]
-              : typeof entry === 'string'
-                ? [entry.split('/').pop()!]
-                : entry && typeof entry === 'object' && 'name' in entry
-                  ? [String(entry.name)]
-                  : []
+        if (Array.isArray(entry)) {
+            return names(entry)
+        }
+        if (typeof entry === 'function') {
+            return [entry.name]
+        }
+        if (typeof entry === 'string') {
+            return [entry.split('/').pop()!]
+        }
+        if (entry && typeof entry === 'object' && 'name' in entry) {
+            return [String(entry.name)]
+        }
+        return []
     })
 }
 
@@ -88,18 +93,15 @@ test('unified: plugins the user registered are not added again, ids included', (
     const processor = unified({ remarkPlugins: [remarkAlert, [remarkToc, {}]], rehypePlugins: [rehypeHeadingLinks] })
     const registration = registerPlugins(processor)
 
-    assert.equal(
-        names(processor.options.remarkPlugins).filter((name) => {
-            return name === 'remarkJaamdAlert'
-        }).length,
-        1,
-    )
-    assert.equal(
-        names(processor.options.remarkPlugins).filter((name) => {
-            return name === 'remarkJaamdToc'
-        }).length,
-        1,
-    )
+    // Once each: the user's alert and toc are not added again.
+    assert.deepEqual(names(processor.options.remarkPlugins), [
+        'remarkDirective',
+        'remarkJaamdCodeTabs',
+        'remarkJaamdSpoiler',
+        'remarkJaamdAlert',
+        'remarkJaamdToc',
+        'remarkJaamdDirectiveFallback',
+    ])
     assert.deepEqual(names(processor.options.rehypePlugins), ['rehypeJaamdHeadingLinks', 'rehypeJaamdTableWrapper'])
     assert.deepEqual(registration, { added: 5, total: 9 })
 })

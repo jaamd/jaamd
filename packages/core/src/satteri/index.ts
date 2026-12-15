@@ -21,6 +21,7 @@ import {
     codeTabsHtml,
     groupCodeTabs,
     headingLinkElement,
+    isDirectiveLabel,
     readAlertMarker,
     spoilerData,
     splitCodeTabMeta,
@@ -129,7 +130,7 @@ export function satteriToc(options: SatteriTocOptions = {}): MdastPluginDefiniti
             // `[label]` arrives as a flagged paragraph.
             const first = children[0]
             let title = ''
-            if (first?.type === 'paragraph' && first.data?.directiveLabel === true) {
+            if (isDirectiveLabel(first)) {
                 title = ctx.textContent(first).trim()
                 children.shift()
             }

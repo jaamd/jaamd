@@ -177,9 +177,11 @@ export function codeTabsGroupId(source: string, index: number): string {
 }
 
 /** The `[label]` remark-directive and Sätteri put in a flagged paragraph. */
-function isDirectiveLabel(node: { type: string; data?: unknown }): boolean {
-    const data = node.data as { directiveLabel?: boolean } | undefined
-    return node.type === 'paragraph' && data?.directiveLabel === true
+export function isDirectiveLabel<N extends { type: string; data?: unknown }>(
+    node: N | undefined,
+): node is Extract<N, { type: 'paragraph' }> {
+    const data = node?.data as { directiveLabel?: boolean } | undefined
+    return node?.type === 'paragraph' && data?.directiveLabel === true
 }
 
 /**

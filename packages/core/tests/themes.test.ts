@@ -72,7 +72,7 @@ for (const theme of themes) {
         })
 
         test('its stylesheet declares the whole token set in every block', async () => {
-            const { index, dark } = await render(theme.slug)
+            const { index, dark } = await render(theme)
             // A dual theme carries the seeds in both blocks; otherwise one mode
             // borrows the other's background.
             const blocks = dual ? index.split(/^html\.dark \{$/m) : [index]
