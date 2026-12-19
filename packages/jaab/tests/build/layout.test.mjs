@@ -98,8 +98,12 @@ describe("the project's layout", () => {
         assert.match(second, /<link rel="alternate" type="application\/rss\+xml" title="Site" href="\/blog\/rss\.xml">/)
     })
 
-    test('leaves out the shell: its stylesheets and its 404', () => {
+    test('leaves out the shell: its stylesheets, its fonts and its 404', () => {
         assert.doesNotMatch(allCss(join(root, 'dist')), /\.blog-list|\.site-header/)
+        const fonts = site.files.filter((file) => {
+            return file.endsWith('.woff2')
+        })
+        assert.deepEqual(fonts, [])
         assert.equal(site.files.includes('/404.html'), false)
     })
 

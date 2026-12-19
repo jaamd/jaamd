@@ -28,6 +28,7 @@ const member = (fields: Partial<SiteMember> = {}): SiteMember => {
         base: '',
         llms: '/llms.ts',
         notFound: '/404.astro',
+        shell: true,
         ...fields,
     }
 }

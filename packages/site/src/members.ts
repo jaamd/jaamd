@@ -18,6 +18,8 @@ export interface SiteMember {
     llms: string | null
     /** Its 404 page; `notFoundPage` picks the one the site serves. */
     notFound: string | null
+    /** Whether its pages render in the shell, the only part of the site that loads the shell's fonts. */
+    shell: boolean
 }
 
 /** What one package hands the site integration it includes. */

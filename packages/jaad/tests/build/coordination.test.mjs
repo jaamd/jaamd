@@ -42,6 +42,7 @@ function stub(root, { base = '/notes', version = VERSION, options = SITE } = {})
             base,
             llms: join(root, 'stub/llms.mjs'),
             notFound: null,
+            shell: false,
         },
     })
     const own = {

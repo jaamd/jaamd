@@ -30,10 +30,22 @@ const fonts = [
     },
 ]
 
-/** The shell's fonts the project does not set itself. Astro keeps the last
- *  family registered for a CSS variable, and the shell's come after the
- *  project's: one of its own for `--font-inter` would be replaced in silence. */
-export function shellFonts(projectFonts: readonly { cssVariable: string }[] | undefined): typeof fonts {
+/** The shell's fonts the project does not set itself, and none when no package
+ *  renders in the shell: Astro would copy them into the build for no page.
+ *  Astro keeps the last family registered for a CSS variable, and the shell's
+ *  come after the project's: one of its own for `--font-inter` would be
+ *  replaced in silence. */
+export function shellFonts(
+    projectFonts: readonly { cssVariable: string }[] | undefined,
+    members: readonly { shell: boolean }[],
+): typeof fonts {
+    const inShell = members.some((member) => {
+        return member.shell
+    })
+    if (!inShell) {
+        return []
+    }
+
     const own = new Set(
         (projectFonts ?? []).map((font) => {
             return font.cssVariable

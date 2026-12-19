@@ -1,10 +1,35 @@
 import jaab from '@jaamd/jaab'
-import { defineConfig } from 'astro/config'
+import { defineConfig, fontProviders } from 'astro/config'
 
-// JAAB registers Inter and Merriweather, the site's own fonts, as --font-inter
-// and --font-merriweather: the layouts load them with <Font>.
+// The shell's own files: jaamd.org draws its pages with its own layouts, so it
+// registers the fonts they load with <Font> itself.
+const shellFont = (name) => {
+    return new URL(`../packages/site/src/fonts/${name}.woff2`, import.meta.url)
+}
+
 export default defineConfig({
     site: 'https://jaamd.org',
+    fonts: [
+        {
+            provider: fontProviders.local(),
+            name: 'Inter',
+            cssVariable: '--font-inter',
+            options: {
+                variants: [{ weight: '400 600', style: 'normal', src: [shellFont('inter')] }],
+            },
+        },
+        {
+            provider: fontProviders.local(),
+            name: 'Merriweather',
+            cssVariable: '--font-merriweather',
+            options: {
+                variants: [
+                    { weight: '300 700', style: 'normal', src: [shellFont('merriweather')] },
+                    { weight: '300 700', style: 'italic', src: [shellFont('merriweather-italic')] },
+                ],
+            },
+        },
+    ],
     integrations: [
         jaab({
             title: 'JAAMD',

@@ -320,7 +320,7 @@ async function setupSite(
                 ],
             },
         },
-        fonts: shellFonts(astroConfig.fonts),
+        fonts: shellFonts(astroConfig.fonts, members),
     })
 
     injectRootFiles(params, members)

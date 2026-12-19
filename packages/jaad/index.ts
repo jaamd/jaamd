@@ -28,6 +28,7 @@ export default function jaad(options: JaadUserConfig): AstroIntegration[] {
             base: normaliseBasePath(config.routeBase),
             llms: config.llms ? own('./src/docs/endpoints.ts') : null,
             notFound: own('./src/docs/routes/404.astro'),
+            shell: true,
         },
     })
     return [site, createJaadIntegration(options, site)]

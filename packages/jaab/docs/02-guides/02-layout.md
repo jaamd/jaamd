@@ -154,8 +154,9 @@ The feed, each post's Markdown, `llms.txt`, the aliases, the sitemap and the
 checks on the posts are the same as with JAAB's own layout. The Markdown keeps
 JAAMD's styles in the site's `theme`.
 
-What the layout replaces is the shell: its header, footer and styles are not
-loaded, and JAAB serves no 404 of its own, leaving it to the site's.
+What the layout replaces is the shell: its header, footer, styles and fonts are
+not loaded, and JAAB serves no 404 of its own, leaving it to the site's. Beside
+JAAD, whose pages use the shell, its fonts stay in the build.
 
 The index is JAAB's: a page of the project's own at the blog's URL stops the
 build. Elsewhere, `getPosts()` lists the posts, newest first, for a page such as

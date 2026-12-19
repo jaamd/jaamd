@@ -27,8 +27,10 @@ export default function jaab(options: JaabUserConfig): AstroIntegration[] {
             label: 'Blog',
             base: normaliseBasePath(config.routeBase),
             llms: config.llms ? own('./src/endpoints.ts') : null,
-            // A layout of the project's own leaves the 404 to the project, or to Astro.
+            // A layout of the project's own leaves the 404 to the project, or to Astro,
+            // and replaces the shell, fonts included.
             notFound: config.layout ? null : own('./src/routes/404.astro'),
+            shell: !config.layout,
         },
     })
     return [site, createJaabIntegration(options, site)]
