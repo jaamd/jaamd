@@ -1,7 +1,7 @@
 import type { Code, Root, RootContent } from 'mdast'
 import type { Plugin } from 'unified'
 import { visit } from 'unist-util-visit'
-import { codeTabLabel, codeTabsGroupId, codeTabsHtml, groupCodeTabs, splitCodeTabMeta } from '../render.ts'
+import { codeTabsGroupId, codeTabsNode, groupCodeTabs } from '../render.ts'
 
 /**
  * Tabbed code blocks: a `:::code-tabs` container wrapping fenced blocks. The
@@ -28,26 +28,8 @@ export const remarkCodeTabs: Plugin<[], Root> = function remarkJaamdCodeTabs() {
                 return
             }
 
-            const html = codeTabsHtml(
-                codeTabsGroupId(source, groupIndex++),
-                tabs.map(({ code }, i) => {
-                    return codeTabLabel(code, i)
-                }),
-            )
-
-            const replacement: RootContent[] = [
-                ...leading,
-                { type: 'html', value: html.open },
-                ...tabs.flatMap(({ code, after }, i): RootContent[] => {
-                    return [
-                        { type: 'html', value: html.panelOpen(i) },
-                        { ...code, meta: splitCodeTabMeta(code.meta).annotations },
-                        ...after,
-                        { type: 'html', value: html.panelClose },
-                    ]
-                }),
-                { type: 'html', value: html.close },
-            ]
+            const group = codeTabsNode(codeTabsGroupId(source, groupIndex++), tabs)
+            const replacement: RootContent[] = [...leading, group]
 
             ;(parent.children as RootContent[]).splice(index, 1, ...replacement)
             return index + replacement.length

@@ -7,7 +7,7 @@ pnpm install
 ```
 
 `pnpm install` builds `@jaamd/core`, which the other packages read compiled,
-and the stylesheets `@jaamd/astro` serves from it. After changing core's
+and what `@jaamd/astro` and `@jaamd/react` serve from it. After changing core's
 sources, build again with `pnpm build`.
 
 Before opening a pull request, run the same checks as CI:
@@ -30,9 +30,11 @@ A test goes in the cheapest tier that can see the bug:
 ## Documentation
 
 Each package's documentation is the markdown in its `docs/` folder, published
-with it: `packages/astro/docs/` for JAAMD, `packages/jaad/docs/` for JAAD,
-`packages/jaab/docs/` for JAAB. The `docs/` project renders them as
-docs.jaamd.org, one section each: preview it with `pnpm --filter docs dev`.
+with it: `packages/astro/docs/` for JAAMD, `packages/react/docs/` for JAAMD in
+React, `packages/jaad/docs/` for JAAD, `packages/jaab/docs/` for JAAB. The
+`docs/` project renders them as docs.jaamd.org, one section each: preview it
+with `pnpm --filter docs dev`. What React shares with Astro is documented once,
+in JAAMD's.
 Link between pages by file, relative to the page you are writing, even across
 packages; the build fails on a link to a file that does not exist.
 
@@ -59,7 +61,8 @@ A theme is a directory under `packages/core/src/themes/<slug>/` plus one entry i
 The CSS is generated. You write a palette; the build of `@jaamd/core` writes
 `index.css` and, for a single-palette theme, `dark.css` under `dist/`. The
 build of `@jaamd/astro` writes a stylesheet importing each of them into its own
-`dist/`. Nothing under `dist/` is committed.
+`dist/`, and the build of `@jaamd/react` copies them. Nothing under `dist/` is
+committed.
 
 ### 1. Write `palette.js`
 
@@ -160,7 +163,7 @@ git push origin HEAD v1.0.0
 - The tag deploys docs.jaamd.org and runs
   [`publish.yml`](/.github/workflows/publish.yml), which tests the whole
   workspace and publishes with provenance, in dependency order: core, astro,
-  site, jaad, jaab, create.
+  react, site, jaad, jaab, create.
 - A private package gets the version but is not published, and a public
   package that depends on a private one stops the release before anything is
   published.

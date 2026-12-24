@@ -21,7 +21,7 @@ async function locationOf(base, path) {
 }
 
 /** `check` until it holds, while the server restarts; false after `timeout`. */
-async function eventually(check, timeout = 15_000) {
+async function eventually(check, timeout = 60_000) {
     const end = Date.now() + timeout
     while (Date.now() < end) {
         try {

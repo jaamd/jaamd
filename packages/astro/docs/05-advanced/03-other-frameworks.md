@@ -6,7 +6,8 @@ description: Use @jaamd/core, the compiled framework-free part of JAAMD, with an
 
 `@jaamd/core` is the part of JAAMD with no framework around it: the Markdown
 plugins, the client script, the stylesheets and the themes. `@jaamd/astro`
-registers all of it; install core directly to bring JAAMD to another framework.
+registers all of it, and [`@jaamd/react`](../../../react/docs/00-overview.md) does
+the same for React. Install core directly to bring JAAMD to another framework.
 
 :::code-tabs
 
@@ -61,14 +62,15 @@ const { remarkPlugins, rehypePlugins } = unifiedPlugins({ headingIds: rehypeSlug
 const html = await unified()
     .use(remarkParse)
     .use(remarkPlugins)
-    .use(remarkRehype, { allowDangerousHtml: true })
+    .use(remarkRehype)
     .use(rehypePlugins)
-    .use(rehypeStringify, { allowDangerousHtml: true })
+    .use(rehypeStringify)
     .process(source)
 ```
 
-`allowDangerousHtml` keeps the HTML the plugins write, such as heading links and
-code tabs: without it, `remark-rehype` and `rehype-stringify` drop it.
+HTML written in the Markdown is dropped. For Markdown you trust,
+`allowDangerousHtml: true` keeps it, passed to both `remarkRehype` and
+`rehypeStringify`.
 
 `satteriPlugins()` does the same for Sätteri, parser features included. Sätteri
 gives headings no ids of its own, so this example adds GitHub's:
@@ -120,15 +122,17 @@ const dispose = enhance(element)
 
 `enhance()` takes an element, or a selector for every wrapper on the page
 (`.jaamd-content` by default). It returns a cleanup that releases the listeners
-and observers it holds: call it before the markup is replaced. In React:
+and observers it holds: call it before the markup is replaced.
 
-```tsx
-useEffect(() => enhance(ref.current), [html])
+`enhance()` moves the images, and the tables the build left alone, into
+wrappers. A framework that manages those elements can fail when it removes one
+that has moved: there, turn the wrapping off, and have the build write the
+lightbox's buttons instead:
+
+```ts
+unifiedPlugins({ wrapImages: true })
+enhance(element, { wrap: false })
 ```
-
-Call it on HTML the framework does not manage, as with
-`dangerouslySetInnerHTML`: `enhance()` moves images and tables into wrappers,
-and React fails when it removes a node that has moved.
 
 The markup the plugins emit is listed in
 [Markup and classes](../03-styling/03-markup.md).

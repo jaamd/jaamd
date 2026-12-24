@@ -11,8 +11,14 @@ import { wrapTables } from './modules/tables.ts'
 import { initToc } from './modules/toc.ts'
 
 export interface EnhanceOptions {
-    features?: Features
-    labels?: Partial<Labels>
+    features?: Features | undefined
+    labels?: Partial<Labels> | undefined
+    /**
+     * Wraps the tables and the images the build did not. Off, no node changes
+     * place: for markup a framework owns, which fails to remove one that moved.
+     * @default true
+     */
+    wrap?: boolean | undefined
 }
 
 function onClick(e: MouseEvent): void {
@@ -46,6 +52,7 @@ const live = new Set<symbol>()
 export function enhance(root: ParentNode | string = DEFAULT_SELECTOR, options: EnhanceOptions = {}): () => void {
     const on = resolveFeatures(options.features)
     const labels = withLabels(options.labels)
+    const wrap = options.wrap ?? true
     const roots = typeof root === 'string' ? [...document.querySelectorAll(root)] : [root]
     const disposers: (() => void)[] = []
 
@@ -61,9 +68,9 @@ export function enhance(root: ParentNode | string = DEFAULT_SELECTOR, options: E
             addCopyButtons(el, labels)
         }
         if (on.lightbox) {
-            addImageLightbox(el, labels)
+            addImageLightbox(el, labels, wrap)
         }
-        if (on.tables) {
+        if (on.tables && wrap) {
             wrapTables(el)
         }
         if (on.codeTabs) {

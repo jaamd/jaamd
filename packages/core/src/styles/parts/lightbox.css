@@ -7,7 +7,11 @@
         background: none;
         font: inherit;
         color: inherit;
-        cursor: zoom-in;
+
+        /* Set by the client script. A button it has not reached looks like the plain image. */
+        &:where([commandfor]) {
+            cursor: zoom-in;
+        }
 
         &:focus-visible {
             outline: 2px solid var(--jaamd-color-primary);
@@ -22,7 +26,7 @@
                 transform 0.2s ease;
         }
 
-        &:hover img {
+        &:hover:where([commandfor]) img {
             opacity: 0.9;
             transform: scale(1.02);
         }

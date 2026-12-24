@@ -1,17 +1,9 @@
-/** Markup shared by the remark and Sätteri plugins. */
+/** Markup shared by the remark and Sätteri plugins: nodes, never strings of HTML,
+ *  so that what an author types stays text in every renderer. */
 
 import type { Element } from 'hast'
-import type { Data, Emphasis, Paragraph } from 'mdast'
+import type { Blockquote, Code, Data, Emphasis, Paragraph } from 'mdast'
 import { CLASS, HEADING_LINK_ICON, ID, labelled } from './markup.ts'
-
-function escapeHtml(value: string): string {
-    return value
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;')
-}
 
 const ALERT_MARKER = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/i
 
@@ -76,6 +68,13 @@ export function readAlertMarker<Node extends InlineNode>(children: readonly Node
 /** mdast `data` that renders the node as another hast element. */
 function asHast(hProperties: Record<string, unknown>, hName?: string): Data {
     return (hName ? { hName, hProperties } : { hProperties }) as Data
+}
+
+type Block = Blockquote['children'][number]
+
+/** An element around blocks. */
+function box(tagName: string, properties: Record<string, unknown>, children: Block[]): Blockquote {
+    return { type: 'blockquote', data: asHast(properties, tagName), children }
 }
 
 /** Blockquote `data` for the alert wrapper. */
@@ -145,10 +144,7 @@ export function splitCodeTabMeta(meta: string | null | undefined): { label: stri
 }
 
 /** Tab label: the meta's label, then language, then "Tab N". */
-export function codeTabLabel(
-    code: { meta?: string | null | undefined; lang?: string | null | undefined },
-    i: number,
-): string {
+function codeTabLabel(code: Code, i: number): string {
     return splitCodeTabMeta(code.meta).label || code.lang || `Tab ${i + 1}`
 }
 
@@ -218,8 +214,11 @@ export function groupCodeTabs<N extends { type: string; data?: unknown }, C exte
     return { leading, tabs }
 }
 
-/** HTML around the code blocks of one `:::code-tabs` group. */
-export function codeTabsHtml(group: string, labels: string[]) {
+/**
+ * One `:::code-tabs` group: the list of tabs, then a panel for each, around its
+ * code block and what follows it.
+ */
+export function codeTabsNode(group: string, tabs: readonly { code: Code; after: Block[] }[]): Blockquote {
     const tabId = (i: number) => {
         return `${group}-tab-${i}`
     }
@@ -227,45 +226,65 @@ export function codeTabsHtml(group: string, labels: string[]) {
         return `${group}-panel-${i}`
     }
 
-    const buttons = labels
-        .map((label, i) => {
-            const selected = i === 0
-            return (
-                `<button type="button" class="${CLASS.codeTabButton}" id="${tabId(i)}" data-tab-index="${i}" role="tab" ` +
-                `aria-selected="${selected}" aria-controls="${panelId(i)}" ` +
-                // Roving tabindex: only the selected tab is in the tab order.
-                `tabindex="${selected ? 0 : -1}">${escapeHtml(label)}</button>`
-            )
-        })
-        .join('')
-
-    return {
-        open: `<div class="${CLASS.codeTabs}" id="${group}"><div class="${CLASS.codeTabButtons}" role="tablist">${buttons}</div>`,
-        panelOpen: (i: number) => {
-            return (
-                `<div class="${CLASS.codeTabPanel}"${i === 0 ? ' data-active' : ''} ` +
-                `id="${panelId(i)}" data-tab-index="${i}" role="tabpanel" ` +
-                // Focusable so wide samples can be scrolled by keyboard.
-                `aria-labelledby="${tabId(i)}" tabindex="0">`
-            )
-        },
-        panelClose: `</div>`,
-        close: `</div>`,
+    const buttons = tabs.map(({ code }, i): Emphasis => {
+        const selected = i === 0
+        const properties = {
+            type: 'button',
+            className: [CLASS.codeTabButton],
+            id: tabId(i),
+            dataTabIndex: String(i),
+            role: 'tab',
+            ariaSelected: String(selected),
+            ariaControls: panelId(i),
+            // Roving tabindex: only the selected tab is in the tab order.
+            tabIndex: selected ? 0 : -1,
+        }
+        return {
+            type: 'emphasis',
+            data: asHast(properties, 'button'),
+            children: [{ type: 'text', value: codeTabLabel(code, i) }],
+        }
+    })
+    const list: Paragraph = {
+        type: 'paragraph',
+        data: asHast({ className: [CLASS.codeTabButtons], role: 'tablist' }, 'div'),
+        children: buttons,
     }
+
+    const panels = tabs.map(({ code, after }, i) => {
+        const properties = {
+            className: [CLASS.codeTabPanel],
+            ...(i === 0 ? { dataActive: '' } : {}),
+            id: panelId(i),
+            dataTabIndex: String(i),
+            role: 'tabpanel',
+            ariaLabelledBy: tabId(i),
+            // Focusable so wide samples can be scrolled by keyboard.
+            tabIndex: 0,
+        }
+        return box('div', properties, [{ ...code, meta: splitCodeTabMeta(code.meta).annotations }, ...after])
+    })
+
+    return box('div', { className: [CLASS.codeTabs], id: group }, [list, ...panels])
 }
 
-/** Opening of the TOC landmark, named after its title or `fallback`. The
- *  title is a <p>: out of getHeadings(). */
-export function tocOpenHtml(title: string, fallback: string): string {
-    const titleHtml = title ? `<p class="${CLASS.tocTitle}">${escapeHtml(title)}</p>` : ''
-    return `<nav class="${CLASS.toc}" aria-label="${escapeHtml(title || fallback)}">` + titleHtml
+/** The TOC landmark, named after its title or `fallback`. The title is a <p>:
+ *  out of getHeadings(). */
+export function tocNode(title: string, fallback: string, children: Block[]): Blockquote {
+    const heading: Paragraph = {
+        type: 'paragraph',
+        data: asHast({ className: [CLASS.tocTitle] }),
+        children: [{ type: 'text', value: title }],
+    }
+
+    return box('nav', { className: [CLASS.toc], ariaLabel: title || fallback }, [
+        ...(title ? [heading] : []),
+        ...children,
+    ])
 }
 
-export const TOC_CLOSE_HTML = `</nav>`
-
-/** Anchor appended to a heading. Elements, not raw HTML: Astro reads a
- *  heading's text after the plugins run, and some of its readers take the
- *  value of raw nodes as text. */
+/** Anchor appended to a heading. It holds no text: Astro reads a heading's
+ *  after the plugins run. */
 export function headingLinkElement(id: string, text: string, label: string): Element {
     const paths: Element[] = HEADING_LINK_ICON.paths.map((d) => {
         return { type: 'element', tagName: 'path', properties: { d }, children: [] }

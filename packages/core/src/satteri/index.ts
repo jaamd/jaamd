@@ -13,19 +13,16 @@ import type {
 import { resolveFeatures } from '../features.ts'
 import { CLASS, DEFAULT_LABELS, withLabels } from '../markup.ts'
 import {
-    TOC_CLOSE_HTML,
     alertData,
     alertTitle,
-    codeTabLabel,
     codeTabsGroupId,
-    codeTabsHtml,
+    codeTabsNode,
     groupCodeTabs,
     headingLinkElement,
     isDirectiveLabel,
     readAlertMarker,
     spoilerData,
-    splitCodeTabMeta,
-    tocOpenHtml,
+    tocNode,
 } from '../render.ts'
 
 /** GitHub-style `> [!NOTE]` alerts. */
@@ -83,26 +80,7 @@ export function satteriCodeTabs(): MdastPluginDefinition {
             const groupIndex = tabGroups.get(ctx.data) ?? 0
             tabGroups.set(ctx.data, groupIndex + 1)
 
-            const html = codeTabsHtml(
-                codeTabsGroupId(ctx.source, groupIndex),
-                tabs.map(({ code }, i) => {
-                    return codeTabLabel(code, i)
-                }),
-            )
-
-            ctx.replaceNode(node, [
-                ...leading,
-                { type: 'html', value: html.open },
-                ...tabs.flatMap(({ code, after }, i) => {
-                    return [
-                        { type: 'html' as const, value: html.panelOpen(i) },
-                        { ...code, meta: splitCodeTabMeta(code.meta).annotations },
-                        ...after,
-                        { type: 'html' as const, value: html.panelClose },
-                    ]
-                }),
-                { type: 'html', value: html.close },
-            ])
+            ctx.replaceNode(node, [...leading, codeTabsNode(codeTabsGroupId(ctx.source, groupIndex), tabs)])
         },
     }
 }
@@ -137,12 +115,7 @@ export function satteriToc(options: SatteriTocOptions = {}): MdastPluginDefiniti
                 return
             }
 
-            ctx.replaceNode(node, [
-                { type: 'html', value: tocOpenHtml(title, fallback) },
-                // Left as mdast: the list renders normally.
-                ...children,
-                { type: 'html', value: TOC_CLOSE_HTML },
-            ])
+            ctx.replaceNode(node, tocNode(title, fallback, children))
         },
     }
 }

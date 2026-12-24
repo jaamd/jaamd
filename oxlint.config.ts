@@ -42,6 +42,8 @@ export default defineConfig({
                                     '@jaamd/astro/*',
                                     '@jaamd/jaad',
                                     '@jaamd/jaad/*',
+                                    '@jaamd/react',
+                                    '@jaamd/react/*',
                                     '@jaamd/site',
                                     '@jaamd/site/*',
                                 ],

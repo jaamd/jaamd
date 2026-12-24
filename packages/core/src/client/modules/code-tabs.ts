@@ -31,21 +31,18 @@ function select(group: Element, index: number, moveFocus: boolean): void {
 /** Marks the tablists emitted by the `:::code-tabs` plugin as live. */
 export function initCodeTabs(root: ParentNode): void {
     root.querySelectorAll<HTMLElement>(`.${CLASS.codeTabs}`).forEach((group) => {
-        if (group.dataset.tabsInit) {
-            return
-        }
-        group.dataset.tabsInit = '1'
-
         const buttons = buttonsOf(group)
-        if (buttons.length === 0) {
-            return
-        }
-
-        // Re-assert so the three attributes start out in agreement.
-        const initial = buttons.findIndex((b) => {
+        const selected = buttons.findIndex((b) => {
             return b.getAttribute('aria-selected') === 'true'
         })
-        select(group, initial === -1 ? 0 : initial, false)
+        // A framework can have taken the selected tab away since.
+        if (buttons.length === 0 || (group.dataset.tabsInit && selected !== -1)) {
+            return
+        }
+
+        group.dataset.tabsInit = '1'
+        // Re-assert so the three attributes start out in agreement.
+        select(group, Math.max(selected, 0), false)
     })
 }
 

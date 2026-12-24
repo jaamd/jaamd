@@ -10,6 +10,7 @@ const MARKDOWN = 'text/markdown; charset=utf-8'
 export const MARKDOWN_SOURCES: Record<string, string> = {
     '/': '/welcome.md',
     '/jaamd': '/jaamd/overview.md',
+    '/react': '/react/overview.md',
     '/jaad': '/jaad/overview.md',
     '/jaab': '/jaab/overview.md',
 }

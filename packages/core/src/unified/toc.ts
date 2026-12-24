@@ -1,8 +1,8 @@
-import type { Nodes, Root, RootContent } from 'mdast'
+import type { Nodes, Root } from 'mdast'
 import type { Plugin } from 'unified'
 import { visit } from 'unist-util-visit'
 import { DEFAULT_LABELS } from '../markup.ts'
-import { isDirectiveLabel, TOC_CLOSE_HTML, tocOpenHtml } from '../render.ts'
+import { isDirectiveLabel, tocNode } from '../render.ts'
 
 export interface RemarkTocOptions {
     /** Name of a landmark written without a title. */
@@ -51,15 +51,8 @@ export const remarkToc: Plugin<[RemarkTocOptions?], Root> = function remarkJaamd
                 return
             }
 
-            const replacement: RootContent[] = [
-                { type: 'html', value: tocOpenHtml(title, fallback) },
-                // Left as mdast: the list renders normally.
-                ...children,
-                { type: 'html', value: TOC_CLOSE_HTML },
-            ]
-
-            ;(parent.children as RootContent[]).splice(index, 1, ...replacement)
-            return index + replacement.length
+            parent.children[index] = tocNode(title, fallback, children)
+            return index + 1
         })
     }
 }
