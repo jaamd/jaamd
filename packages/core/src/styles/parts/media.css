@@ -1,14 +1,40 @@
 .jaamd-content {
+    /* In the flow of the text, with a CSS reset or without: nothing moves when
+       the lightbox wraps an image. */
     & :is(img, video) {
+        display: inline-block;
+        vertical-align: middle;
         max-width: 100%;
         /* Keeps the ratio of an image narrowed below its width and height attributes. */
         height: auto;
         border-radius: 0.5rem;
-        margin: 1.5rem auto;
+        /* Alone in a paragraph, an image is spaced as the other blocks are. */
+        margin: 0.5rem 0;
+    }
+
+    & iframe {
+        max-width: 100%;
+    }
+
+    /* An image and its caption, spaced as one block. */
+    & figure:where(:has(img, video)) {
+        margin: 1.5rem 0;
+        text-align: center;
+
+        /* Markdown puts the image in a paragraph of its own. */
+        & :is(p, img, video) {
+            margin: 0;
+        }
+
+        & figcaption {
+            margin-top: 0.75rem;
+            font-size: calc(var(--jaamd-font-size) * 0.78);
+        }
     }
 
     & .jaamd-lightbox-trigger {
         display: inline-block;
+        vertical-align: middle;
         padding: 0;
         border: 0;
         background: none;
@@ -23,6 +49,7 @@
         }
 
         & img {
+            display: block;
             transition:
                 opacity 0.2s ease,
                 transform 0.2s ease;
