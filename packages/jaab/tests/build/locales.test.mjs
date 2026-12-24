@@ -230,7 +230,7 @@ describe('a blog in two languages beside docs in one', () => {
         const guide = site.read('docs/guide/index.html')
         assert.match(guide, /The docs\./)
         assert.match(guide, /<html lang="en"/)
-        assert.doesNotMatch(guide, /site-locale-switcher/)
+        assert.doesNotMatch(guide, /site-locale-menu/)
         assert.ok(
             !site.files.some((file) => {
                 return file.startsWith('/docs/it')

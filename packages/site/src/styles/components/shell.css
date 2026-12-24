@@ -64,8 +64,16 @@
         @apply text-foreground-secondary hover:text-foreground-bright flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg no-underline transition-colors;
     }
 
+    /* A popover under its button; without anchor positioning, under the header at the right. */
     .site-menu {
-        @apply bg-surface border-border absolute top-full right-0 z-40 mt-2 w-44 overflow-hidden rounded-xl border shadow-lg;
+        @apply bg-surface border-border w-44 overflow-hidden rounded-xl border shadow-lg;
+        inset: var(--site-header-height) calc(max(0px, (100% - var(--site-chrome-width)) / 2) + 1rem) auto auto;
+
+        @supports (position-area: bottom span-left) {
+            inset: auto;
+            margin-top: 0.5rem;
+            position-area: bottom span-left;
+        }
     }
 
     .site-menu-item {

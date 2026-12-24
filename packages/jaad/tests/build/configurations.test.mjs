@@ -136,12 +136,12 @@ describe('docs at the root, with frontmatter and a header', () => {
     })
 
     test('a single-locale site renders no switcher at all', () => {
-        assert.doesNotMatch(site.read('index.html'), /<site-locale-switcher/)
+        assert.doesNotMatch(site.read('index.html'), /site-locale-menu/)
     })
 
     test('the repository is listed once, and the mobile menu does not repeat it', () => {
         const home = site.read('index.html')
-        const found = home.match(/<site-nav-mobile[\s\S]*?<\/site-nav-mobile>/)
+        const found = home.match(/<div id="site-nav-menu"[\s\S]*?<\/nav>/)
         assert.ok(found, 'the mobile menu was not rendered at all')
         const menu = found[0]
 
@@ -202,7 +202,7 @@ describe('docs below a landing page, at a deployment base, with a pinned appeara
     test('an empty nav renders no mobile menu at all', () => {
         assert.doesNotMatch(
             site.read('docs/index.html'),
-            /<site-nav-mobile/,
+            /site-nav-menu/,
             'the mobile menu is rendered with nothing to put in it',
         )
     })
