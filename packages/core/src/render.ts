@@ -83,11 +83,13 @@ export function alertData(alertType: string): Data {
     return asHast({ className: [CLASS.alert, `${CLASS.alert}-${alertType}`], dir: 'auto' }, 'div')
 }
 
-/** Title paragraph: icon plus the type, as GitHub writes it. */
+/** Title paragraph: icon plus the type, as GitHub writes it: "Note". */
 export function alertTitle(alertType: string): Paragraph {
+    const title = alertType.charAt(0).toUpperCase() + alertType.slice(1)
+
     return {
         type: 'paragraph',
-        children: [alertIcon(alertType), { type: 'text', value: alertType.toUpperCase() }],
+        children: [alertIcon(alertType), { type: 'text', value: title }],
         data: asHast({ className: CLASS.alertTitle, dir: 'auto' }),
     }
 }

@@ -22,7 +22,7 @@ The text JAAMD writes into the page, in English by default.
 | `lightboxClose` | `Close image preview`                             |
 | `spoiler`       | `Spoiler`                                         |
 
-Two texts are not labels. The titles of alerts, such as `NOTE` and `WARNING`,
+Two texts are not labels. The titles of alerts, such as `Note` and `Warning`,
 stay as GitHub writes them. A code tab with neither a label nor a language is
 `Tab 1`, `Tab 2` and so on: a label after its language names it in any language,
 as `bash installa`. See

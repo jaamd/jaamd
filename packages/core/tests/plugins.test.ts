@@ -347,5 +347,5 @@ test('remarkAlert on its own wraps an alert in a div, titled with its type', asy
             .process('> [!TIP]\n> Body.\n'),
     )
     assert.match(html, /<div class="markdown-alert markdown-alert-tip" dir="auto">/)
-    assert.match(html, /<p class="markdown-alert-title" dir="auto">.*TIP<\/p>/)
+    assert.match(html, /<p class="markdown-alert-title" dir="auto">.*Tip<\/p>/)
 })
