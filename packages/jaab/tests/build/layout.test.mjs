@@ -5,8 +5,8 @@ import { join } from 'node:path'
 import { after, before, describe, test } from 'node:test'
 import jaamd from '@jaamd/astro'
 import { build } from 'astro'
+import { allCss, pageCss } from '../../../../tests/dist.mjs'
 import jaab from '../../index.ts'
-import { allCss } from '../dist.mjs'
 import { built, inline, project, removeProjects } from './projects.mjs'
 
 /** Writes what it receives where the tests can read it, as a site's layout would place it. */
@@ -107,8 +107,13 @@ describe("the project's layout", () => {
         assert.equal(site.files.includes('/404.html'), false)
     })
 
-    test("keeps the theme's palette for the Markdown", () => {
-        assert.match(allCss(join(root, 'dist')), /--jaamd-bg:\s*#282a36/)
+    test("gives each page the Markdown's stylesheets and the theme's palette", () => {
+        for (const page of ['blog/index.html', 'blog/second/index.html']) {
+            const css = pageCss(join(root, 'dist'), page)
+            assert.match(css, /--jaamd-font-size:/, `${page}: the default values`)
+            assert.match(css, /\.markdown-alert/, `${page}: the rules`)
+            assert.match(css, /--jaamd-bg:\s*#282a36/, `${page}: the palette`)
+        }
     })
 
     test('keeps the rest of the blog: feed, Markdown and llms.txt', () => {
@@ -116,6 +121,13 @@ describe("the project's layout", () => {
         assert.match(site.read('blog/second.md'), /Text of Second\./)
         assert.match(site.read('llms.txt'), /\[Second\]\(https:\/\/example\.dev\/blog\/second\.md\)/)
     })
+})
+
+test("the project's layout gets the code colours of the default theme", async () => {
+    const root = project({ ...POSTS, 'src/layouts/Blog.astro': LAYOUT })
+    await build(inline(root, jaab(options()), SITE))
+    const css = pageCss(join(root, 'dist'), 'blog/second/index.html')
+    assert.ok(css.includes('var(--shiki-light)') && css.includes('var(--shiki-dark)'))
 })
 
 test('a layout that is not there stops the build, saying what to create', async () => {

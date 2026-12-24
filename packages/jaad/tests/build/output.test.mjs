@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { inferRepo } from '@jaamd/site/infer.ts'
-import { page, distFiles, allCss, brokenLinks } from '../dist.mjs'
+import { page, distFiles, brokenLinks, pageCss } from '../dist.mjs'
 
 // The fixture infers its repository from this checkout's remote, whatever its forge.
 const repo = inferRepo(fileURLToPath(new URL('../fixture', import.meta.url)))
@@ -24,12 +24,17 @@ test('fonts set in astro.fonts are loaded on every page', () => {
     }
 })
 
-test('dual-theme code colours reach the built CSS', () => {
-    const css = allCss()
+test('dual-theme code colours reach the pages', () => {
+    const css = pageCss('docs/markdown/index.html')
     assert.ok(
         css.includes('var(--shiki-light)') && css.includes('var(--shiki-dark)'),
         'shiki-dual.css did not ship; code blocks would render uncoloured',
     )
+})
+
+// A preset's palette is made of them, and this page has no Markdown to bring them.
+test("the 404 page has JAAMD's variables", () => {
+    assert.match(pageCss('404.html'), /--jaamd-surface-1:/)
 })
 
 // Fonts are shipped with the package

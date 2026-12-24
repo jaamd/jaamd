@@ -38,6 +38,13 @@ test('a preset flips the bridge, so the palette travels from JAAMD', () => {
     assert.equal(without.theme, null)
 })
 
+test('two code themes bring the stylesheet that switches between them', () => {
+    const pair = resolveStylesheets(withTheme({ light: 'github-light', dark: 'github-dark' }), PROJECT)
+
+    assert.ok(pair.code && existsSync(pair.code), `the pair points at ${String(pair.code)}`)
+    assert.equal(resolveStylesheets(withTheme('dracula'), PROJECT).code, null)
+})
+
 // The two directions are a cycle if both load, and CSS drops both sides of one.
 test('the two bridges never declare the same custom property', () => {
     const declared = (name: string) => {

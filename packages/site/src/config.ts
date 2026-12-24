@@ -216,6 +216,7 @@ export function resolveStylesheets(config: SiteConfig, paths: ProjectPaths): Sit
         user: projectStylesheet(paths),
         // Resolved through JAAMD's export map rather than by path.
         theme: slug ? requireFrom.resolve(`@jaamd/astro/themes/${slug}.css`) : null,
+        code: typeof shikiTheme(config) === 'object' ? requireFrom.resolve('@jaamd/astro/shiki-dual.css') : null,
         // A preset supplies the palette, so the colours travel the other way.
         bridge: styleInPackage(slug ? 'jaamd-reverse.css' : 'jaamd-forward.css'),
         tailwind: config.tailwind ? styleInPackage('tailwind.css') : null,
