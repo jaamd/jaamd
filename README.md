@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  Markdown plugins, client-side enhancements and styles as a single <a href="https://astro.build">Astro</a> integration for Markdown content.
+  Markdown plugins, client-side enhancements and styles for <a href="https://astro.build">Astro</a> and <a href="https://react.dev">React</a>.
 </p>
 
 <div align="center">

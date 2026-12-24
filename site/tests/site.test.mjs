@@ -118,8 +118,10 @@ test('the hero offers one command', () => {
 test('the packages name each package and link to its documentation', () => {
     const packages = section('packages')
     assert.match(packages, />@jaamd\/astro</)
+    assert.match(packages, />@jaamd\/react</)
     assert.match(packages, />@jaamd\/core</)
     assert.match(packages, /href="https:\/\/docs\.jaamd\.org\/jaamd"/)
+    assert.match(packages, /href="https:\/\/docs\.jaamd\.org\/react"/)
     assert.match(packages, /href="https:\/\/docs\.jaamd\.org\/jaamd\/advanced\/other-frameworks"/)
 })
 

@@ -493,6 +493,17 @@ html.dark .editor {
     content: '';
 }
 
+.packages-core {
+    margin: 1.75rem 0 0;
+    color: var(--identity-foreground-secondary);
+    font-size: 0.9375rem;
+    text-align: center;
+}
+
+.packages-core a {
+    font-family: var(--identity-font-mono);
+}
+
 .card-site {
     gap: 0;
     padding: 0;

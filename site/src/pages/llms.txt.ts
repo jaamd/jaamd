@@ -6,7 +6,7 @@ export const GET = () => {
             '',
             '> Markdown, refined: alerts, code tabs, a table of contents, spoilers, heading anchors, copy buttons, a lightbox and themes.',
             '',
-            '- [Documentation](https://docs.jaamd.org/llms.txt): JAAMD, JAAD and JAAB, page by page',
+            '- [Documentation](https://docs.jaamd.org/llms.txt): JAAMD for Astro and for React, JAAD and JAAB, page by page',
             '- [Blog](https://jaamd.org/blog/llms.txt): notes on some releases',
             '',
         ].join('\n'),
