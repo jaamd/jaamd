@@ -15,21 +15,35 @@ export interface RenderedMarkdown {
     }
 }
 
-/** Elements whose text is not prose: code, controls, icons, and in-page navigation. */
-const DROPPED = /<(pre|button|svg|nav|script|style|template)\b[^>]*>[\s\S]*?<\/\1>|<!--[\s\S]*?-->/gi
+/** A tag after its name, up to the `>` that ends it: quoted values can hold one too. */
+const ATTRIBUTES = `(?:"[^"]*"|'[^']*'|[^"'>])*`
 
-const BLOCK =
-    /<\/?(address|article|aside|blockquote|br|dd|details|div|dl|dt|figcaption|figure|footer|h[1-6]|header|hr|li|ol|p|section|summary|table|tbody|td|tfoot|th|thead|tr|ul)\b[^>]*>/gi
+/** Elements whose text is not prose: code, controls, icons, and in-page navigation. */
+const DROPPED = new RegExp(
+    `<(pre|button|svg|nav|script|style|template)\\b${ATTRIBUTES}>[\\s\\S]*?</\\1>|<!--[\\s\\S]*?-->`,
+    'gi',
+)
+
+const BLOCK = new RegExp(
+    '</?(address|article|aside|blockquote|br|dd|details|div|dl|dt|figcaption|figure|footer|h[1-6]|header|hr|li|ol|p|' +
+        `section|summary|table|tbody|td|tfoot|th|thead|tr|ul)\\b${ATTRIBUTES}>`,
+    'gi',
+)
+
+const ANY_TAG = new RegExp(`<${ATTRIBUTES}>`, 'g')
 
 const NAMED: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
+
+const LAST_CODE_POINT = 0x10ffff
 
 export function decodeEntities(text: string): string {
     return text.replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (entity, name: string) => {
         if (name[0] !== '#') {
             return NAMED[name.toLowerCase()] ?? entity
         }
-        const code = name[1] === 'x' || name[1] === 'X' ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10)
-        return Number.isNaN(code) ? entity : String.fromCodePoint(code)
+        // `#x1F600` is read as `0x1F600`, `#128512` as it is.
+        const code = Number(name.slice(1).replace(/^x/i, '0x'))
+        return code <= LAST_CODE_POINT ? String.fromCodePoint(code) : entity
     })
 }
 
@@ -37,13 +51,13 @@ export function decodeEntities(text: string): string {
  *  reader searches for, without letting long listings swell the index. */
 const CODE_LIMIT = 2000
 
-const PRE = /<pre\b[^>]*>([\s\S]*?)<\/pre>/gi
+const PRE = new RegExp(`<pre\\b${ATTRIBUTES}>([\\s\\S]*?)</pre>`, 'gi')
 
 /** The text of the code blocks of an HTML fragment, cut at `CODE_LIMIT`. */
 function codeText(html: string): string {
     const blocks = [...html.matchAll(PRE)].map((match) => {
         // Line breaks are kept: they separate the tokens of a listing.
-        return decodeEntities((match[1] ?? '').replace(/<[^>]*>/g, ''))
+        return decodeEntities((match[1] ?? '').replace(ANY_TAG, ''))
     })
     return blocks
         .join('\n')
@@ -54,12 +68,29 @@ function codeText(html: string): string {
 
 const WORDS_PER_MINUTE = 200
 
+/** Scripts that write no spaces between words. */
+const UNSPACED =
+    /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u
+
+const segmenter = new Intl.Segmenter(undefined, { granularity: 'word' })
+
+/** The words in a stretch of text without spaces. */
+function wordsIn(stretch: string): number {
+    if (UNSPACED.test(stretch)) {
+        const segments = [...segmenter.segment(stretch)]
+        return segments.filter((segment) => {
+            return segment.isWordLike
+        }).length
+    }
+    return /[\p{L}\p{N}]/u.test(stretch) ? 1 : 0
+}
+
 /** Minutes to read `text`, at least one. */
 export function readingMinutes(text: string): number {
-    const words = text.split(/\s+/).filter((word) => {
-        return /[\p{L}\p{N}]/u.test(word)
-    })
-    return Math.max(1, Math.ceil(words.length / WORDS_PER_MINUTE))
+    const words = text.split(/\s+/).reduce((total, stretch) => {
+        return total + wordsIn(stretch)
+    }, 0)
+    return Math.max(1, Math.ceil(words / WORDS_PER_MINUTE))
 }
 
 /** Minutes to read a rendered page, from its text. */
@@ -69,14 +100,8 @@ export function pageReadingMinutes(rendered: RenderedMarkdown | undefined): numb
 
 /** The readable text of an HTML fragment, on one line. */
 export function htmlText(html: string): string {
-    return decodeEntities(
-        html
-            .replace(DROPPED, ' ')
-            .replace(BLOCK, ' ')
-            .replace(/<[^>]*>/g, ''),
-    )
-        .replace(/\s+/g, ' ')
-        .trim()
+    const text = html.replace(DROPPED, ' ').replace(BLOCK, ' ').replace(ANY_TAG, '')
+    return decodeEntities(text).replace(/\s+/g, ' ').trim()
 }
 
 const VOID = new Set([
@@ -95,7 +120,7 @@ const VOID = new Set([
     'wbr',
 ])
 
-const TAG = /<(\/?)([a-zA-Z][\w-]*)([^>]*)>/g
+const TAG = new RegExp(`<(/?)([a-zA-Z][\\w-]*)(${ATTRIBUTES})>`, 'g')
 
 interface HeadingTag {
     depth: number
@@ -234,6 +259,8 @@ export function pageChunks(rendered: RenderedMarkdown | undefined): PageChunk[] 
     ]
 }
 
+const PARAGRAPH = new RegExp(`<p\\b(${ATTRIBUTES})>([\\s\\S]*?)</p>`, 'gi')
+
 /** The first paragraph that is not the title, cut to `maxLength` at a word,
  *  for `<meta name="description">`. */
 export function pageDescription(
@@ -245,7 +272,7 @@ export function pageDescription(
         return null
     }
     const prose = rendered.html.replace(DROPPED, ' ')
-    const paragraphs = [...prose.matchAll(/<p\b([^>]*)>([\s\S]*?)<\/p>/gi)]
+    const paragraphs = [...prose.matchAll(PARAGRAPH)]
         .filter(([, attrs = '']) => {
             return !/markdown-alert-title/.test(attrs)
         })
