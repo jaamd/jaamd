@@ -23,19 +23,27 @@ import { SAMPLE } from '../sample.ts'
         </div>
         <div class="editor-pane editor-preview">
             <div class="editor-bar">
-                <span>Preview</span>
-                <label class="editor-theme">
-                    <span>Theme</span>
-                    <select id="theme">
-                        {previewThemes.map((theme) => (
-                            <option value={theme.slug} data-mode={theme.mode}>
-                                {theme.name}
-                            </option>
-                        ))}
-                    </select>
-                </label>
+                <span class="editor-pane-name">Preview</span>
+                <span class="editor-theme-name" aria-hidden="true">
+                    {previewThemes[0].name}
+                </span>
+                <fieldset class="editor-themes">
+                    <legend class="visually-hidden">Theme of the preview</legend>
+                    {previewThemes.map((theme, index) => (
+                        <input
+                            type="radio"
+                            name="preview-theme"
+                            class="theme-swatch themed"
+                            title={theme.name}
+                            aria-label={theme.name}
+                            data-jaamd-theme={theme.slug}
+                            data-mode={theme.mode === 'dark' ? 'dark' : undefined}
+                            checked={index === 0}
+                        />
+                    ))}
+                </fieldset>
             </div>
-            <article id="preview" class="jaamd-content landing-preview" set:html={render(SAMPLE)} />
+            <article id="preview" class="jaamd-content landing-preview themed" set:html={render(SAMPLE)} />
         </div>
     </landing-editor>
     <p class="editor-note">Rendered in your browser by JAAMD itself.</p>
@@ -101,14 +109,16 @@ import { SAMPLE } from '../sample.ts'
 
         /** Also on load: a browser may restore the last choice without a `change`. */
         #followTheme(preview: HTMLElement): void {
-            const theme = this.querySelector<HTMLSelectElement>('#theme')!
+            const themes = this.querySelector<HTMLFieldSetElement>('.editor-themes')!
+            const name = this.querySelector<HTMLElement>('.editor-theme-name')!
 
             const apply = () => {
-                const option = theme.selectedOptions[0]
+                const swatch = themes.querySelector<HTMLInputElement>(':checked')!
 
-                preview.dataset.jaamdTheme = theme.value
+                preview.dataset.jaamdTheme = swatch.dataset.jaamdTheme
+                name.textContent = swatch.title
 
-                if (option.dataset.mode === 'dark') {
+                if (swatch.dataset.mode === 'dark') {
                     preview.dataset.mode = 'dark'
                 } else {
                     delete preview.dataset.mode
@@ -116,7 +126,7 @@ import { SAMPLE } from '../sample.ts'
             }
 
             apply()
-            theme.addEventListener('change', apply)
+            themes.addEventListener('change', apply)
         }
 
         /** The phone's tabs: the CSS shows the pane `data-show` names. */

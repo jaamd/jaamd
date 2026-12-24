@@ -1,6 +1,10 @@
 :root {
     --site-width: 80rem;
     --site-gutter: 1rem;
+
+    /* A rule along the top of a section, as wide as its content. */
+    --site-rule: linear-gradient(var(--identity-border), var(--identity-border)) top /
+        calc(100% - 2 * var(--site-gutter)) 1px no-repeat;
 }
 
 *,
@@ -135,7 +139,7 @@ html.dark .site-theme-to-light {
 
 .site-footer {
     padding-block: 1.25rem 2rem;
-    border-top: 1px solid var(--identity-border);
+    background: var(--site-rule);
     color: var(--identity-foreground-secondary);
     font-size: 0.8125rem;
 }

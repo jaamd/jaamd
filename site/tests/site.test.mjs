@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { themes } from '@jaamd/core/themes'
 import { allCss, brokenLinks, pngSize, readBuilt } from '../../tests/dist.mjs'
 
 const DIST = fileURLToPath(new URL('../dist', import.meta.url))
@@ -22,7 +23,7 @@ test('the home page opens on the wordmark and the tagline', () => {
 
 test('the preview is rendered at build by JAAMD, so it shows without scripts', () => {
     const preview = home().match(/<article id="preview"[\s\S]*?<\/article>/)?.[0] ?? ''
-    assert.match(preview, /class="jaamd-content landing-preview"/)
+    assert.match(preview, /class="jaamd-content landing-preview themed"/)
     assert.match(preview, /markdown-alert markdown-alert-tip/)
     assert.match(preview, /class="jaamd-code-tabs"/)
     assert.match(preview, /class="jaamd-table-wrapper"/)
@@ -30,14 +31,31 @@ test('the preview is rendered at build by JAAMD, so it shows without scripts', (
     assert.match(preview, /<h2 id="install">Install<a class="jaamd-heading-link" href="#install"/)
 })
 
+/** The radio buttons that choose the theme of the preview. */
+const swatches = () => {
+    return [...home().matchAll(/<input type="radio"[^>]*>/g)].map((match) => {
+        return match[0]
+    })
+}
+
+test('each theme of the preview has a name, and the first is chosen', () => {
+    const [first, ...others] = swatches()
+    assert.match(first, /aria-label="Default"[^>]*\schecked/)
+    for (const swatch of others) {
+        assert.match(swatch, /aria-label="[^"]+"/)
+        assert.doesNotMatch(swatch, /\schecked/)
+    }
+})
+
 test('every JAAMD theme can dress the preview, and only the preview', () => {
     const css = allCss(DIST)
-    const options = [...home().matchAll(/<option value="([^"]+)"/g)].map((m) => {
-        return m[1]
+    const slugs = swatches().map((swatch) => {
+        return swatch.match(/data-jaamd-theme="([^"]+)"/)?.[1]
     })
-    assert.equal(options[0], 'default')
-    for (const slug of options.slice(1)) {
-        assert.match(css, new RegExp(`\\.landing-preview\\[data-jaamd-theme='${slug}'\\]`), slug)
+    assert.equal(slugs[0], 'default')
+    assert.equal(slugs.length, themes.length + 1)
+    for (const slug of slugs.slice(1)) {
+        assert.match(css, new RegExp(`\\.themed\\[data-jaamd-theme='${slug}'\\]`), slug)
     }
 
     // The blog's JAAMD sets its variables on the whole page; the preview's own
@@ -47,16 +65,18 @@ test('every JAAMD theme can dress the preview, and only the preview', () => {
             return match[1]
         })
         .find((style) => {
-            return style.includes(".landing-preview[data-jaamd-theme='")
+            return style.includes(".themed[data-jaamd-theme='")
         })
     assert.ok(previewStyle, 'the preview has a stylesheet of its own')
     assert.doesNotMatch(previewStyle, /(^|[^-\w])html\.dark\s*\{[^}]*--jaamd-/m, 'a JAAMD rule left on the whole page')
 })
 
 test('Rosé Pine Moon, whose light side is Rosé Pine Dawn, shows its dark side on a light page too', () => {
-    const page = home()
-    assert.match(page, /<option value="rose-pine-moon" data-mode="dark">/)
-    assert.match(page, /\.landing-preview\[data-jaamd-theme='rose-pine-moon'\]\[data-mode='dark'\]\s*\{/)
+    const moon = swatches().find((swatch) => {
+        return swatch.includes('data-jaamd-theme="rose-pine-moon"')
+    })
+    assert.match(moon ?? '', /data-mode="dark"/)
+    assert.match(home(), /\.themed\[data-jaamd-theme='rose-pine-moon'\]\[data-mode='dark'\]\s*\{/)
 })
 
 test('the blog lists each post with its description, and each post leads back to it', () => {
@@ -111,6 +131,16 @@ test('the sites built on JAAMD come after the packages, with one create command'
     assert.match(builtOn, /href="https:\/\/docs\.jaamd\.org\/jaad"/)
     assert.match(builtOn, /href="https:\/\/docs\.jaamd\.org\/jaab"/)
     assert.deepEqual(copied(builtOn), ['npm create @jaamd@latest'])
+
+    // One picture for each mode: lazy, so the hidden one is never fetched.
+    const pictures = [...builtOn.matchAll(/<img\b[^>]*>/g)].map((match) => {
+        return match[0]
+    })
+    const modes = pictures.map((picture) => {
+        assert.match(picture, /loading="lazy"/)
+        return picture.match(/class="(light|dark)-only"/)?.[1]
+    })
+    assert.deepEqual(modes, ['light', 'dark', 'light', 'dark'])
 })
 
 test('without scripts, the editor shows the pane its pressed button names', () => {
@@ -133,12 +163,12 @@ test('without scripts, the editor shows the pane its pressed button names', () =
     assert.deepEqual(pressed, [shown])
 })
 
-test('without scripts, the copy buttons that cannot work are gone', () => {
+test('without scripts, the copy buttons and the choice of a theme are gone', () => {
     const css = allCss(DIST)
     const noScripts = css.match(/@media \(?scripting:\s*none\)?\s*\{([\s\S]*?\})\s*\}/g) ?? []
     const rules = noScripts.join('\n')
 
-    assert.match(rules, /\.copy-button\{display:none\}|\.copy-button\s*\{\s*display:\s*none/)
+    assert.match(rules, /\.copy-button,[^{}]*\.editor-themes\s*\{\s*display:\s*none/)
 })
 
 test("the editor's pane switch on a phone is named for what it switches", () => {

@@ -38,9 +38,12 @@
     outline-offset: -2px;
 }
 
-/* Without scripts a copy button does nothing: it goes, and the command stays there to select. */
+/* Without scripts a copy button and the choice of a theme do nothing: they go,
+   and the command stays there to select. */
 @media (scripting: none) {
-    .copy-button {
+    .copy-button,
+    .editor-theme-name,
+    .editor-themes {
         display: none;
     }
 
@@ -186,6 +189,11 @@
     animation: editor-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both;
 }
 
+/* The surface alone lifts it off a dark page, where a shadow would glow. */
+html.dark .editor {
+    box-shadow: none;
+}
+
 /* Once, on load: the editor is whole and usable from the start. */
 @keyframes editor-rise {
     from {
@@ -199,9 +207,16 @@
 }
 
 .editor-pane {
+    /* The name of a pane and its text start on the same line. */
+    --pane-gutter: 1.25rem;
+
     display: flex;
     flex-direction: column;
     min-width: 0;
+}
+
+.editor-preview {
+    --pane-gutter: 2rem;
 }
 
 .editor-pane + .editor-pane {
@@ -211,36 +226,67 @@
 .editor-bar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 0.75rem;
     min-height: 3rem;
-    padding: 0 0.5rem 0 1rem;
+    padding-inline: var(--pane-gutter);
     border-bottom: 1px solid var(--identity-border);
     color: var(--identity-foreground-secondary);
     font-size: 0.8125rem;
 }
 
-.editor-theme {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
+.editor-pane-name {
+    margin-right: auto;
 }
 
-.editor-theme select {
-    min-height: 2rem;
-    padding: 0 0.5rem;
-    border: 1px solid var(--identity-border);
-    border-radius: 8px;
-    background: transparent;
-    color: var(--identity-foreground);
-    font: inherit;
+.editor-theme-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.editor-themes {
+    --swatch-border: 0.25rem;
+
+    display: flex;
+    flex: none;
+    gap: 0.125rem;
+    min-width: 0;
+    /* The discs, rather than the clear border around them, line up with the text. */
+    margin: 0 calc(-1 * var(--swatch-border));
+    padding: 0;
+    border: 0;
+}
+
+/* A theme as its background and its accent. The clear border keeps the target
+   larger than the disc, and leaves room for the ring of the chosen one. */
+.theme-swatch {
+    appearance: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0;
+    border: var(--swatch-border) solid transparent;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--jaamd-bg) 50%, var(--jaamd-color-primary) 50%) padding-box;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--jaamd-color-fg) 35%, var(--jaamd-bg));
+    cursor: pointer;
+}
+
+.theme-swatch:checked {
+    border-color: var(--identity-surface);
+    outline: 1.5px solid var(--identity-foreground-bright);
+    outline-offset: -1.5px;
+}
+
+.theme-swatch:focus-visible {
+    outline-width: 2px;
+    outline-offset: 1px;
 }
 
 #source {
     flex: 1;
     min-height: 30rem;
     margin: 0;
-    padding: 1.25rem;
+    padding: 1.25rem var(--pane-gutter);
     border: 0;
     /* The editor's corner, so the focus ring follows its curve rather than being clipped there. */
     border-bottom-left-radius: var(--editor-inner-radius);
@@ -273,13 +319,13 @@
 
     flex: 1;
     min-width: 0;
-    padding: 1.75rem 2rem 2.25rem;
+    padding: 1.75rem var(--pane-gutter) 2.25rem;
     background: var(--jaamd-bg);
     color: var(--jaamd-color-fg);
 }
 
 .landing-preview:not([data-jaamd-theme]),
-.landing-preview[data-jaamd-theme='default'] {
+.themed[data-jaamd-theme='default'] {
     --jaamd-bg: var(--identity-surface);
     --jaamd-color-fg: var(--identity-foreground);
     --jaamd-color-fg-bright: var(--identity-foreground-bright);
@@ -311,8 +357,20 @@
         display: none;
     }
 
-    .editor-source .editor-bar {
+    /* The tabs name the panes. */
+    .editor-source .editor-bar,
+    .editor-pane-name,
+    .editor-theme-name {
         display: none;
+    }
+
+    .editor-preview {
+        --pane-gutter: 1.25rem;
+    }
+
+    .editor-themes {
+        flex: 1;
+        justify-content: space-between;
     }
 
     /* Full width on a phone: both bottom corners are the editor's. */
@@ -322,7 +380,7 @@
     }
 
     .landing-preview {
-        padding: 1.25rem;
+        padding-block: 1.25rem;
     }
 }
 
@@ -336,7 +394,7 @@
 
 .packages {
     padding-block: 4rem 3.5rem;
-    border-top: 1px solid var(--identity-border);
+    background: var(--site-rule);
 }
 
 .built-on {
@@ -382,6 +440,7 @@
 }
 
 .card {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -390,6 +449,11 @@
     border: 1px solid var(--identity-border);
     border-radius: 12px;
     background: var(--identity-surface);
+    transition: border-color 0.2s ease;
+}
+
+.card:hover {
+    border-color: var(--identity-foreground-muted);
 }
 
 .card p {
@@ -422,21 +486,27 @@
     height: 0.875rem;
 }
 
-/* A thumbnail beside the text: smaller than a package's card is tall. */
+/* The whole card leads where its link does. */
+.card-link::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+}
+
 .card-site {
-    display: grid;
-    grid-template-columns: 8rem minmax(0, 1fr);
-    align-items: start;
-    gap: 1rem;
-    padding: 1rem;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
     font-size: 0.9375rem;
 }
 
 .card-text {
     display: flex;
+    flex: 1;
     flex-direction: column;
     align-items: flex-start;
     gap: 0.5rem;
+    padding: 1.25rem;
 }
 
 .card-site .card-name {
@@ -444,14 +514,23 @@
 }
 
 .card-site img {
-    display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 9;
     object-fit: cover;
     object-position: top left;
-    border: 1px solid var(--identity-border-light);
-    border-radius: 6px;
+    border-bottom: 1px solid var(--identity-border-light);
+}
+
+/* The picture in the mode of the page. */
+.dark-only,
+html.dark .light-only {
+    display: none;
+}
+
+.light-only,
+html.dark .dark-only {
+    display: block;
 }
 
 .built-on .install {
@@ -465,14 +544,5 @@
 
     .built-on-panel {
         padding: 2rem 1rem;
-    }
-
-    /* Too narrow for a thumbnail that says anything: the text takes the card. */
-    .card-site {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .card-site img {
-        display: none;
     }
 }

@@ -1,7 +1,9 @@
 ---
 import { Image } from 'astro:assets'
-import jaabIndex from '../assets/landing/jaab-index-catppuccin.png'
-import jaadDocs from '../assets/landing/jaad-docs-gruvbox.png'
+import jaabIndexDark from '../assets/landing/jaab-index-dark.png'
+import jaabIndexLight from '../assets/landing/jaab-index-light.png'
+import jaadDocsDark from '../assets/landing/jaad-docs-dark.png'
+import jaadDocsLight from '../assets/landing/jaad-docs-light.png'
 import CopyButton from './CopyButton.astro'
 import Icon from './Icon.astro'
 
@@ -10,15 +12,25 @@ const SITES = [
         name: 'JAAD',
         what: 'Documentation from a folder of markdown, with search and languages.',
         href: 'https://docs.jaamd.org/jaad',
-        shot: { src: jaadDocs, alt: 'A JAAD documentation page in the Gruvbox theme' },
+        light: jaadDocsLight,
+        dark: jaadDocsDark,
+        alt: 'A JAAD documentation page in the Rosé Pine theme',
     },
     {
         name: 'JAAB',
         what: 'A blog from a folder of markdown: each post is a file with a date.',
         href: 'https://docs.jaamd.org/jaab',
-        shot: { src: jaabIndex, alt: 'The index of a JAAB blog in the Catppuccin theme' },
+        light: jaabIndexLight,
+        dark: jaabIndexDark,
+        alt: 'The index of a JAAB blog in the Catppuccin theme',
     },
 ]
+
+/** The width of a card, up to three times it for dense screens. */
+const picture = {
+    widths: [384, 768, 1152],
+    sizes: '(max-width: 40rem) 90vw, 24rem',
+}
 
 const create = 'npm create @jaamd@latest'
 ---
@@ -32,7 +44,9 @@ const create = 'npm create @jaamd@latest'
         <div class="cards">
             {SITES.map((site) => (
                 <article class="card card-site">
-                    <Image src={site.shot.src} alt={site.shot.alt} widths={[160, 320]} sizes="8rem" />
+                    {/* Lazy, so the hidden one of the two is never fetched. */}
+                    <Image class="light-only" src={site.light} alt={site.alt} {...picture} />
+                    <Image class="dark-only" src={site.dark} alt={site.alt} {...picture} />
                     <div class="card-text">
                         <h3 class="card-name">{site.name}</h3>
                         <p>{site.what}</p>

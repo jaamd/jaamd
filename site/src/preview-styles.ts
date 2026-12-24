@@ -7,7 +7,8 @@ const read = (specifier: string) => {
     return readFileSync(require.resolve(specifier), 'utf8')
 }
 
-const PREVIEW = '.landing-preview'
+/** What takes a theme of its own: the preview, and the swatches that choose it. */
+const THEMED = '.themed'
 
 /**
  * Dual themes the preview always shows dark. Rosé Pine Moon's light side is
@@ -25,19 +26,19 @@ export const previewThemes = [
 ]
 
 /**
- * JAAMD's variables and themes, scoped to the preview. Themes set the seeds
- * and default.css derives the rest from them, so it is scoped too: each
- * derivation then reads the theme of the preview, not the page's.
+ * JAAMD's variables and themes, scoped to each element that takes one. Themes
+ * set the seeds and default.css derives the rest from them, so it is scoped too:
+ * each derivation then reads the theme of its element, not the page's.
  * A dark theme carries `data-mode="dark"`, which takes default.css's dark
  * derivations, and a dual theme's dark seeds, on a light page.
  */
 export function previewCss(): string {
     const defaults = read('@jaamd/core/default.css')
-        .replace(/^(\s*):root \{$/m, `$1${PREVIEW} {`)
-        .replace(/^(\s*)html\.dark \{$/m, `$1html.dark ${PREVIEW}, ${PREVIEW}[data-mode='dark'] {`)
+        .replace(/^(\s*):root \{$/m, `$1${THEMED} {`)
+        .replace(/^(\s*)html\.dark \{$/m, `$1html.dark ${THEMED}, ${THEMED}[data-mode='dark'] {`)
 
     const scoped = themes.map(({ slug }) => {
-        const selector = `${PREVIEW}[data-jaamd-theme='${slug}']`
+        const selector = `${THEMED}[data-jaamd-theme='${slug}']`
         return read(`@jaamd/core/themes/${slug}.css`)
             .replace(/^:root \{$/m, `${selector} {`)
             .replace(/^html\.dark \{$/m, `html.dark ${selector}, ${selector}[data-mode='dark'] {`)
