@@ -17,12 +17,12 @@ const MAGNIFIER = 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'
 ---
 
 <site-search
-    data-prominent={prominent ? '' : null}
     data-index-url={indexUrl}
     data-loading={t('search.loading')}
+    data-failed={t('search.failed')}
     data-empty={t('search.empty')}
 >
-    <button data-trigger-desktop hidden={!prominent} class="site-search-trigger" aria-label={t('search.label')}>
+    <button data-trigger hidden={!prominent} class="site-search-trigger" aria-label={t('search.label')}>
         <svg class="site-search-trigger-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={MAGNIFIER}></path>
         </svg>
@@ -33,7 +33,7 @@ const MAGNIFIER = 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'
     </button>
 
     <button
-        data-trigger-icon
+        data-trigger
         class:list={['site-icon-button', prominent && 'site-search-trigger-compact']}
         aria-label={t('search.label')}
     >
@@ -42,74 +42,64 @@ const MAGNIFIER = 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'
         </svg>
     </button>
 
-    {/* Opened with showModal(): the browser keeps focus inside and the page behind inert. */}
-    <dialog data-overlay class="site-search-overlay" aria-label={t('search.label')}>
-        <div data-backdrop class="site-search-backdrop"></div>
+    {/* Opened with showModal(): the browser keeps focus inside, closes it with
+         Escape and gives focus back. */}
+    <dialog class="site-search-dialog" aria-label={t('search.label')}>
+        <div class="site-search-bar">
+            <svg class="site-search-bar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={MAGNIFIER}></path>
+            </svg>
+            <input
+                data-input
+                type="text"
+                placeholder={t('search.placeholder')}
+                class="site-search-input"
+                autocomplete="off"
+                spellcheck="false"
+                role="combobox"
+                aria-expanded="true"
+                aria-controls="search-results"
+                aria-autocomplete="list"
+                aria-label={t('search.label')}
+            />
+            <button type="button" data-close class="site-search-close" aria-label={t('search.close')}>
+                ESC
+            </button>
+        </div>
 
-        <div class="site-search-panel">
-            <div class="site-search-bar">
-                <svg
-                    class="site-search-bar-icon"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                >
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={MAGNIFIER}></path>
-                </svg>
-                <input
-                    data-input
-                    type="text"
-                    placeholder={t('search.placeholder')}
-                    class="site-search-input"
-                    autocomplete="off"
-                    spellcheck="false"
-                    role="combobox"
-                    aria-expanded="true"
-                    aria-controls="search-results"
-                    aria-autocomplete="list"
-                    aria-label={t('search.label')}
-                />
-                <button type="button" data-close class="site-search-close" aria-label={t('search.close')}>
-                    ESC
-                </button>
-            </div>
+        <div data-filters hidden class="site-search-filters" role="group" aria-label={t('search.sections')}>
+            <button type="button" data-filter="" aria-pressed="true" class="site-search-filter">
+                {t('search.all')}
+            </button>
+        </div>
 
-            <div data-filters hidden class="site-search-filters" role="group" aria-label={t('search.sections')}>
-                <button type="button" data-filter="" aria-pressed="true" class="site-search-filter">
-                    {t('search.all')}
-                </button>
-            </div>
+        <div
+            data-results
+            id="search-results"
+            class="site-search-results"
+            role="listbox"
+            aria-label={t('search.results')}
+        ></div>
 
-            <ul
-                data-results
-                id="search-results"
-                class="site-search-results"
-                role="listbox"
-                aria-label={t('search.results')}
-            ></ul>
-
-            <div class="site-search-footer">
-                <span>
-                    <kbd class="site-search-key">↑↓</kbd>
-                    {t('search.navigate')}
-                </span>
-                <span>
-                    <kbd class="site-search-key">↵</kbd>
-                    {t('search.open')}
-                </span>
-                <span>
-                    <kbd class="site-search-key">esc</kbd>
-                    {t('search.close')}
-                </span>
-            </div>
+        <div class="site-search-footer">
+            <span>
+                <kbd class="site-search-key">↑↓</kbd>
+                {t('search.navigate')}
+            </span>
+            <span>
+                <kbd class="site-search-key">↵</kbd>
+                {t('search.open')}
+            </span>
+            <span>
+                <kbd class="site-search-key">esc</kbd>
+                {t('search.close')}
+            </span>
         </div>
     </dialog>
 </site-search>
 
 <script>
-    import { navigate } from 'astro:transitions/client'
     import { defineSiteSearch } from './search-palette.ts'
 
-    defineSiteSearch(navigate)
+    defineSiteSearch()
 </script>

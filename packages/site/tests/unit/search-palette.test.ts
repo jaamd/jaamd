@@ -14,10 +14,16 @@ for (const name of ['document', 'navigator', 'customElements', 'HTMLElement', 'K
 
 // After the globals: the element class extends `HTMLElement` as it loads.
 const { defineSiteSearch } = await import('../../src/components/search-palette.ts')
+defineSiteSearch()
 
-const opened: string[] = []
-defineSiteSearch((href) => {
-    opened.push(href)
+/** The results followed, as Astro's router sees them: clicks that reach the document. */
+const opened: (string | null)[] = []
+document.addEventListener('click', (event) => {
+    const link = (event.target as unknown as HTMLElement).closest('a')
+    if (link) {
+        event.preventDefault()
+        opened.push(link.getAttribute('href'))
+    }
 })
 
 const INDEX: SearchIndex = {
@@ -41,17 +47,16 @@ const INDEX: SearchIndex = {
 
 /** The markup `SearchPalette.astro` renders, with the hooks the element reads. */
 const MARKUP = `
-<site-search data-index-url="/search-index.json" data-loading="Loading" data-empty="No results for">
-    <button data-trigger-desktop>Search <kbd data-shortcut>Ctrl K</kbd></button>
-    <button data-trigger-icon>Search</button>
-    <dialog data-overlay>
-        <div data-backdrop></div>
+<site-search data-index-url="/search-index.json" data-loading="Loading" data-failed="Failed" data-empty="No results for">
+    <button data-trigger>Search <kbd data-shortcut>Ctrl K</kbd></button>
+    <button data-trigger>Search</button>
+    <dialog>
         <input data-input />
         <button type="button" data-close>ESC</button>
         <div data-filters hidden>
             <button type="button" data-filter="" aria-pressed="true">All</button>
         </div>
-        <ul data-results></ul>
+        <div data-results></div>
     </dialog>
 </site-search>`
 
@@ -90,8 +95,8 @@ const input = () => {
 
 /** The rows of the list, as their text. */
 const rows = () => {
-    return [...document.querySelectorAll('[data-results] li')].map((li) => {
-        return li.textContent?.trim() ?? ''
+    return [...document.querySelectorAll('[data-results] > *')].map((row) => {
+        return row.textContent?.trim() ?? ''
     })
 }
 const selected = () => {
@@ -103,13 +108,15 @@ const click = (selector: string) => {
     element.click()
 }
 
-/** A keydown on `target`, bubbling as the browser's does. */
+/** A keydown on `target`, bubbling as the browser's does; returns the event. */
 const press = (
     target: { dispatchEvent(event: Event): boolean },
     key: string,
     init: { ctrlKey?: boolean; isComposing?: boolean } = {},
 ) => {
-    target.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true, ...init }))
+    const event = new window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init })
+    target.dispatchEvent(event)
+    return event
 }
 
 /** Lets the index request settle and the results render. */
@@ -138,14 +145,17 @@ test('Ctrl K opens the palette and loads the index once', async () => {
     assert.deepEqual(requests, ['/search-index.json'])
 })
 
-test('the trigger opens it, and Escape closes it and empties the field', async () => {
-    click('[data-trigger-icon]')
+test('the trigger opens it, each time with an empty field', async () => {
+    click('[data-trigger]')
     await type('deploy')
     assert.equal(dialog().open, true)
 
-    press(document, 'Escape')
+    click('[data-close]')
     assert.equal(dialog().open, false)
+
+    click('[data-trigger]')
     assert.equal(input().value, '')
+    assert.deepEqual(rows(), ['Guide', 'Install', 'Deploy', 'API', 'Config'])
 })
 
 test('with an empty field it lists the opening pages of each section', async () => {
@@ -200,9 +210,10 @@ test('the arrows move the selection and Enter opens it', async () => {
     assert.equal(selected(), 'Install')
 
     press(input(), 'ArrowDown')
-    press(input(), 'Enter')
+    const enter = press(input(), 'Enter')
     assert.deepEqual(opened, ['/deploy/'])
     assert.equal(dialog().open, false)
+    assert.equal(enter.defaultPrevented, true, 'the key would press the button that has the focus back')
 })
 
 test('Enter while composing with an input method opens nothing', async () => {
@@ -219,9 +230,9 @@ test('a failed index request is tried again on the next opening', async () => {
     }
     press(document, 'k', { ctrlKey: true })
     await settle()
-    assert.deepEqual(rows(), ['Loading'])
+    assert.deepEqual(rows(), ['Failed'])
 
-    press(document, 'Escape')
+    click('[data-close]')
     answer = () => {
         return Promise.resolve(Response.json(INDEX))
     }

@@ -30,6 +30,7 @@ export const UI_LOCALE = {
     'search.all': '',
     'search.close': '',
     'search.empty': '',
+    'search.failed': '',
     'search.label': '',
     'search.loading': '',
     'search.navigate': '',
