@@ -9,10 +9,11 @@ import { ENGLISH_UI } from '@jaamd/site/ui/en.ts'
 import { ITALIAN_UI } from '@jaamd/site/ui/it.ts'
 import { fontProviders } from 'astro/config'
 import { defineJaadConfig, resolveConfig } from '../../src/config.ts'
+import { projectAt } from '../project.ts'
 
 // Resolved outside a repository, so nothing is inferred and the defaults show.
 const bare = (over = {}) => {
-    return resolveConfig({ title: 'T', ...over }, '/')
+    return resolveConfig({ title: 'T', ...over }, projectAt('/'))
 }
 
 test('title is the only thing you must supply', () => {
@@ -63,7 +64,7 @@ test("astro passthrough keeps Astro's option types", () => {
 
 test('a missing title is rejected rather than defaulted', () => {
     assert.throws(() => {
-        return resolveConfig({} as never, '/')
+        return resolveConfig({} as never, projectAt('/'))
     }, /title: Invalid input/)
 })
 
@@ -109,7 +110,7 @@ test('an option that does not exist lists the ones that do', () => {
 test('every problem is reported at once, one per line', () => {
     assert.throws(
         () => {
-            return resolveConfig({ title: 1, logo: './x.svg' } as never, '/')
+            return resolveConfig({ title: 1, logo: './x.svg' } as never, projectAt('/'))
         },
         (error: Error) => {
             assert.match(error.message, /^jaad: invalid configuration\n/)
@@ -134,7 +135,7 @@ test('edit link and repository degrade to null outside a repository', () => {
 })
 
 test('editLink false disables it even inside a repository', () => {
-    assert.equal(resolveConfig({ title: 'T', editLink: false }).docs.editBase, null)
+    assert.equal(resolveConfig({ title: 'T', editLink: false }, projectAt('/')).docs.editBase, null)
 })
 
 test('the shorthand and full theme forms both parse', () => {
@@ -148,7 +149,7 @@ test('the shorthand and full theme forms both parse', () => {
 test('an unknown theme is a build error, not a silent fallback', () => {
     assert.throws(
         () => {
-            return resolveConfig({ title: 'T', theme: 'solarized' }, '/')
+            return resolveConfig({ title: 'T', theme: 'solarized' }, projectAt('/'))
         },
         (e: Error) => {
             return /unknown theme/.test(String(e)) && /dracula/.test(String(e))
@@ -279,12 +280,12 @@ test('a social image is inferred only when the public asset exists', (t) => {
         rmSync(cwd, { recursive: true })
     })
 
-    assert.equal(resolveConfig({ title: 'T' }, cwd).ogImage, false)
+    assert.equal(resolveConfig({ title: 'T' }, projectAt(cwd)).ogImage, false)
 
     mkdirSync(join(cwd, 'public'))
     writeFileSync(join(cwd, 'public', 'og-image.webp'), 'image')
-    assert.equal(resolveConfig({ title: 'T' }, cwd).ogImage, '/og-image.webp')
-    assert.equal(resolveConfig({ title: 'T', ogImage: false }, cwd).ogImage, false)
+    assert.equal(resolveConfig({ title: 'T' }, projectAt(cwd)).ogImage, '/og-image.webp')
+    assert.equal(resolveConfig({ title: 'T', ogImage: false }, projectAt(cwd)).ogImage, false)
 })
 
 test("public assets and jaamd.css are found in Astro's directories, not below the working one", (t) => {
@@ -309,9 +310,9 @@ test('a project without src/jaamd.css has no stylesheet of its own', (t) => {
         rmSync(root, { recursive: true })
     })
     mkdirSync(join(root, 'src'))
-    const config = resolveConfig({ title: 'T' }, root)
+    const config = resolveConfig({ title: 'T' }, projectAt(root))
 
-    assert.equal(resolveStylesheets(config, root).user, null)
+    assert.equal(resolveStylesheets(config, projectAt(root)).user, null)
 })
 
 test('a misspelt key inside an option is an error, not a silent no-op', () => {
@@ -387,7 +388,7 @@ const docsTree = (t: TestContext, entries: string[]) => {
 
 test('locale directories reach the resolved config', (t) => {
     const cwd = docsTree(t, ['en/01-a.md', 'it/01-a.md'])
-    const config = resolveConfig({ title: 'T' }, cwd)
+    const config = resolveConfig({ title: 'T' }, projectAt(cwd))
 
     assert.deepEqual(
         config.locales.map((locale) => {
@@ -400,7 +401,7 @@ test('locale directories reach the resolved config', (t) => {
 
 test('locales: false leaves the directories as chapters', (t) => {
     const cwd = docsTree(t, ['en/01-a.md', 'it/01-a.md'])
-    const config = resolveConfig({ title: 'T', locales: false }, cwd)
+    const config = resolveConfig({ title: 'T', locales: false }, projectAt(cwd))
 
     assert.deepEqual(config.locales, [])
     assert.equal(config.defaultLocale, 'en')
@@ -408,7 +409,7 @@ test('locales: false leaves the directories as chapters', (t) => {
 
 test('an explicit list is taken over what detection would find', (t) => {
     const cwd = docsTree(t, ['en/01-a.md', 'it/01-a.md', 'fr/01-a.md'])
-    const config = resolveConfig({ title: 'T', locales: ['en', 'it'] }, cwd)
+    const config = resolveConfig({ title: 'T', locales: ['en', 'it'] }, projectAt(cwd))
 
     assert.deepEqual(
         config.locales.map((locale) => {
@@ -426,7 +427,7 @@ test('two empty locale directories leave the docs unlocalised', (t) => {
     mkdirSync(join(cwd, 'docs', 'en'), { recursive: true })
     mkdirSync(join(cwd, 'docs', 'it'), { recursive: true })
 
-    assert.deepEqual(resolveConfig({ title: 'T' }, cwd).locales, [])
+    assert.deepEqual(resolveConfig({ title: 'T' }, projectAt(cwd)).locales, [])
 })
 
 // A pinned list skips detection, which is what guards against a missing docsDir.
@@ -449,7 +450,7 @@ test('unlocalised docs use the lang override as their default locale', () => {
             title: 'T',
             lang: 'it',
         },
-        '/',
+        projectAt('/'),
     )
 
     assert.deepEqual(config.locales, [])

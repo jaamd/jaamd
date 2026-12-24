@@ -19,7 +19,6 @@ const t = ui(locale)
                 <li>
                     <a
                         href={`#${heading.slug}`}
-                        data-toc-link
                         class:list={['site-toc-link', heading.depth === 3 && 'site-toc-link-nested']}
                     >
                         {heading.text}
@@ -33,8 +32,7 @@ const t = ui(locale)
 <script>
     import { initToc } from '@jaamd/astro/client'
 
-    // The same watching as JAAMD's `:::toc`: the heading in view, measured from
-    // where an anchored heading comes to rest. Each run replaces the last.
+    // As in JAAMD's `:::toc`. Each run replaces the last.
     let stop: (() => void) | undefined
     function watchToc(): void {
         stop?.()

@@ -1,7 +1,6 @@
 .jaamd-content {
     /* The list is the author's own markdown, so most of this undoes the global
        link and list styling. */
-
     & .jaamd-toc {
         margin-top: 1.5rem;
         margin-bottom: 1.5rem;

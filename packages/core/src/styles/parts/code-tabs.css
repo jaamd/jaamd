@@ -9,9 +9,12 @@
 
     & .jaamd-code-tab-buttons {
         display: flex;
-        gap: 0;
+        /* More tabs than the line holds: the row scrolls. */
+        overflow-x: auto;
+        scrollbar-width: thin;
         background-color: var(--jaamd-tabs-header-bg);
-        border-bottom: 1px solid var(--jaamd-tabs-border);
+        /* The line under the row, which the selected tab covers. */
+        box-shadow: inset 0 -1px var(--jaamd-tabs-border);
         padding: 0.25rem 0.5rem 0;
     }
 
@@ -30,8 +33,6 @@
             background-color 0.15s,
             color 0.15s;
         white-space: nowrap;
-        position: relative;
-        bottom: -1px;
 
         &:hover:not([aria-selected='true']) {
             background-color: var(--jaamd-tabs-btn-hover-bg);
@@ -41,8 +42,12 @@
         &[aria-selected='true'] {
             background-color: var(--jaamd-tabs-btn-active-bg);
             border-color: var(--jaamd-tabs-border);
-            border-bottom-color: var(--jaamd-tabs-btn-active-bg);
             color: var(--jaamd-color-primary);
+        }
+
+        /* Inside the tab: the row clips what leaves it. */
+        &:focus-visible {
+            outline-offset: -2px;
         }
     }
 

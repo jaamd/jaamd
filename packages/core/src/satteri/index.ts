@@ -43,9 +43,7 @@ export function satteriAlert(): MdastPluginDefinition {
                 return
             }
 
-            const { first, second } = found
-            const alertType = found.type
-
+            const { type, first, second } = found
             if (found.emptiesParagraph) {
                 ctx.removeNode(paragraph)
             } else if (found.rest === null) {
@@ -57,8 +55,8 @@ export function satteriAlert(): MdastPluginDefinition {
                 ctx.setProperty(first, 'value', found.rest)
             }
 
-            ctx.setProperty(node, 'data', alertData(alertType))
-            ctx.prependChild(node, alertTitle(alertType))
+            ctx.setProperty(node, 'data', alertData(type))
+            ctx.prependChild(node, alertTitle(type))
         },
     }
 }

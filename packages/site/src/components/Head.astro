@@ -20,26 +20,14 @@ const themeScript = `(function () {
       return null;
     }
   }
-  function isDark() {
-    var t = storedTheme();
-    return (
-      t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches)
-    );
+  var system = matchMedia("(prefers-color-scheme: dark)");
+  function applyTheme() {
+    var theme = storedTheme();
+    document.documentElement.classList.toggle("dark", theme ? theme === "dark" : system.matches);
   }
-  function applyTheme(root) {
-    if (isDark()) {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
-  }
-  applyTheme(document.documentElement);
-  document.addEventListener("astro:before-swap", function (e) {
-    applyTheme(e.newDocument.documentElement);
-  });
-  document.addEventListener("astro:after-swap", function () {
-    applyTheme(document.documentElement);
-  });
+  applyTheme();
+  system.addEventListener("change", applyTheme);
+  document.addEventListener("astro:after-swap", applyTheme);
 })();`
 ---
 
@@ -49,8 +37,11 @@ const themeScript = `(function () {
 {favicon && <link rel="icon" href={favicon} />}
 
 <Font cssVariable="--font-inter" preload />
-{/* The italic face sets only the site name in the header, which a logo replaces. */}
-<Font cssVariable="--font-merriweather" preload={config.logo ? [{ style: 'normal' }] : true} />
+{/* The light italic sets the site's name in the header, which a logo replaces. */}
+<Font
+    cssVariable="--font-merriweather"
+    preload={[{ style: 'normal' }, ...(config.logo ? [] : [{ weight: '300', style: 'italic' } as const])]}
+/>
 {config.fonts.map((cssVariable) => (
     <Font cssVariable={cssVariable as CssVariable} />
 ))}

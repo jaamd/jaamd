@@ -134,7 +134,7 @@ test('every search anchor and every table-of-contents link is an id of its page'
             return file.endsWith('.html')
         })
         .flatMap((file) => {
-            return [...readFileSync(file, 'utf8').matchAll(/<a href="#([^"]+)" data-toc-link/g)].map((m) => {
+            return [...readFileSync(file, 'utf8').matchAll(/<a href="#([^"]+)" class="site-toc-link/g)].map((m) => {
                 return [file, m[1]]
             })
         })

@@ -73,6 +73,21 @@ test('queries ignore case and accents', () => {
     assert.deepEqual(titles(index, 'perche citta'), ['Perché'])
 })
 
+test('a mark that makes another word is not ignored', () => {
+    const pairs = [
+        ['ガス', 'カス'],
+        ['ม้า', 'มา'],
+        ['दिन', 'दान'],
+    ]
+    for (const [word = '', other = ''] of pairs) {
+        const index = indexOf(
+            { page: { title: word }, entries: [[undefined, '']] },
+            { page: { title: other }, entries: [[undefined, '']] },
+        )
+        assert.deepEqual(titles(index, word), [word])
+    }
+})
+
 test('every word must appear, in the entry or its page', () => {
     const index = indexOf(
         { page: { title: 'Install' }, entries: [['Astro', 'Add the integration.']] },

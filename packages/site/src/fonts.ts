@@ -17,14 +17,13 @@ const fonts = [
         provider: fontProviders.local(),
         name: 'Merriweather',
         cssVariable: '--font-merriweather',
+        fallbacks: ['serif'],
         options: {
             variants: [
                 { weight: '300 700', style: 'normal', src: [file('merriweather')] },
-                {
-                    weight: '300 700',
-                    style: 'italic',
-                    src: [file('merriweather-italic')],
-                },
+                // The site's name, on every page, then an emphasised word in a heading, where there is one.
+                { weight: '300', style: 'italic', src: [file('merriweather-italic-light')] },
+                { weight: '400 700', style: 'italic', src: [file('merriweather-italic')] },
             ],
         },
     },

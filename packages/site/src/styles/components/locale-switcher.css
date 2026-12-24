@@ -1,7 +1,4 @@
 @layer components {
-    .site-locale-switcher {
-        @apply relative;
-    }
     .site-locale-trigger {
         @apply w-auto gap-1.5 px-2;
     }

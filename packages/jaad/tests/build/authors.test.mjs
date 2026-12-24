@@ -40,9 +40,9 @@ describe('the authors of a page', () => {
         const named = site.read('index.html')
         assert.match(
             named,
-            /<p class="docs-page-meta"><span><a href="https:\/\/ada\.example" rel="author">Ada Lovelace<\/a> and <a href="\/repo\/people\/charles\/" rel="author">Charles Babbage<\/a><\/span><\/p>/,
+            /<p class="site-page-meta"><span><a href="https:\/\/ada\.example" rel="author">Ada Lovelace<\/a> and <a href="\/repo\/people\/charles\/" rel="author">Charles Babbage<\/a><\/span><\/p>/,
         )
-        assert.ok(named.indexOf('docs-page-meta') < named.indexOf('<h1'), 'the authors are not above the title')
+        assert.ok(named.indexOf('site-page-meta') < named.indexOf('<h1'), 'the authors are not above the title')
         assert.doesNotMatch(named, /min read/, 'reading time showed without readingTime')
     })
 
@@ -66,12 +66,12 @@ describe('the authors of a page', () => {
 
     test("are the docs' default author when the page names none", () => {
         const fallback = site.read('default/index.html')
-        assert.match(fallback, /<p class="docs-page-meta"><span>Grace Hopper<\/span><\/p>/)
+        assert.match(fallback, /<p class="site-page-meta"><span>Grace Hopper<\/span><\/p>/)
         assert.match(fallback, /"author":\{"@type":"Person","name":"Grace Hopper"\}/)
     })
 
     test('are nobody with an empty list, even with a default', () => {
         const nobody = site.read('nobody/index.html')
-        assert.doesNotMatch(nobody, /docs-page-meta|name="author"|"author":/)
+        assert.doesNotMatch(nobody, /site-page-meta|name="author"|"author":/)
     })
 })

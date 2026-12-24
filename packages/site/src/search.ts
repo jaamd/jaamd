@@ -64,31 +64,20 @@ const WEIGHTS = {
     code: 0.5,
 }
 
+/** The marks a reader can leave out: accents, Hebrew points and Arabic vowels.
+ *  In other scripts, such as Thai and Japanese, a mark makes another word. */
+const OPTIONAL_MARKS = /[\u0300-\u036f\u0591-\u05c7\u064b-\u065f\u0670]/g
+
 /** Lowercase, without accents. */
 function fold(text: string): string {
-    return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    return text.normalize('NFD').replace(OPTIONAL_MARKS, '').normalize('NFC').toLowerCase()
 }
 
 /** Word boundaries from the platform: they also split Chinese, Japanese and
  *  Thai, which write no spaces between words. */
 const segmenter = new Intl.Segmenter(undefined, { granularity: 'word' })
 
-/** The folded words of a text. */
-function words(text: string | undefined): string[] {
-    if (!text) {
-        return []
-    }
-
-    const found: string[] = []
-    for (const segment of segmenter.segment(fold(text))) {
-        if (segment.isWordLike) {
-            found.push(segment.segment)
-        }
-    }
-    return found
-}
-
-/** The words of `text` where they stand in it, split as `words` splits them. */
+/** The words of `text`, where they stand in it. */
 function wordsAt(text: string): { word: string; index: number }[] {
     return [...segmenter.segment(text)]
         .filter((segment) => {
@@ -97,6 +86,13 @@ function wordsAt(text: string): { word: string; index: number }[] {
         .map((segment) => {
             return { word: segment.segment, index: segment.index }
         })
+}
+
+/** The folded words of a text: split first, as folding would move the boundaries. */
+function words(text: string = ''): string[] {
+    return wordsAt(text).map(({ word }) => {
+        return fold(word)
+    })
 }
 
 /** The words of a query, folded. */

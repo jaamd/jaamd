@@ -1,19 +1,18 @@
-import { join } from 'node:path'
+import type { AstroConfig } from 'astro'
+import { fileURLToPath } from 'node:url'
 
-/** The project's directories, absolute, as Astro resolves `root`, `publicDir`
- *  and `srcDir`. */
+/** The project's directories, absolute. */
 export interface ProjectPaths {
     root: string
     publicDir: string
     srcDir: string
 }
 
-/** Astro's default directories below a project root. */
-export function projectPaths(root: string): ProjectPaths {
-    return { root, publicDir: join(root, 'public'), srcDir: join(root, 'src') }
-}
-
-/** A root stands for Astro's default directories below it. */
-export function toProjectPaths(project: ProjectPaths | string): ProjectPaths {
-    return typeof project === 'string' ? projectPaths(project) : project
+/** The directories Astro resolved. */
+export function projectPaths(config: Pick<AstroConfig, 'root' | 'publicDir' | 'srcDir'>): ProjectPaths {
+    return {
+        root: fileURLToPath(config.root),
+        publicDir: fileURLToPath(config.publicDir),
+        srcDir: fileURLToPath(config.srcDir),
+    }
 }

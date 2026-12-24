@@ -8,13 +8,8 @@ const t = ui(Astro.props.locale)
 ---
 
 {links.length > 0 && (
-    <site-nav-mobile class="site-nav-mobile">
-        <button
-            class="site-icon-button"
-            aria-label={t('nav.mobile')}
-            aria-expanded="false"
-            aria-controls="site-nav-menu"
-        >
+    <div class="site-nav-mobile">
+        <button type="button" popovertarget="site-nav-menu" class="site-icon-button" aria-label={t('nav.mobile')}>
             <svg class="site-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path
                     data-icon-open
@@ -33,7 +28,7 @@ const t = ui(Astro.props.locale)
             </svg>
         </button>
 
-        <div id="site-nav-menu" data-menu hidden class="site-menu">
+        <div id="site-nav-menu" popover class="site-menu">
             <nav class="site-nav-mobile-links">
                 <ul class="site-nav-mobile-list">
                     {links.map((link) => (
@@ -52,66 +47,5 @@ const t = ui(Astro.props.locale)
                 </ul>
             </nav>
         </div>
-    </site-nav-mobile>
+    </div>
 )}
-
-<script>
-    class SiteNavMobile extends HTMLElement {
-        #button!: HTMLButtonElement
-        #menu!: HTMLElement
-        /** Moved with the persisted header on every navigation: bound once. */
-        #bound = false
-
-        #onPointer = (e: PointerEvent) => {
-            if (!this.contains(e.target as Node)) {
-                this.#setOpen(false)
-            }
-        }
-        #onKey = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') {
-                this.#setOpen(false)
-            }
-        }
-
-        #setOpen(open: boolean) {
-            this.#menu.hidden = !open
-            this.#button.setAttribute('aria-expanded', String(open))
-
-            if (open) {
-                document.addEventListener('pointerdown', this.#onPointer)
-                document.addEventListener('keydown', this.#onKey)
-            } else {
-                document.removeEventListener('pointerdown', this.#onPointer)
-                document.removeEventListener('keydown', this.#onKey)
-            }
-        }
-
-        connectedCallback() {
-            if (this.#bound) {
-                return
-            }
-            this.#bound = true
-
-            this.#button = this.querySelector('button')!
-            this.#menu = this.querySelector('[data-menu]')!
-
-            this.#button.addEventListener('click', () => {
-                this.#setOpen(Boolean(this.#menu.hidden))
-            })
-            this.#menu.addEventListener('click', (e) => {
-                if ((e.target as HTMLElement).closest('a')) {
-                    this.#setOpen(false)
-                }
-            })
-        }
-
-        disconnectedCallback() {
-            document.removeEventListener('pointerdown', this.#onPointer)
-            document.removeEventListener('keydown', this.#onKey)
-        }
-    }
-
-    if (!customElements.get('site-nav-mobile')) {
-        customElements.define('site-nav-mobile', SiteNavMobile)
-    }
-</script>

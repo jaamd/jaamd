@@ -20,31 +20,17 @@
         @apply md:hidden;
     }
 
-    /* A modal <dialog>, laid over the whole viewport: the UA's box is reset. */
-    .site-search-overlay {
-        @apply fixed inset-0 z-50 m-0 h-full max-h-none w-full max-w-none items-start justify-center border-0 bg-transparent px-4 pt-[15vh];
+    .site-search-dialog {
+        @apply bg-surface border-border mx-auto mt-[15vh] w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-xl border shadow-2xl;
     }
 
-    .site-search-overlay[open] {
-        @apply flex;
+    .site-search-dialog::backdrop {
+        @apply bg-black/60 backdrop-blur-sm;
     }
 
     /* The page under the open palette stays put. */
-    body:has(.site-search-overlay[open]) {
+    body:has(.site-search-dialog[open]) {
         overflow: hidden;
-    }
-
-    /* The panel draws its own backdrop. */
-    .site-search-overlay::backdrop {
-        background: transparent;
-    }
-
-    .site-search-backdrop {
-        @apply absolute inset-0 bg-black/60 backdrop-blur-sm;
-    }
-
-    .site-search-panel {
-        @apply bg-surface border-border relative z-10 w-full max-w-lg overflow-hidden rounded-xl border shadow-2xl;
     }
 
     .site-search-bar {
@@ -92,7 +78,7 @@
     }
 
     .site-search-result {
-        @apply text-foreground cursor-pointer rounded-lg px-3 py-2.5 text-left transition-colors;
+        @apply text-foreground block rounded-lg px-3 py-2.5 text-left no-underline transition-colors;
     }
 
     .site-search-result:not([aria-selected='true']) {

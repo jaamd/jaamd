@@ -18,18 +18,18 @@ const label = fill(t('blog.page'), { page, pages })
 ---
 
 {pages > 1 && (
-    <nav class="blog-pager" aria-label={t('blog.pages')}>
+    <nav class="site-page-nav blog-pager" aria-label={t('blog.pages')}>
         {newer && (
-            <a class="blog-pager-link" href={newer} rel="prev">
-                <Chevron direction="back" class="blog-icon" />
+            <a class="site-page-nav-link" href={newer} rel="prev">
+                <Chevron direction="back" class="site-page-nav-icon" />
                 {t('blog.newer')}
             </a>
         )}
         <span class="blog-pager-label">{label}</span>
         {older && (
-            <a class="blog-pager-link" href={older} rel="next">
+            <a class="site-page-nav-link" href={older} rel="next">
                 {t('blog.older')}
-                <Chevron direction="forward" class="blog-icon" />
+                <Chevron direction="forward" class="site-page-nav-icon" />
             </a>
         )}
     </nav>

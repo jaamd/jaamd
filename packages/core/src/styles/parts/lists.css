@@ -21,20 +21,18 @@
         line-height: var(--jaamd-line-height);
     }
 
-    & strong {
-        color: var(--jaamd-color-fg-bright);
-        font-weight: 600;
-    }
+    /* The checkbox takes the bullet's place; a numbered item keeps its number. */
+    & ul > .task-list-item {
+        list-style-type: none;
 
-    & em {
-        font-style: italic;
-        color: var(--jaamd-em-fg);
-    }
-
-    & hr {
-        border: 0;
-        border-top: 2px solid var(--jaamd-hr-color);
-        margin-top: 2rem;
-        margin-bottom: 2rem;
+        /* In a paragraph when the list is loose. */
+        & > input,
+        & > p > input {
+            width: 0.8em;
+            height: 0.8em;
+            margin: 0 0.3em 0 -1.4em;
+            font-size: inherit;
+            vertical-align: -0.05em;
+        }
     }
 }

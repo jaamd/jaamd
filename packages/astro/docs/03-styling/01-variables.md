@@ -79,7 +79,8 @@ they are opt-in, one at a time:
 
 A block that owns a token governs what is inside it: paragraphs in a blockquote
 follow `-blockquote`, not `-p`. Alert bodies have no token of their own and
-follow `-p`; only their title is separate. The copy button, code-tab labels and
+follow `-p`; only their title is separate. Inline code in a heading is `0.85` of
+the heading, whatever `-code` is. The copy button, code-tab labels and
 heading-link icons stay tied to `--jaamd-font-size`: they are JAAMD's chrome,
 not your document's typography.
 

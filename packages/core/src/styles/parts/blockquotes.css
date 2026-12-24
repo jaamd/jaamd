@@ -4,18 +4,23 @@
         border-left: 4px solid var(--jaamd-blockquote-border);
         background-color: var(--jaamd-blockquote-bg);
         padding: 1rem 1.5rem;
-        margin-top: 1.5rem;
-        margin-bottom: 1.5rem;
+        margin: 1.5rem 0;
         border-top-right-radius: 0.5rem;
         border-bottom-right-radius: 0.5rem;
-        position: relative;
+
+        & > :first-child {
+            margin-top: 0;
+        }
+
+        & > :last-child {
+            margin-bottom: 0;
+        }
     }
 
     /* Outranks `.jaamd-content p`, so the blockquote's own size wins inside it even
-     when --jaamd-font-size-p is set. */
+       when --jaamd-font-size-p is set. */
     & blockquote p {
         font-size: inherit;
-        margin: 0;
         font-style: italic;
         color: var(--jaamd-blockquote-fg);
     }

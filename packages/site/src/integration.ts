@@ -1,7 +1,6 @@
 import type { SiteFeed, SiteModuleConfig } from './config.ts'
 import type { Locale } from './locales.ts'
 import type { ReservedPath, SiteEntry, SiteInstance, SiteMember } from './members.ts'
-import type { ProjectPaths } from './paths.ts'
 import type { AstroIntegration, AstroUserConfig, IntegrationResolvedRoute } from 'astro'
 import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -22,6 +21,7 @@ import {
     pathsReservedInside,
     rootLlmsServer,
 } from './members.ts'
+import { projectPaths } from './paths.ts'
 import { siteVirtualPlugin } from './virtual.ts'
 
 type SetupParams = Parameters<NonNullable<AstroIntegration['hooks']['astro:config:setup']>>[0]
@@ -265,11 +265,7 @@ async function setupSite(
     }
 
     const { options, fonts: fontVariables } = owner.entry
-    const paths: ProjectPaths = {
-        root: fileURLToPath(astroConfig.root),
-        publicDir: fileURLToPath(astroConfig.publicDir),
-        srcDir: fileURLToPath(astroConfig.srcDir),
-    }
+    const paths = projectPaths(astroConfig)
 
     assertNoOwnJaamd(astroConfig.integrations, members)
 
@@ -310,15 +306,6 @@ async function setupSite(
                 ),
                 ...(options.tailwind ? [loadTailwindPlugin(paths.root, astroConfig.vite.plugins)] : []),
             ],
-            // Package .astro sources must reach the Astro compiler.
-            ssr: {
-                noExternal: [
-                    NAME,
-                    ...members.map((member) => {
-                        return member.package
-                    }),
-                ],
-            },
         },
         fonts: shellFonts(astroConfig.fonts, members),
     })

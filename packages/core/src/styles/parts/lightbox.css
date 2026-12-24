@@ -59,7 +59,6 @@ html:has(.jaamd-lightbox[open]) {
     font-size: 24px;
     transition: all 0.2s ease;
     backdrop-filter: blur(8px);
-    z-index: 10;
 
     &:hover {
         background: rgba(255, 255, 255, 0.2);

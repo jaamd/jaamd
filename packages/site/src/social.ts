@@ -25,17 +25,14 @@ export function buildSocialLinks(config: SiteResolvedConfig): SocialLink[] {
         })
     }
 
-    const namedAForge = Object.keys(config.social).some((key) => {
+    const namesForge = Object.keys(config.social).some((key) => {
         return key in FORGES
     })
+    const linksRepository = links.some((link) => {
+        return link.href === config.repoUrl
+    })
 
-    if (
-        config.repoUrl &&
-        !namedAForge &&
-        !links.some((l) => {
-            return l.href === config.repoUrl
-        })
-    ) {
+    if (config.repoUrl && !namesForge && !linksRepository) {
         const name = forgeForUrl(config.repoUrl)
         const forge = name ? FORGES[name] : undefined
         links.push({

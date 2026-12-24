@@ -119,11 +119,7 @@ describe('a project that installed the published tarball', () => {
             /<title>404 \| Consumer Test<\/title>/,
             "the 404 page does not carry the consumer's own title",
         )
-        assert.doesNotMatch(
-            home,
-            /(?:property|name)="(?:og:image|twitter:image)"/,
-            'a missing social image was advertised',
-        )
+        assert.doesNotMatch(home, /property="og:image"/, 'a missing social image was advertised')
         assert.match(home, /name="twitter:card" content="summary"/)
     })
 

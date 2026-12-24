@@ -19,6 +19,7 @@ const t = ui(locale)
             type="button"
             data-copy-page
             data-md-href={markdownHref}
+            data-copy={t('page.copy')}
             data-copied={t('page.copied')}
             class="site-page-action"
         >
@@ -66,39 +67,27 @@ const t = ui(locale)
         await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })])
     }
 
-    function initCopyPageButtons(): void {
-        document.querySelectorAll<HTMLButtonElement>('[data-copy-page]').forEach((btn) => {
-            if (btn.dataset.copyInit) {
-                return
-            }
-            btn.dataset.copyInit = '1'
+    const RESET_MS = 2000
+    let restore: ReturnType<typeof setTimeout> | undefined
 
-            const label = btn.querySelector<HTMLElement>('[data-copy-label]')
-            // Read once: a second click within the two seconds would read "Copied!".
-            const original = label?.textContent ?? ''
-            let restore: ReturnType<typeof setTimeout> | undefined
+    document.addEventListener('click', async (event) => {
+        const button = (event.target as Element).closest<HTMLElement>('[data-copy-page]')
+        if (!button) {
+            return
+        }
 
-            btn.addEventListener('click', async () => {
-                const href = btn.dataset.mdHref
-                if (!href) {
-                    return
-                }
-                try {
-                    await copyMarkdown(href)
-                    if (label) {
-                        label.textContent = btn.dataset.copied ?? 'Copied!'
-                        clearTimeout(restore)
-                        restore = setTimeout(() => {
-                            label.textContent = original
-                        }, 2000)
-                    }
-                } catch {
-                    // Network or clipboard unavailable.
-                }
-            })
-        })
-    }
+        try {
+            await copyMarkdown(button.dataset.mdHref!)
+        } catch {
+            // Network or clipboard unavailable.
+            return
+        }
 
-    initCopyPageButtons()
-    document.addEventListener('astro:page-load', initCopyPageButtons)
+        const label = button.querySelector('[data-copy-label]')!
+        label.textContent = button.dataset.copied!
+        clearTimeout(restore)
+        restore = setTimeout(() => {
+            label.textContent = button.dataset.copy!
+        }, RESET_MS)
+    })
 </script>

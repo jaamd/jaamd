@@ -46,7 +46,9 @@ test('no selector is left without the jaamd prefix', () => {
             return m[1]
         })
         .filter((name) => {
-            return !/^(jaamd|markdown-alert|octicon|astro-code|shiki|footnotes|data-footnote)/.test(name)
+            return !/^(jaamd|markdown-alert|octicon|astro-code|shiki|footnotes|data-footnote|sr-only|task-list-item)/.test(
+                name,
+            )
         })
     assert.deepEqual([...new Set(bare)], [])
 })

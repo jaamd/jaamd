@@ -17,12 +17,14 @@ export function validateDocsStructure(pages: DocsSource[], locale?: string): voi
         return locale ? `${locale}/${id}` : id
     }
 
-    const byId = pages.map((page) => {
-        return { page, id: inSection(page, page.path) }
-    })
-    for (const { page, id } of byId.toSorted((a, b) => {
-        return a.id < b.id ? -1 : a.id > b.id ? 1 : 0
-    })) {
+    const byId = pages
+        .map((page) => {
+            return { page, id: inSection(page, page.path) }
+        })
+        .toSorted((a, b) => {
+            return a.id.localeCompare(b.id)
+        })
+    for (const { page, id } of byId) {
         const parts = page.path.split('/')
         if (parts.length > 2) {
             issues.push(`${named(id)}: only one chapter directory is supported inside docs/`)

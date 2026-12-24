@@ -32,6 +32,27 @@
         }
     }
 
+    /* A `:::spoiler` block, spaced as the other boxes are. */
+    & div.jaamd-spoiler {
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
+        padding: 0.875rem 1.25rem;
+        border-radius: 0.5rem;
+
+        & > :last-child {
+            margin-bottom: 0;
+        }
+    }
+
+    /* A high contrast mode writes text in a colour of its own, which would show it. */
+    @media (forced-colors: active) and (scripting: enabled) {
+        & .jaamd-spoiler:not([data-revealed]) {
+            forced-color-adjust: none;
+            background-color: CanvasText;
+            color: CanvasText;
+        }
+    }
+
     /* Without the script nothing could reveal them: they stay readable. */
     @media (scripting: none) {
         & .jaamd-spoiler {

@@ -10,7 +10,7 @@ const RESOLVED_USER_CSS = '\0' + USER_CSS_ID
 const THEME_CSS_ID = 'virtual:jaamd/theme.css'
 const RESOLVED_THEME_CSS = '\0' + THEME_CSS_ID
 
-// Which way the palette travels between JAAD and JAAMD; always one of the two.
+// Which way the palette travels between the shell and JAAMD; always one of the two.
 const BRIDGE_CSS_ID = 'virtual:jaamd/bridge.css'
 
 const TAILWIND_CSS_ID = 'virtual:jaamd/tailwind.css'

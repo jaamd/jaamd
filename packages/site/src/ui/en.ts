@@ -26,6 +26,7 @@ export const ENGLISH_UI = {
     'search.all': 'All',
     'search.close': 'close',
     'search.empty': 'No results for',
+    'search.failed': 'Search is not available right now.',
     'search.label': 'Search documentation',
     'search.loading': 'Loading...',
     'search.navigate': 'navigate',

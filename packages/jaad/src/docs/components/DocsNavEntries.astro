@@ -15,34 +15,36 @@ const { entries, foldChapters = false } = Astro.props
 ---
 
 <ul class="docs-sidebar-list">
-    {entries.map((entry) =>
-        entry.type === 'page' ? (
-            <DocsNavLink item={entry.item} />
-        ) : (
+    {entries.map((entry) => {
+        if (entry.type === 'page') {
+            return <DocsNavLink item={entry.item} />
+        }
+
+        const title = slugToTitle(entry.chapter)
+        const pages = (
+            <ul class="docs-sidebar-list">
+                {entry.items.map((item) => (
+                    <DocsNavLink {item} />
+                ))}
+            </ul>
+        )
+        return (
             <li class="docs-sidebar-chapter">
                 {foldChapters ? (
                     <details class="docs-sidebar-group" data-group={entry.chapter} open={holdsCurrentPage(entry)}>
                         <summary class="docs-sidebar-chapter-title docs-sidebar-summary">
-                            {slugToTitle(entry.chapter)}
+                            {title}
                             <DocsNavChevron />
                         </summary>
-                        <ul class="docs-sidebar-list">
-                            {entry.items.map((item) => (
-                                <DocsNavLink {item} />
-                            ))}
-                        </ul>
+                        {pages}
                     </details>
                 ) : (
                     <>
-                        <p class="docs-sidebar-chapter-title">{slugToTitle(entry.chapter)}</p>
-                        <ul class="docs-sidebar-list">
-                            {entry.items.map((item) => (
-                                <DocsNavLink {item} />
-                            ))}
-                        </ul>
+                        <p class="docs-sidebar-chapter-title">{title}</p>
+                        {pages}
                     </>
                 )}
             </li>
-        ),
-    )}
+        )
+    })}
 </ul>

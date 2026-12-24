@@ -307,7 +307,7 @@ test('non-interactive requests are complete before files are written', () => {
         {
             name: 'missing option value',
             args: ['project', '--template'],
-            message: /--template needs a value/,
+            message: /'--template <value>' argument missing/,
             target: 'project',
         },
         {

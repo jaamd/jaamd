@@ -5,7 +5,6 @@
         line-height: 1.4;
         margin-top: 2rem;
         margin-bottom: 1rem;
-        position: relative;
         text-wrap: balance;
         /* Every level: a TOC links h3+ too. */
         scroll-margin-top: var(--jaamd-scroll-margin-top, 80px);
@@ -21,6 +20,11 @@
         &:first-child {
             margin-top: 0;
         }
+
+        /* In proportion to the heading, not to the text. */
+        & code {
+            font-size: 0.85em;
+        }
     }
 
     & .jaamd-heading-link {
@@ -29,7 +33,6 @@
         opacity: 0;
         transition: opacity 0.3s ease-in-out;
         text-decoration: none;
-        cursor: pointer;
         vertical-align: middle;
         margin-left: 0.5rem;
 
@@ -42,7 +45,8 @@
             flex-shrink: 0;
         }
 
-        @media (max-width: 600px) {
+        /* Nothing to hover with: always there, and larger to tap. */
+        @media (hover: none) {
             opacity: 1;
 
             & svg {

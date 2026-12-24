@@ -14,115 +14,42 @@ const active = alternates.find((entry) => {
 const t = ui(current)
 ---
 
-<site-locale-switcher class="site-locale-switcher">
-    <button
-        type="button"
-        data-trigger
-        aria-expanded="false"
-        aria-controls="site-locale-menu"
-        aria-label={t('locale.change')}
-        title={t('locale.change')}
-        class="site-icon-button site-locale-trigger"
-    >
-        {active?.locale.flag && <span aria-hidden="true">{active.locale.flag}</span>}
-        <span class="site-locale-code">{current}</span>
-        <svg class="site-locale-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-        </svg>
-    </button>
+<button
+    type="button"
+    popovertarget="site-locale-menu"
+    aria-label={t('locale.change')}
+    title={t('locale.change')}
+    class="site-icon-button site-locale-trigger"
+>
+    {active?.locale.flag && <span aria-hidden="true">{active.locale.flag}</span>}
+    <span class="site-locale-code">{current}</span>
+    <svg class="site-locale-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+    </svg>
+</button>
 
-    <div id="site-locale-menu" data-menu hidden class="site-menu site-locale-menu">
-        {alternates.map((entry) => (
-            <a
-                href={entry.href}
-                hreflang={entry.locale.tag}
-                lang={entry.locale.tag}
-                aria-current={entry.locale.code === current ? 'true' : undefined}
-                class="site-menu-item site-locale-item"
-            >
-                {entry.locale.flag && <span aria-hidden="true">{entry.locale.flag}</span>}
-                <span>{entry.locale.name}</span>
-            </a>
-        ))}
-    </div>
-</site-locale-switcher>
+<div id="site-locale-menu" popover class="site-menu site-locale-menu">
+    {alternates.map((entry) => (
+        <a
+            href={entry.href}
+            hreflang={entry.locale.tag}
+            lang={entry.locale.tag}
+            aria-current={entry.locale.code === current ? 'true' : undefined}
+            class="site-menu-item site-locale-item"
+        >
+            {entry.locale.flag && <span aria-hidden="true">{entry.locale.flag}</span>}
+            <span>{entry.locale.name}</span>
+        </a>
+    ))}
+</div>
 
 <script>
-    class SiteLocaleSwitcher extends HTMLElement {
-        #onDocumentPointerDown = (event: PointerEvent) => {
-            if (!this.contains(event.target as Node)) {
-                this.#close()
-            }
+    // The header outlives a navigation; the links to the translations of its page must not.
+    document.addEventListener('astro:before-swap', ({ newDocument }) => {
+        const menu = document.getElementById('site-locale-menu')
+        const incoming = newDocument.getElementById('site-locale-menu')
+        if (menu && incoming) {
+            menu.innerHTML = incoming.innerHTML
         }
-
-        #onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') {
-                this.#close()
-            }
-        }
-
-        /** The header persists across navigations; its links must not. */
-        #onBeforeSwap = (event: Event) => {
-            const incoming = (event as Event & { newDocument: Document }).newDocument
-            const next = incoming.querySelector('site-locale-switcher')
-            if (next) {
-                this.innerHTML = next.innerHTML
-            }
-        }
-
-        /** Delegated: #onBeforeSwap replaces the button this would bind to. */
-        #onClick = (event: MouseEvent) => {
-            const target = event.target as Element | null
-            if (!target?.closest('[data-trigger]')) {
-                return
-            }
-            if (this.#menu()?.hidden) {
-                this.#open()
-            } else {
-                this.#close()
-            }
-        }
-
-        connectedCallback() {
-            this.addEventListener('click', this.#onClick)
-            document.addEventListener('pointerdown', this.#onDocumentPointerDown)
-            document.addEventListener('keydown', this.#onKeyDown)
-            document.addEventListener('astro:before-swap', this.#onBeforeSwap)
-        }
-
-        disconnectedCallback() {
-            this.removeEventListener('click', this.#onClick)
-            document.removeEventListener('pointerdown', this.#onDocumentPointerDown)
-            document.removeEventListener('keydown', this.#onKeyDown)
-            document.removeEventListener('astro:before-swap', this.#onBeforeSwap)
-        }
-
-        #menu() {
-            return this.querySelector<HTMLElement>('[data-menu]')
-        }
-
-        #open() {
-            const menu = this.#menu()
-            if (menu) {
-                menu.hidden = false
-            }
-            this.querySelector('[data-trigger]')?.setAttribute('aria-expanded', 'true')
-        }
-
-        #close() {
-            const menu = this.#menu()
-            if (menu) {
-                menu.hidden = true
-            }
-            const trigger = this.querySelector<HTMLElement>('[data-trigger]')
-            trigger?.setAttribute('aria-expanded', 'false')
-            if (this.contains(document.activeElement)) {
-                trigger?.focus()
-            }
-        }
-    }
-
-    if (!customElements.get('site-locale-switcher')) {
-        customElements.define('site-locale-switcher', SiteLocaleSwitcher)
-    }
+    })
 </script>

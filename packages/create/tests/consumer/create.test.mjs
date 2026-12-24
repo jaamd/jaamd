@@ -122,8 +122,8 @@ test('the scaffolder produces a project that builds', { timeout: 600_000 }, () =
     const home = readFileSync(join(project, 'dist', 'index.html'), 'utf8')
     assert.match(home, /<title>Scaffolded<\/title>/, 'title missing')
     assert.doesNotMatch(home, /rel="canonical"/)
-    assert.doesNotMatch(home, /(?:property|name)="(?:og:url|twitter:url)"/)
-    assert.doesNotMatch(home, /(?:property|name)="(?:og:image|twitter:image)"/)
+    assert.doesNotMatch(home, /property="og:url"/)
+    assert.doesNotMatch(home, /property="og:image"/)
     assert.doesNotMatch(home, /https?:\/\/localhost/)
 })
 

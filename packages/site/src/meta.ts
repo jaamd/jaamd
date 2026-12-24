@@ -1,7 +1,3 @@
-/** The props of `Meta.astro`: what a page tells search engines, social previews and agents about itself:
- *  description, canonical, alternates, feeds, Open Graph and Twitter. Every
- *  page of the shell has it through `Head`; a layout of a project's own can
- *  put it in its `<head>` alone. */
 import type { Author } from './authors.ts'
 import type { SiteFeed } from './config.ts'
 import type { HreflangLink } from './locales.ts'
@@ -16,6 +12,7 @@ export interface SiteMetaProps {
     structuredData?: StructuredDataProps | undefined
 }
 
+/** The props of `Meta.astro`. */
 export interface MetaProps {
     title: string
     description: string

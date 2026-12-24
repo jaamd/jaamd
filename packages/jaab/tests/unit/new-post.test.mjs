@@ -58,7 +58,8 @@ test('without a title, or with two, it says how to call it', () => {
     assert.match(parseArgs(['new']).error, /^Usage: jaab new/)
     assert.match(parseArgs(['publish']).error, /^Usage: jaab new/)
     assert.match(parseArgs(['new', 'Hello', 'world']).error, /one title only: quote it, as jaab new "Hello world"/)
-    assert.match(parseArgs(['new', 'Hello', '--draft']).error, /unknown option --draft/)
+    assert.match(parseArgs(['new', 'Hello', '--draft']).error, /Unknown option '--draft'/)
+    assert.match(parseArgs(['new', 'Hello', '--blog-dir', '']).error, /--blog-dir needs a directory/)
 })
 
 test("a post is dated the author's day, not UTC's", (t) => {
@@ -96,7 +97,7 @@ test('a blog in several languages needs --lang', () => {
     assert.throws(() => {
         return newPost(parseArgs(['new', 'Hello', '--blog-dir', blogDir]), cwd, TODAY)
     }, /holds language directories only \(en, it\)\. Add --lang with the post's language\./)
-    assert.match(parseArgs(['new', 'Hello', '--lang']).error, /--lang needs a language code/)
+    assert.match(parseArgs(['new', 'Hello', '--lang']).error, /'--lang <value>' argument missing/)
     assert.match(parseArgs(['new', 'Hello', '--lang', 'italian']).error, /--lang needs a language code/)
     // Shaped like a code, but no language: a typo would make a directory the build refuses.
     assert.match(parseArgs(['new', 'Hello', '--lang', 'iy']).error, /--lang needs a language code/)

@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
+import { parseArgs as parse } from 'node:util'
 import { isHidden, languageDirectory } from '@jaamd/site/disk.mjs'
 import { isLocale } from '@jaamd/site/locale-codes.mjs'
 import { slug } from 'github-slugger'
@@ -10,42 +11,34 @@ const USAGE = `Usage: jaab new "Title of the post" [--dir] [--lang <code>] [--bl
   --lang <code>     the language directory of a blog in several, as it or en
   --blog-dir <dir>  where the posts are, ./blog by default: the config is not read`
 
+const OPTIONS = {
+    dir: { type: 'boolean', default: false },
+    lang: { type: 'string' },
+    'blog-dir': { type: 'string', default: 'blog' },
+}
+
 /** The arguments of `jaab`, or the message to print instead. */
 export function parseArgs(args) {
-    const [command, ...rest] = args
-    if (command !== 'new') {
-        return { error: USAGE }
+    let parsed
+    try {
+        parsed = parse({ args, options: OPTIONS, allowPositionals: true })
+    } catch (error) {
+        return { error: `${error.message}\n\n${USAGE}` }
     }
 
-    let title = null
-    let dir = false
-    let lang = null
-    let blogDir = 'blog'
-    for (let at = 0; at < rest.length; at++) {
-        const arg = rest[at]
-        if (arg === '--dir') {
-            dir = true
-        } else if (arg === '--lang') {
-            lang = rest[++at]
-            if (!lang || !isLocale(lang)) {
-                return { error: '--lang needs a language code, as it or pt-BR' }
-            }
-        } else if (arg === '--blog-dir') {
-            blogDir = rest[++at]
-            if (!blogDir) {
-                return { error: '--blog-dir needs a directory' }
-            }
-        } else if (arg.startsWith('--')) {
-            return { error: `unknown option ${arg}\n\n${USAGE}` }
-        } else if (title === null) {
-            title = arg
-        } else {
-            return { error: `one title only: quote it, as jaab new "${title} ${arg}"` }
-        }
-    }
-
-    if (!title || !slug(title)) {
+    const [command, title, ...others] = parsed.positionals
+    const { dir, lang = null, 'blog-dir': blogDir } = parsed.values
+    if (command !== 'new' || !title || !slug(title)) {
         return { error: USAGE }
+    }
+    if (others.length > 0) {
+        return { error: `one title only: quote it, as jaab new "${[title, ...others].join(' ')}"` }
+    }
+    if (lang !== null && !isLocale(lang)) {
+        return { error: '--lang needs a language code, as it or pt-BR' }
+    }
+    if (!blogDir) {
+        return { error: '--blog-dir needs a directory' }
     }
     return { title, dir, lang, blogDir }
 }

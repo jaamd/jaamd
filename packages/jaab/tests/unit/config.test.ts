@@ -1,3 +1,4 @@
+import type { ProjectPaths } from '@jaamd/site/paths.ts'
 import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -5,6 +6,11 @@ import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { siteOptionsOf } from '@jaamd/site/config.ts'
 import { parseConfig, resolveConfig } from '../../src/config.ts'
+
+/** A project with Astro's default directories below `root`. */
+function projectAt(root: string): ProjectPaths {
+    return { root, publicDir: join(root, 'public'), srcDir: join(root, 'src') }
+}
 
 test('a misspelt option is named, with the one meant', () => {
     assert.throws(() => {
@@ -33,7 +39,7 @@ test("the site's options leave the blog's out", () => {
 
 test('the feed carries the last 20 posts, unless told how many or none', () => {
     const feedOf = (feed?: boolean | { limit: number }) => {
-        return resolveConfig({ title: 'Blog', ...(feed === undefined ? {} : { feed }) }).blog.feed
+        return resolveConfig({ title: 'Blog', ...(feed === undefined ? {} : { feed }) }, projectAt('/')).blog.feed
     }
     assert.deepEqual(feedOf(), { limit: 20 })
     assert.deepEqual(feedOf({ limit: 5 }), { limit: 5 })
@@ -56,7 +62,7 @@ function withProject(files: string[], check: (root: string) => void): void {
 
 test('two language directories below blogDir make the blog localised', () => {
     withProject(['blog/en/hello.md', 'blog/it/ciao.md'], (root) => {
-        const config = resolveConfig({ title: 'Blog', lang: 'en' }, root)
+        const config = resolveConfig({ title: 'Blog', lang: 'en' }, projectAt(root))
         assert.deepEqual(
             config.locales.map((locale) => {
                 return locale.code
@@ -69,7 +75,7 @@ test('two language directories below blogDir make the blog localised', () => {
 
 test('a blog in one language keeps no languages, and its lang as written', () => {
     withProject(['blog/hello.md', 'blog/it/ciao.md'], (root) => {
-        const config = resolveConfig({ title: 'Blog', lang: 'pt-BR' }, root)
+        const config = resolveConfig({ title: 'Blog', lang: 'pt-BR' }, projectAt(root))
         assert.deepEqual(config.locales, [])
         assert.equal(config.defaultLocale, 'pt-BR')
     })
@@ -78,7 +84,7 @@ test('a blog in one language keeps no languages, and its lang as written', () =>
 test('once localised, an entry outside the language directories stops the build', () => {
     withProject(['blog/en/hello.md', 'blog/it/ciao.md', 'blog/index.md'], (root) => {
         assert.throws(() => {
-            return resolveConfig({ title: 'Blog', lang: 'en' }, root)
+            return resolveConfig({ title: 'Blog', lang: 'en' }, projectAt(root))
         }, /^Error: jaab: mixed blog tree\n {2}blog\/index\.md is not a locale, but en, it are\nMove every post, and the index\.md of the blog, under a language directory, or set locales: false\.$/)
     })
 })
@@ -86,14 +92,14 @@ test('once localised, an entry outside the language directories stops the build'
 test('locales: false keeps directories that look like languages as directories of posts', () => {
     withProject(['blog/it/kubernetes.md', 'blog/id/passkeys.md'], (root) => {
         assert.throws(() => {
-            return resolveConfig({ title: 'Blog', lang: 'en' }, root)
+            return resolveConfig({ title: 'Blog', lang: 'en' }, projectAt(root))
         }, /or set locales: false\.$/)
 
-        const config = resolveConfig({ title: 'Blog', lang: 'en', locales: false }, root)
+        const config = resolveConfig({ title: 'Blog', lang: 'en', locales: false }, projectAt(root))
         assert.deepEqual(config.locales, [])
     })
 })
 
 test('the blog directory is named without ./ or a trailing slash', () => {
-    assert.equal(resolveConfig({ title: 'Blog', blogDir: './posts/' }).blog.dir, 'posts')
+    assert.equal(resolveConfig({ title: 'Blog', blogDir: './posts/' }, projectAt('/')).blog.dir, 'posts')
 })

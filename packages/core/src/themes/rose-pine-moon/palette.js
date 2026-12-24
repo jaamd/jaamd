@@ -1,30 +1,8 @@
+import rosePine from '../rose-pine/palette.js'
+
 export default {
-    // Dawn, as in Rosé Pine.
-    light: {
-        recessed: '#f2e9e1',
-        base: '#faf4ed',
-        surface: '#fffaf3',
-        overlay: '#9893a5',
-        text: '#575279',
-        bright: '#575279',
-
-        primary: '#286983',
-        primaryLight: '#56949f',
-        accent: '#907aa9',
-
-        alert: {
-            note: '#56949f',
-            tip: '#286983',
-            important: '#907aa9',
-            warning: '#ea9d34',
-            caution: '#b4637a',
-        },
-
-        // Surface is lighter than base on Dawn: table borders take highlight-med to show.
-        overrides: {
-            'table-border': '#dfdad9',
-        },
-    },
+    // Dawn
+    light: rosePine.light,
 
     // Moon
     dark: {

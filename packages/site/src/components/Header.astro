@@ -53,3 +53,11 @@ const logoSrc = config.logo ? withDeploymentBase(config.logo, import.meta.env.BA
         </div>
     </div>
 </header>
+
+<script>
+    // The header outlives a navigation, and so would the menu whose link started it.
+    document.addEventListener('click', (event) => {
+        const link = (event.target as Element).closest('.site-menu a')
+        link?.closest<HTMLElement>('.site-menu')?.hidePopover()
+    })
+</script>

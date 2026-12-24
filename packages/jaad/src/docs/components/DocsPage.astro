@@ -4,6 +4,7 @@ import type { DocsPage, DocsTree } from '../model/tree.ts'
 import MarkdownContent from '@jaamd/astro/components'
 import Authors from '@jaamd/site/components/Authors.astro'
 import PageActions from '@jaamd/site/components/PageActions.astro'
+import PageNav from '@jaamd/site/components/PageNav.astro'
 import { fill } from '@jaamd/site/helpers.ts'
 import { editUrl } from '@jaamd/site/infer.ts'
 import { pageHeadings, pageReadingMinutes } from '@jaamd/site/rendered.ts'
@@ -16,7 +17,6 @@ import { SECTIONS, docsPageAuthors, docsUrls } from '../runtime.ts'
 import { docsMarkdownHref } from '../urls.ts'
 import Breadcrumbs from './Breadcrumbs.astro'
 import DocsMobileNav from './DocsMobileNav.astro'
-import DocsPageNav from './DocsPageNav.astro'
 
 interface Props {
     page: DocsPage<DocsSourceEntry>
@@ -49,9 +49,6 @@ const authors = docsPageAuthors(page.data)
 const readingTime = pageReadingMinutes(page.source.rendered)
 const minutes = config.docs.readingTime ? readingTime : null
 const navigation = buildDocsNavigation(tree, page.id, SECTIONS)
-// MarkdownContent.astro types only `as` and `class`, and passes the rest to its
-// element: a spread gets `id` past the type check.
-const contentAttrs = { id: 'content' }
 ---
 
 <DocsLayout {title} {page} {headings} {navigation} {authors} {readingTime}>
@@ -62,7 +59,7 @@ const contentAttrs = { id: 'content' }
 
     <Fragment slot="content">
         {(authors.length > 0 || minutes !== null) && (
-            <p class="docs-page-meta">
+            <p class="site-page-meta">
                 {authors.length > 0 && (
                     <span>
                         <Authors {authors} {language} />
@@ -72,7 +69,7 @@ const contentAttrs = { id: 'content' }
                 {minutes !== null && <span>{fill(t('page.minutes'), { minutes })}</span>}
             </p>
         )}
-        <MarkdownContent {...contentAttrs} class="docs-content">
+        <MarkdownContent id="content">
             <slot />
         </MarkdownContent>
 
@@ -86,10 +83,10 @@ const contentAttrs = { id: 'content' }
         )}
     </Fragment>
 
-    <DocsPageNav
+    <PageNav
         slot="page-navigation"
-        previousPage={navigation.previousPage}
-        nextPage={navigation.nextPage}
-        locale={page.locale}
+        label={t('nav.page')}
+        previous={navigation.previousPage}
+        next={navigation.nextPage}
     />
 </DocsLayout>

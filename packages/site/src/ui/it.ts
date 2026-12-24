@@ -27,6 +27,7 @@ export const ITALIAN_UI = {
     'search.all': 'Tutte',
     'search.close': 'chiudi',
     'search.empty': 'Nessun risultato per',
+    'search.failed': 'La ricerca non è disponibile al momento.',
     'search.label': 'Cerca nella documentazione',
     'search.loading': 'Caricamento…',
     'search.navigate': 'naviga',

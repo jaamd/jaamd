@@ -1,3 +1,4 @@
+import type { ProjectPaths } from '@jaamd/site/paths.ts'
 import { resolve } from 'node:path'
 import { ASTRO_OPTIONS, fontVariables, type AstroOptions } from '@jaamd/site/astro-config.ts'
 import { assertDefaultAuthor } from '@jaamd/site/authors.ts'
@@ -6,7 +7,6 @@ import { inferRepo, resolveEditBase } from '@jaamd/site/infer.ts'
 import { localesOption, resolveLocaleTree } from '@jaamd/site/locale-tree.ts'
 import { defaultLocaleOf, describeLocale } from '@jaamd/site/locales.ts'
 import { parseOptions } from '@jaamd/site/options.ts'
-import { toProjectPaths, type ProjectPaths } from '@jaamd/site/paths.ts'
 import { normaliseBasePath } from '@jaamd/site/urls.ts'
 import { z } from 'astro/zod'
 
@@ -88,13 +88,8 @@ function trimDir(dir: string): string {
     return dir.replace(/^\.\//, '').replace(/\/+$/, '')
 }
 
-/** The config with what the project tells: repository, languages and public
- *  assets. `project` is a root, or the directories Astro resolved. */
-export function resolveConfig(
-    options: JaabUserConfig,
-    project: ProjectPaths | string = process.cwd(),
-): JaabResolvedConfig {
-    const paths = toProjectPaths(project)
+/** The config with what the project tells: repository, languages and public assets. */
+export function resolveConfig(options: JaabUserConfig, paths: ProjectPaths): JaabResolvedConfig {
     const config = parseConfig(options)
     const repo = inferRepo(paths.root)
     const siteOptions = siteOptionsOf(config)

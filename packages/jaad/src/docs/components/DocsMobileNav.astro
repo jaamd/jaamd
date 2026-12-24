@@ -79,20 +79,11 @@ const path = trail()
 
 <script>
     // A chosen entry closes its menu, so the page it opens is not covered.
-    function closeOnChoice(): void {
-        for (const menu of document.querySelectorAll<HTMLDetailsElement>('.docs-mobile-menu')) {
-            if (menu.dataset.navInit) {
-                continue
-            }
-            menu.dataset.navInit = '1'
-            menu.addEventListener('click', (event) => {
-                if ((event.target as Element).closest('a')) {
-                    menu.open = false
-                }
-            })
+    document.addEventListener('click', (event) => {
+        const link = (event.target as Element).closest('.docs-mobile-menu a')
+        const menu = link?.closest('details')
+        if (menu) {
+            menu.open = false
         }
-    }
-
-    closeOnChoice()
-    document.addEventListener('astro:page-load', closeOnChoice)
+    })
 </script>

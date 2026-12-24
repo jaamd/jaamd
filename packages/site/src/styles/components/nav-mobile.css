@@ -1,9 +1,9 @@
 @layer components {
     .site-nav-mobile {
-        @apply relative md:hidden;
+        @apply md:hidden;
     }
-    .site-nav-mobile [aria-expanded='true'] [data-icon-open],
-    .site-nav-mobile [aria-expanded='false'] [data-icon-close] {
+    .site-nav-mobile:has(:popover-open) [data-icon-open],
+    .site-nav-mobile:not(:has(:popover-open)) [data-icon-close] {
         @apply hidden;
     }
     .site-nav-mobile-links {

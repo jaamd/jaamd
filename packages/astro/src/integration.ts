@@ -69,8 +69,6 @@ export default function jaamd(options: JaamdOptions = {}): AstroIntegration {
                 }
 
                 updateConfig({
-                    // Ships TypeScript and an Astro component, compiled by Vite.
-                    vite: { ssr: { noExternal: ['@jaamd/astro'] } },
                     markdown: { shikiConfig },
                 })
 

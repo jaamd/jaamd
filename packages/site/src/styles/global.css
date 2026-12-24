@@ -22,7 +22,7 @@
     --color-border: color-mix(in oklab, var(--color-foreground) 17%, var(--color-background));
     --color-border-dark: color-mix(in oklab, var(--color-foreground) 25%, var(--color-background));
 
-    --color-foreground-muted: color-mix(in oklab, var(--color-foreground) 55%, var(--color-background));
+    --color-foreground-muted: color-mix(in oklab, var(--color-foreground) 69%, var(--color-background));
     --color-foreground-secondary: color-mix(in oklab, var(--color-foreground) 72%, var(--color-background));
 
     --color-primary-dark: var(--color-foreground-bright);
@@ -31,7 +31,7 @@
     /* Fonts */
     --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-serif: var(--font-merriweather), Georgia, serif;
-    --font-mono: 'SF Mono', SF Mono, Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+    --font-mono: 'SF Mono', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
 
     /* Layout */
     --site-content-width: 56rem;
@@ -48,8 +48,6 @@
         background-color: var(--color-background);
         color: var(--color-foreground);
         font-family: var(--font-sans);
-        /* The reader's own size, 16px unless they changed it. */
-        font-size: 100%;
         scroll-behavior: smooth;
         scrollbar-gutter: stable;
     }
@@ -117,7 +115,7 @@ html.dark {
     --color-border: color-mix(in oklab, var(--color-foreground) 22%, var(--color-background));
     --color-border-dark: color-mix(in oklab, var(--color-foreground) 36%, var(--color-background));
 
-    --color-foreground-muted: color-mix(in oklab, var(--color-foreground) 57%, var(--color-background));
+    --color-foreground-muted: color-mix(in oklab, var(--color-foreground) 68%, var(--color-background));
     --color-foreground-secondary: color-mix(in oklab, var(--color-foreground) 71%, var(--color-background));
 
     --color-primary-light: color-mix(in oklab, var(--color-primary) 71%, var(--color-background));
@@ -126,10 +124,6 @@ html.dark {
 /* Reduced motion */
 
 @media (prefers-reduced-motion: reduce) {
-    html {
-        scroll-behavior: auto;
-    }
-
     *,
     *::before,
     *::after {

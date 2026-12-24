@@ -1,10 +1,10 @@
+import type { ProjectPaths } from '@jaamd/site/paths.ts'
 import { ASTRO_OPTIONS, fontVariables, type AstroOptions } from '@jaamd/site/astro-config.ts'
 import { assertDefaultAuthor } from '@jaamd/site/authors.ts'
 import { resolveSiteConfig, siteConfigShape, siteOptionsOf, type SiteResolvedConfig } from '@jaamd/site/config.ts'
 import { inferRepo } from '@jaamd/site/infer.ts'
 import { defaultLocaleOf, describeLocale } from '@jaamd/site/locales.ts'
 import { parseOptions } from '@jaamd/site/options.ts'
-import { toProjectPaths, type ProjectPaths } from '@jaamd/site/paths.ts'
 import { z } from 'astro/zod'
 import { docsConfigShape, resolveDocsConfig, type DocsResolvedConfig } from './docs/config.ts'
 
@@ -27,13 +27,8 @@ export function parseConfig(options: JaadUserConfig): JaadConfig {
     return config
 }
 
-/** The config with what the project tells: repository, locales, public assets.
- *  `project` is a root, or the directories Astro resolved. */
-export function resolveConfig(
-    options: JaadUserConfig,
-    project: ProjectPaths | string = process.cwd(),
-): JaadResolvedConfig {
-    const paths = toProjectPaths(project)
+/** The config with what the project tells: repository, locales, public assets. */
+export function resolveConfig(options: JaadUserConfig, paths: ProjectPaths): JaadResolvedConfig {
     const config = parseConfig(options)
     const repo = inferRepo(paths.root)
     const { docs, locales } = resolveDocsConfig(config, config.lang, options.docsDir !== undefined, repo, paths.root)

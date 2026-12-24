@@ -11,13 +11,6 @@
         line-height: var(--jaamd-line-height);
     }
 
-    & pre > code {
-        display: block;
-        overflow-x: auto;
-        padding-right: 3rem;
-        mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent 100%);
-    }
-
     & pre > .jaamd-copy-btn {
         position: absolute;
         top: 0.5rem;
@@ -36,7 +29,6 @@
         align-items: center;
         justify-content: center;
         opacity: 0.85;
-        pointer-events: auto;
 
         &:hover {
             background-color: var(--jaamd-copy-btn-hover-bg);
@@ -62,20 +54,19 @@
         opacity: 1;
     }
 
+    /* Long lines fade out under the copy button; the padding clears their end. */
     & pre code {
+        display: block;
+        overflow-x: auto;
+        mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent 100%);
         background-color: transparent;
         border: none;
-        padding: 0;
+        padding: 0 3rem 0 0;
         color: var(--jaamd-pre-fg);
         font-size: var(--jaamd-font-size-code-block, calc(var(--jaamd-font-size) * 0.85));
         white-space: pre;
         word-break: normal;
         overflow-wrap: normal;
         line-height: var(--jaamd-line-height);
-    }
-
-    & :is(pre.shiki, pre.astro-code) code {
-        display: block;
-        font-family: var(--jaamd-font-mono);
     }
 }
