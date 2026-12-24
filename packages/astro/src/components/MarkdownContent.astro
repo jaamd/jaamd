@@ -1,21 +1,16 @@
 ---
-import type { HTMLTag } from 'astro/types'
+import type { HTMLTag, Polymorphic } from 'astro/types'
 import '../../dist/default.css'
 import '../../dist/styles.css'
 
-/**
- * Kept deliberately non-generic: Astro's parser reads `<Tag extends HTMLTag>` as
- * an HTML tag. The real generic type lives in MarkdownContent.astro.d.ts.
- */
-type Props = {
-    as?: HTMLTag
-    class?: string
-}
+type Props<Tag extends HTMLTag> = Polymorphic<{
+    /** The element to render as: a div by default. */
+    as: Tag
+}>
 
 const { as: Tag = 'div', class: extraClass, ...attrs } = Astro.props
-const className = extraClass ? `jaamd-content ${extraClass}` : 'jaamd-content'
 ---
 
-<Tag class={className} {...attrs}>
+<Tag class:list={['jaamd-content', extraClass]} {...attrs}>
     <slot />
 </Tag>
