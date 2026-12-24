@@ -229,7 +229,7 @@ export function codeTabsHtml(group: string, labels: string[]) {
         .map((label, i) => {
             const selected = i === 0
             return (
-                `<button class="${CLASS.codeTabButton}" id="${tabId(i)}" data-tab-index="${i}" role="tab" ` +
+                `<button type="button" class="${CLASS.codeTabButton}" id="${tabId(i)}" data-tab-index="${i}" role="tab" ` +
                 `aria-selected="${selected}" aria-controls="${panelId(i)}" ` +
                 // Roving tabindex: only the selected tab is in the tab order.
                 `tabindex="${selected ? 0 : -1}">${escapeHtml(label)}</button>`
