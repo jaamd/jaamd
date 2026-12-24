@@ -1,5 +1,6 @@
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { parseArgs as parse } from 'node:util'
 import { TEMPLATES } from './templates.mjs'
 
 // Where the help's descriptions start, under the options'.
@@ -41,28 +42,6 @@ export function fail(message) {
     throw new Error(message)
 }
 
-function takeValue(argv, index, option) {
-    const value = argv[index + 1]
-    if (!value || value.startsWith('-')) {
-        fail(`${option} needs a value.`)
-    }
-    return value
-}
-
-const VALUE_OPTIONS = ['--template', '--title']
-
-/** `--title=Docs` as `--title Docs`, the one form the options are read in. */
-function splitInlineValues(argv) {
-    return argv.flatMap((arg) => {
-        const equals = arg.indexOf('=')
-        const option = arg.slice(0, equals)
-        if (equals === -1 || !VALUE_OPTIONS.includes(option)) {
-            return [arg]
-        }
-        return [option, arg.slice(equals + 1)]
-    })
-}
-
 /** A prompt answer reaches no shell, so `~` is expanded here. */
 function expandHome(dir) {
     if (dir === '~') {
@@ -87,59 +66,46 @@ export function normaliseDir(args) {
     return args
 }
 
-export function parseArgs(rawArgv) {
-    const argv = splitInlineValues(rawArgv)
-    const args = {
-        here: false,
-        install: null,
-        template: null,
-        title: null,
-        dir: null,
-        help: false,
-    }
+const OPTIONS = {
+    here: { type: 'boolean', default: false },
+    template: { type: 'string' },
+    title: { type: 'string' },
+    install: { type: 'boolean' },
+    'no-install': { type: 'boolean' },
+    help: { type: 'boolean', short: 'h', default: false },
+}
 
-    for (let i = 0; i < argv.length; i++) {
-        const arg = argv[i]
-        // What npm leaves behind when it hands the options on.
-        if (arg === '--') {
-            continue
-        }
-        if (arg === '--here') {
-            args.here = true
-        } else if (arg === '--template') {
-            args.template = takeValue(argv, i++, arg)
-        } else if (arg === '--title') {
-            args.title = takeValue(argv, i++, arg)
-        } else if (arg === '--install') {
-            if (args.install === false) {
-                fail('--install and --no-install cannot be used together.')
-            }
-            args.install = true
-        } else if (arg === '--no-install') {
-            if (args.install === true) {
-                fail('--install and --no-install cannot be used together.')
-            }
-            args.install = false
-        } else if (arg === '-h' || arg === '--help') {
-            args.help = true
-        } else if (arg.startsWith('-')) {
-            fail(`unknown option ${arg}.`)
-        } else if (args.dir) {
-            fail('only one directory can be provided.')
-        } else {
-            args.dir = arg
-        }
+/** Whether to install dependencies, null when no option says so. */
+function installChoice(values) {
+    if (values.install && values['no-install']) {
+        fail('--install and --no-install cannot be used together.')
     }
+    if (values.install) {
+        return true
+    }
+    return values['no-install'] ? false : null
+}
 
-    if (args.here && args.dir) {
+export function parseArgs(argv) {
+    // npm can leave its own `--` among the options it hands on.
+    const args = argv.filter((arg) => {
+        return arg !== '--'
+    })
+    const { values, positionals } = parse({ args, options: OPTIONS, allowPositionals: true })
+    const { here, template = null, title = null, help } = values
+    const [dir = null, ...others] = positionals
+
+    if (others.length > 0) {
+        fail('only one directory can be provided.')
+    }
+    if (here && dir) {
         fail('--here cannot be used together with a directory.')
     }
-    normaliseDir(args)
-    if (args.template && !Object.hasOwn(TEMPLATES, args.template)) {
-        fail(`unknown template ${args.template}; available: ${Object.keys(TEMPLATES).join(', ')}.`)
+    if (template !== null && !Object.hasOwn(TEMPLATES, template)) {
+        fail(`unknown template ${template}; available: ${Object.keys(TEMPLATES).join(', ')}.`)
     }
 
-    return args
+    return normaliseDir({ here, dir, template, title, install: installChoice(values), help })
 }
 
 /** Quotes a path for the commands we print. */

@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
+import { parseArgs as parse } from 'node:util'
 import { isHidden, languageDirectory } from '@jaamd/site/disk.mjs'
 import { isLocale } from '@jaamd/site/locale-codes.mjs'
 import { slug } from 'github-slugger'
@@ -13,48 +14,40 @@ const USAGE = `Usage: jaad new "Title of the page" [--chapter <name>] [--lang <c
 /** An order prefix and the name after it: `02-guides`. */
 const NUMBERED = /^(\d+)-(.+)$/
 
+const OPTIONS = {
+    chapter: { type: 'string' },
+    lang: { type: 'string' },
+    'docs-dir': { type: 'string', default: 'docs' },
+}
+
 /** The arguments of `jaad`, or the message to print instead. */
 export function parseArgs(args) {
-    const [command, ...rest] = args
-    if (command !== 'new') {
-        return { error: USAGE }
+    let parsed
+    try {
+        parsed = parse({ args, options: OPTIONS, allowPositionals: true })
+    } catch (error) {
+        return { error: `${error.message}\n\n${USAGE}` }
     }
 
-    let title = null
-    let chapter = null
-    let lang = null
-    let docsDir = 'docs'
-    for (let at = 0; at < rest.length; at++) {
-        const arg = rest[at]
-        if (arg === '--chapter') {
-            chapter = rest[++at]
-            if (!chapter || !slug(chapter)) {
-                return { error: '--chapter needs a name, as guides' }
-            }
-            if (chapter.includes('/')) {
-                return { error: '--chapter takes one name: chapters do not nest' }
-            }
-        } else if (arg === '--lang') {
-            lang = rest[++at]
-            if (!lang || !isLocale(lang)) {
-                return { error: '--lang needs a language code, as it or pt-BR' }
-            }
-        } else if (arg === '--docs-dir') {
-            docsDir = rest[++at]
-            if (!docsDir) {
-                return { error: '--docs-dir needs a directory' }
-            }
-        } else if (arg.startsWith('--')) {
-            return { error: `unknown option ${arg}\n\n${USAGE}` }
-        } else if (title === null) {
-            title = arg
-        } else {
-            return { error: `one title only: quote it, as jaad new "${title} ${arg}"` }
-        }
-    }
-
-    if (!title || !slug(title)) {
+    const [command, title, ...others] = parsed.positionals
+    const { chapter = null, lang = null, 'docs-dir': docsDir } = parsed.values
+    if (command !== 'new' || !title || !slug(title)) {
         return { error: USAGE }
+    }
+    if (others.length > 0) {
+        return { error: `one title only: quote it, as jaad new "${[title, ...others].join(' ')}"` }
+    }
+    if (chapter !== null && !slug(chapter)) {
+        return { error: '--chapter needs a name, as guides' }
+    }
+    if (chapter?.includes('/')) {
+        return { error: '--chapter takes one name: chapters do not nest' }
+    }
+    if (lang !== null && !isLocale(lang)) {
+        return { error: '--lang needs a language code, as it or pt-BR' }
+    }
+    if (!docsDir) {
+        return { error: '--docs-dir needs a directory' }
     }
     return { title, chapter, lang, docsDir }
 }
