@@ -13,14 +13,12 @@ const { title, description, locale, alternates, posts, page, pages, newerHref, o
 
 // The shell writes the whole title and description from the page's own.
 const { title: _title, description: _description, ...head } = meta.head
-// Passed through to the element; the component's props name only `as` and `class`.
-const contentAttrs = { id: 'content' }
 ---
 
 <Layout {title} {description} {locale} {alternates} {head} bare footer={false}>
     <div class="blog-container">
         <div class="blog-main">
-            <MarkdownContent {...contentAttrs} class="blog-content">
+            <MarkdownContent id="content">
                 {!ownHeading && <h1>{heading}</h1>}
                 <slot />
             </MarkdownContent>

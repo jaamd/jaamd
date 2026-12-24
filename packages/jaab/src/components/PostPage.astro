@@ -4,6 +4,7 @@ import MarkdownContent from '@jaamd/astro/components'
 import Authors from '@jaamd/site/components/Authors.astro'
 import Footer from '@jaamd/site/components/Footer.astro'
 import PageActions from '@jaamd/site/components/PageActions.astro'
+import PageNav from '@jaamd/site/components/PageNav.astro'
 import StructuredData from '@jaamd/site/components/StructuredData.astro'
 import TableOfContents from '@jaamd/site/components/TableOfContents.astro'
 import { fill } from '@jaamd/site/helpers.ts'
@@ -11,7 +12,6 @@ import { languageOf, ui } from '@jaamd/site/runtime.ts'
 import config from 'virtual:jaab/config'
 import Layout from '../layouts/Blog.astro'
 import { formatPostDay } from '../model/posts.ts'
-import PostNav from './PostNav.astro'
 
 type Props = BlogPostProps
 
@@ -21,8 +21,6 @@ const language = languageOf(locale)
 
 // The shell writes the whole title and description from the page's own.
 const { title: _title, description: _description, ...head } = meta.head
-// Passed through to the element; the component's props name only `as` and `class`.
-const contentAttrs = { id: 'content' }
 ---
 
 <Layout
@@ -39,7 +37,7 @@ const contentAttrs = { id: 'content' }
     <div class="blog-container blog-post-layout">
         <div class="blog-main">
             <article>
-                <p class="blog-post-meta">
+                <p class="site-page-meta">
                     <a href={indexHref}>{t('blog.label')}</a>
                     <span aria-hidden="true">·</span>
                     <time datetime={post.day}>{formatPostDay(post.day, language)}</time>
@@ -59,7 +57,7 @@ const contentAttrs = { id: 'content' }
                     )}
                 </p>
 
-                <MarkdownContent {...contentAttrs} class="blog-content">
+                <MarkdownContent id="content">
                     {!ownHeading && <h1>{post.title}</h1>}
                     <slot />
                 </MarkdownContent>
@@ -72,7 +70,7 @@ const contentAttrs = { id: 'content' }
                 )}
             </article>
 
-            <PostNav {post} />
+            <PageNav label={t('blog.posts')} previous={post.older} next={post.newer} />
         </div>
 
         <aside class="blog-aside site-sidebar">

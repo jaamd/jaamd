@@ -10,3 +10,5 @@
 @import './components/search.css';
 @import './components/toc.css';
 @import './components/page-actions.css';
+@import './components/page-meta.css';
+@import './components/page-nav.css';

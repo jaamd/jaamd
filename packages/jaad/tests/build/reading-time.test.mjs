@@ -29,11 +29,11 @@ describe('with readingTime', () => {
     test('the minutes follow the authors above the title', () => {
         assert.match(
             site.read('index.html'),
-            /<p class="docs-page-meta"><span>Ada Lovelace<\/span><span aria-hidden="true">·<\/span><span>3 min read<\/span><\/p>/,
+            /<p class="site-page-meta"><span>Ada Lovelace<\/span><span aria-hidden="true">·<\/span><span>3 min read<\/span><\/p>/,
         )
     })
 
     test('a page without authors shows the minutes alone', () => {
-        assert.match(site.read('short/index.html'), /<p class="docs-page-meta"><span>1 min read<\/span><\/p>/)
+        assert.match(site.read('short/index.html'), /<p class="site-page-meta"><span>1 min read<\/span><\/p>/)
     })
 })
