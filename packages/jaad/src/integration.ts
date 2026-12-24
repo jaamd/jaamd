@@ -1,8 +1,8 @@
 import type { JaadUserConfig } from './config.ts'
 import type { SiteIntegration } from '@jaamd/site/integration.ts'
 import type { AstroIntegration } from 'astro'
-import { fileURLToPath } from 'node:url'
 import { siteCoordinator, siteMember } from '@jaamd/site/integration.ts'
+import { projectPaths } from '@jaamd/site/paths.ts'
 import { pageUrlsEndWithSlash } from '@jaamd/site/urls.ts'
 import { serialisedModule } from '@jaamd/site/virtual.ts'
 import { resolveConfig } from './config.ts'
@@ -20,13 +20,8 @@ export function createJaadIntegration(options: JaadUserConfig, site: SiteIntegra
         hooks: {
             'astro:config:setup': (params) => {
                 const { config: astroConfig, updateConfig, logger } = params
-                const paths = {
-                    root: fileURLToPath(astroConfig.root),
-                    publicDir: fileURLToPath(astroConfig.publicDir),
-                    srcDir: fileURLToPath(astroConfig.srcDir),
-                }
 
-                const resolved = resolveConfig(options, paths)
+                const resolved = resolveConfig(options, projectPaths(astroConfig))
                 const config = {
                     ...resolved,
                     docs: { ...resolved.docs, trailingSlash: pageUrlsEndWithSlash(astroConfig) },

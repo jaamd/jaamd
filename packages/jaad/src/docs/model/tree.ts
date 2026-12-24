@@ -32,8 +32,7 @@ export interface DocsPage<S extends DocsSource = DocsSource> {
     data: S['data']
     /** The named url below the docs mount: its section, then its clean path. */
     slug: string
-    /** Where it is served: empty for the opening page, the section for the first
-     *  page of a later one, `slug` otherwise. */
+    /** Where it is served: see `canonicalSlug`. */
     canonical: string
     /** The other slugs it answers to, each redirecting to `canonical`. */
     aliases: string[]
@@ -124,6 +123,18 @@ function sortSources<S extends DocsSource>(sources: S[], sections: string[]): S[
         })
 }
 
+/** The url of a page, below the docs mount: empty for the opening page, the
+ *  section for the first page of a later one, its slug otherwise. */
+function canonicalSlug(source: DocsSource, previous: DocsSource | undefined): string {
+    if (previous === undefined) {
+        return ''
+    }
+    if (source.section && source.section !== previous.section) {
+        return source.section
+    }
+    return namedSlug(source.path, source.section)
+}
+
 /** Resolves every page of one locale once. */
 export function buildDocsTree<S extends DocsSource>(sources: S[], options: DocsTreeOptions): DocsTree<S> {
     const sorted = sortSources(sources, options.sections ?? [])
@@ -131,8 +142,7 @@ export function buildDocsTree<S extends DocsSource>(sources: S[], options: DocsT
     const pages = sorted.map((source, index): DocsPage<S> => {
         const parsed = parseDocPath(source.path)
         const slug = namedSlug(source.path, source.section)
-        const canonical =
-            index === 0 ? '' : source.section && sorted[index - 1]?.section !== source.section ? source.section : slug
+        const canonical = canonicalSlug(source, sorted[index - 1])
         const title = source.data.title ?? renderedTitle(source.rendered) ?? slugToTitle(parsed.slug)
 
         return {

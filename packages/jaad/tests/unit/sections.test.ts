@@ -12,6 +12,7 @@ import { collectionIdFor } from '../../src/docs/model/ids.ts'
 import { buildDocsTree } from '../../src/docs/model/tree.ts'
 import { validateDocsStructure } from '../../src/docs/model/validate.ts'
 import { buildDocsNavigation, holdsCurrentPage } from '../../src/docs/navigation.ts'
+import { projectAt } from '../project.ts'
 
 /** Pages as the collection hands them over, section attached. */
 const inSections = (...ids: string[]): DocsSource[] => {
@@ -224,7 +225,7 @@ test('previous and next run across the sections', () => {
 test('a section keeps its directory, and takes its label from the key', () => {
     const config = resolveConfig(
         { title: 'T', sections: { guide: { dir: './guide', label: 'The Guide' }, api: { dir: '../shared/api' } } },
-        tmpdir(),
+        projectAt(tmpdir()),
     )
     assert.deepEqual(
         config.docs.sections.map(({ key, label, dir }) => {
@@ -241,18 +242,21 @@ test('a section inside another is refused', () => {
     assert.throws(() => {
         return resolveConfig(
             { title: 'T', sections: { docs: { dir: './docs' }, api: { dir: './docs/api' } } },
-            tmpdir(),
+            projectAt(tmpdir()),
         )
     }, /api: docs\/api is, or is inside, another/)
 })
 
 test('docsDir is read alongside sections only when set, and cannot hold one', () => {
     const sections = { guide: { dir: './guide' } }
-    assert.equal(resolveConfig({ title: 'T', sections }, tmpdir()).docs.dirInUse, false)
-    assert.equal(resolveConfig({ title: 'T', sections, docsDir: './intro' }, tmpdir()).docs.dirInUse, true)
-    assert.equal(resolveConfig({ title: 'T' }, tmpdir()).docs.dirInUse, true)
+    assert.equal(resolveConfig({ title: 'T', sections }, projectAt(tmpdir())).docs.dirInUse, false)
+    assert.equal(resolveConfig({ title: 'T', sections, docsDir: './intro' }, projectAt(tmpdir())).docs.dirInUse, true)
+    assert.equal(resolveConfig({ title: 'T' }, projectAt(tmpdir())).docs.dirInUse, true)
     assert.throws(() => {
-        return resolveConfig({ title: 'T', docsDir: './docs', sections: { api: { dir: './docs/api' } } }, tmpdir())
+        return resolveConfig(
+            { title: 'T', docsDir: './docs', sections: { api: { dir: './docs/api' } } },
+            projectAt(tmpdir()),
+        )
     }, /api: docs\/api is, or is inside, another/)
 })
 
@@ -261,7 +265,10 @@ test('a section cannot have the name of a language of the docs', () => {
         { 'guide/en/01-a.md': '# A', 'guide/it/01-a.md': '# A', 'it/en/01-b.md': '# B', 'it/it/01-b.md': '# B' },
         (root) => {
             assert.throws(() => {
-                return resolveConfig({ title: 'T', sections: { guide: { dir: './guide' }, it: { dir: './it' } } }, root)
+                return resolveConfig(
+                    { title: 'T', sections: { guide: { dir: './guide' }, it: { dir: './it' } } },
+                    projectAt(root),
+                )
             }, /section "it" has the name of a language/)
         },
     )
@@ -269,14 +276,17 @@ test('a section cannot have the name of a language of the docs', () => {
 
 test('a section key is a url segment', () => {
     assert.throws(() => {
-        return resolveConfig({ title: 'T', sections: { 'My Guide': { dir: './guide' } } }, tmpdir())
+        return resolveConfig({ title: 'T', sections: { 'My Guide': { dir: './guide' } } }, projectAt(tmpdir()))
     }, /section key/)
 })
 
 test('sections have to agree on their languages', () => {
     withTree({ 'guide/en/01-a.md': '# A', 'guide/it/01-a.md': '# A', 'api/01-b.md': '# B' }, (root) => {
         assert.throws(() => {
-            return resolveConfig({ title: 'T', sections: { guide: { dir: './guide' }, api: { dir: './api' } } }, root)
+            return resolveConfig(
+                { title: 'T', sections: { guide: { dir: './guide' }, api: { dir: './api' } } },
+                projectAt(root),
+            )
         }, /sections disagree on their languages/)
     })
 })
@@ -286,7 +296,7 @@ test("a mixed section names its stray by the section's own directory", () => {
         { 'content/guide/en/01-a.md': '# A', 'content/guide/it/01-a.md': '# A', 'content/guide/notes.md': '# N' },
         (root) => {
             assert.throws(() => {
-                return resolveConfig({ title: 'T', sections: { guide: { dir: './content/guide' } } }, root)
+                return resolveConfig({ title: 'T', sections: { guide: { dir: './content/guide' } } }, projectAt(root))
             }, /content\/guide\/notes\.md is not a locale, but en, it are/)
         },
     )

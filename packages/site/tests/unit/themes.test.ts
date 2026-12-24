@@ -10,6 +10,9 @@ import { PRESETS } from '../../src/themes.ts'
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), '../../src')
 
+/** A project with no stylesheet of its own. */
+const PROJECT = { root: '/', publicDir: '/public', srcDir: '/src' }
+
 /** Only the theme matters to the stylesheets and to Shiki. */
 const withTheme = (theme: SiteConfig['theme']) => {
     return { theme } as SiteConfig
@@ -20,14 +23,14 @@ test('every preset resolves to a stylesheet JAAMD actually ships', () => {
         if (PRESETS[name].theme === null) {
             continue
         }
-        const { theme } = resolveStylesheets(withTheme(name), '/')
+        const { theme } = resolveStylesheets(withTheme(name), PROJECT)
         assert.ok(theme && existsSync(theme), `${name} points at ${String(theme)}`)
     }
 })
 
 test('a preset flips the bridge, so the palette travels from JAAMD', () => {
-    const withPreset = resolveStylesheets(withTheme('dracula'), '/')
-    const without = resolveStylesheets(withTheme('default'), '/')
+    const withPreset = resolveStylesheets(withTheme('dracula'), PROJECT)
+    const without = resolveStylesheets(withTheme('default'), PROJECT)
 
     assert.match(withPreset.bridge, /jaamd-reverse\.css$/)
     assert.match(without.bridge, /jaamd-forward\.css$/)

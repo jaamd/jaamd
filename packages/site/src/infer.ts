@@ -66,7 +66,7 @@ function ciBranch(env: NodeJS.ProcessEnv): string | null {
 }
 
 /** Returns null outside a repository, in a tarball, or without an origin. */
-export function inferRepo(cwd: string = process.cwd(), env: NodeJS.ProcessEnv = process.env): RepoInfo | null {
+export function inferRepo(cwd: string, env: NodeJS.ProcessEnv = process.env): RepoInfo | null {
     const remote = git(['remote', 'get-url', 'origin'], cwd)
     if (!remote) {
         return null
@@ -162,7 +162,8 @@ export function editUrl(base: string, filePath: string): string {
     return base.includes(':path') ? base.replace(':path', filePath) : base.replace(/\/?$/, '/') + filePath
 }
 
-export function inferDescription(cwd: string = process.cwd()): string | null {
+/** The description in the project's `package.json`, if any. */
+export function inferDescription(cwd: string): string | null {
     try {
         const pkg = JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8')) as {
             description?: unknown

@@ -1,4 +1,4 @@
-/* Opt-in (`tailwind: true`): site utilities read JAAD's tokens. No values, no preflight. */
+/* Opt-in (`tailwind: true`): site utilities read the shell's tokens. No values, no preflight. */
 @import 'tailwindcss/theme.css' layer(theme) theme(reference);
 @import 'tailwindcss/utilities.css' layer(utilities);
 

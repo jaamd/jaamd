@@ -71,33 +71,23 @@ export async function getDocsTree(locale: string = DEFAULT_LOCALE): Promise<Docs
     return tree
 }
 
-export interface SectionLink {
-    key: string
-    label: string
-    href: string
-}
-
-/** The sections with something to serve in a locale, each at the url of its
- *  first page. */
-export async function getSectionLinks(locale: string = DEFAULT_LOCALE): Promise<SectionLink[]> {
-    const { pages } = await getDocsTree(locale)
-
-    return SECTIONS.flatMap(({ key, label }) => {
-        const first = pages.find((page) => {
-            return page.section === key
-        })
-        return first ? [{ key, label, href: first.href }] : []
+/** The label of a page's section and the url of its first page, when it has one. */
+export async function getSectionLink(
+    key: string | undefined,
+    locale?: string,
+): Promise<{ label: string; href: string } | undefined> {
+    const section = SECTIONS.find((candidate) => {
+        return candidate.key === key
     })
-}
-
-/** The link of a page's section, when it has one. */
-export async function getSectionLink(section: string | undefined, locale?: string): Promise<SectionLink | undefined> {
     if (!section) {
         return undefined
     }
-    return (await getSectionLinks(locale)).find((link) => {
-        return link.key === section
+
+    const { pages } = await getDocsTree(locale)
+    const first = pages.find((page) => {
+        return page.section === key
     })
+    return first && { label: section.label, href: first.href }
 }
 
 /** Every page of the languages the docs build, at its slug below the docs' base:

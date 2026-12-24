@@ -9,7 +9,6 @@ import { prefixedLocales, routedLocales } from '@jaamd/site/locales.ts'
 import { DEFAULT_LOCALE } from '@jaamd/site/runtime.ts'
 import config from 'virtual:jaad/config'
 
-/** The virtual config, read once. */
 export const SECTIONS: DocsSection[] = config.docs.sections
 
 /** The languages of the docs alone: the site's also hold a blog's, which

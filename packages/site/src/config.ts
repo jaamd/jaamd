@@ -1,4 +1,5 @@
 import type { Locale } from './locales.ts'
+import type { ProjectPaths } from './paths.ts'
 import type { SiteStylesheets } from './virtual.ts'
 import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -8,7 +9,6 @@ import { z } from 'astro/zod'
 import { authorShape } from './authors.ts'
 import { inferDescription, type RepoInfo } from './infer.ts'
 import { isLocale } from './locales.ts'
-import { toProjectPaths, type ProjectPaths } from './paths.ts'
 import { linkHref, publicUrl } from './schema.ts'
 import { PRESET_NAMES, isPreset, presetOf } from './themes.ts'
 import { UI_KEYS } from './ui.ts'
@@ -209,14 +209,11 @@ function projectStylesheet(paths: ProjectPaths): string | null {
 }
 
 /** Absolute paths, kept off the resolved config, which gets serialised. */
-export function resolveStylesheets(
-    config: SiteConfig,
-    project: ProjectPaths | string = process.cwd(),
-): SiteStylesheets {
+export function resolveStylesheets(config: SiteConfig, paths: ProjectPaths): SiteStylesheets {
     const slug = typeof config.theme === 'string' ? presetOf(config.theme).theme : null
 
     return {
-        user: projectStylesheet(toProjectPaths(project)),
+        user: projectStylesheet(paths),
         // Resolved through JAAMD's export map rather than by path.
         theme: slug ? requireFrom.resolve(`@jaamd/astro/themes/${slug}.css`) : null,
         // A preset supplies the palette, so the colours travel the other way.

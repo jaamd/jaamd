@@ -11,7 +11,6 @@ import { uiString, type UiKey } from './ui.ts'
  *  from its own, which may be fewer: never iterate these to build pages. */
 const LOCALES: Locale[] = config.locales
 
-/** The virtual config, read once. */
 export const DEFAULT_LOCALE: string = config.defaultLocale
 
 export const localePrefix = (locale?: string) => {

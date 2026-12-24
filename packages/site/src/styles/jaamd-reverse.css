@@ -1,4 +1,4 @@
-/* JAAMD's palette drives JAAD's, the opposite direction to jaamd-forward.css.
+/* JAAMD's palette drives the shell's, the opposite direction to jaamd-forward.css.
    Never both at once: together they are a cycle, and CSS drops both sides.
 
    Only the seeds; global.css derives the rest with color-mix(). */

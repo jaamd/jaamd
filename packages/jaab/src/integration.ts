@@ -11,6 +11,7 @@ import { siteCoordinator, siteMember } from '@jaamd/site/integration.ts'
 import { installLinkPlugin } from '@jaamd/site/link-plugins.ts'
 import { localisedPath, prefixedLocales } from '@jaamd/site/locales.ts'
 import { pathsInside } from '@jaamd/site/members.ts'
+import { projectPaths } from '@jaamd/site/paths.ts'
 import { setupRedirects } from '@jaamd/site/redirects.ts'
 import { normaliseBasePath, pageUrlsEndWithSlash } from '@jaamd/site/urls.ts'
 import { serialisedModule } from '@jaamd/site/virtual.ts'
@@ -216,13 +217,10 @@ export function createJaabIntegration(options: JaabUserConfig, site: SiteIntegra
         hooks: {
             'astro:config:setup': (params: SetupParams) => {
                 const { config: astroConfig, updateConfig, injectRoute, logger } = params
-                const root = fileURLToPath(astroConfig.root)
+                const paths = projectPaths(astroConfig)
+                const { root } = paths
 
-                const resolved = resolveConfig(options, {
-                    root,
-                    publicDir: fileURLToPath(astroConfig.publicDir),
-                    srcDir: fileURLToPath(astroConfig.srcDir),
-                })
+                const resolved = resolveConfig(options, paths)
                 const hasSite = Boolean(astroConfig.site)
                 if (!hasSite && resolved.blog.feed) {
                     logger.warn('site is not set, so the blog has no rss.xml: a feed needs absolute URLs. Set site.')
