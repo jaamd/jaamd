@@ -48,30 +48,17 @@ function lightbox(labels: Labels): HTMLDialogElement {
     return dialog
 }
 
-/** Wraps each image in a button that opens the lightbox. Opt out with
- *  `data-no-lightbox`. Linked images are skipped: a click on
- *  `[![alt](src)](href)` must follow the link. Without invoker commands the
- *  buttons could not open anything, so images are left as they are. */
-export function addImageLightbox(root: ParentNode, labels: Labels): void {
-    if (!('command' in HTMLButtonElement.prototype)) {
-        return
-    }
-
+/** Wraps each image in a button. Opt out with `data-no-lightbox`. Linked images
+ *  are skipped: a click on `[![alt](src)](href)` must follow the link. */
+function wrapImages(root: ParentNode, labels: Labels): void {
     const images = [...root.querySelectorAll<HTMLImageElement>('img')].filter((img) => {
         return !img.hasAttribute('data-no-lightbox') && !img.closest(`a, .${CLASS.lightboxTrigger}`)
     })
-    if (images.length === 0) {
-        return
-    }
-
-    lightbox(labels)
 
     for (const img of images) {
         const trigger = document.createElement('button')
         trigger.type = 'button'
         trigger.className = CLASS.lightboxTrigger
-        trigger.setAttribute('commandfor', ID.lightbox)
-        trigger.setAttribute('command', 'show-modal')
         trigger.setAttribute('aria-label', labelled(labels.lightboxOpen, img.alt))
 
         // A <source> only applies to an <img> right inside its <picture>: wrap the whole.
@@ -80,4 +67,33 @@ export function addImageLightbox(root: ParentNode, labels: Labels): void {
         wrapped.replaceWith(trigger)
         trigger.appendChild(wrapped)
     }
+}
+
+/**
+ * Makes the buttons around the images open the lightbox: those the build wrote
+ * and, with `wrap`, one around each image that has none. Without invoker
+ * commands a button could not open anything: images are left as they are.
+ */
+export function addImageLightbox(root: ParentNode, labels: Labels, wrap: boolean): void {
+    const isSupported = 'command' in HTMLButtonElement.prototype
+    if (isSupported && wrap) {
+        wrapImages(root, labels)
+    }
+
+    const triggers = root.querySelectorAll<HTMLButtonElement>(`.${CLASS.lightboxTrigger}:not([commandfor])`)
+    if (!isSupported) {
+        triggers.forEach((trigger) => {
+            trigger.disabled = true
+        })
+        return
+    }
+    if (triggers.length === 0) {
+        return
+    }
+
+    lightbox(labels)
+    triggers.forEach((trigger) => {
+        trigger.setAttribute('commandfor', ID.lightbox)
+        trigger.setAttribute('command', 'show-modal')
+    })
 }

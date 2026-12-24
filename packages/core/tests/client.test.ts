@@ -202,6 +202,21 @@ test('a click selects a tab', () => {
     dispose()
 })
 
+test('the first tab opens when the open one is taken away', () => {
+    const root = mount()
+    const dispose = enhance(root)
+    click(root.querySelectorAll('.jaamd-code-tab-btn')[1])
+
+    root.querySelectorAll('.jaamd-code-tab-btn')[1].remove()
+    root.querySelectorAll('.jaamd-code-tab-panel')[1].remove()
+    const again = enhance(root)
+    assert.deepEqual(selected(root), ['true'])
+    assert.ok(root.querySelector('.jaamd-code-tab-panel')?.hasAttribute('data-active'))
+
+    dispose()
+    again()
+})
+
 test('a revealed spoiler is plain content again, and a click inside keeps it so', () => {
     const root = mount()
     root.insertAdjacentHTML('beforeend', '<div class="jaamd-spoiler"><p>See <a href="#x">this</a>.</p></div>')
@@ -239,18 +254,40 @@ test('a picture is wrapped whole, so its sources still apply', () => {
     dispose()
 })
 
+const TRIGGER = '<button type="button" class="jaamd-lightbox-trigger"><img src="/b.png" alt="B"></button>'
+
 test('without invoker commands, images are left as they are', () => {
     const descriptor = Object.getOwnPropertyDescriptor(window.HTMLButtonElement.prototype, 'command')!
     delete (window.HTMLButtonElement.prototype as { command?: string }).command
     const root = mount()
+    const written = mount(TRIGGER)
 
     try {
-        const dispose = enhance(root)
+        const dispose = enhance('.jaamd-content')
         assert.equal(root.querySelectorAll('.jaamd-lightbox-trigger').length, 0)
+        assert.equal(written.querySelector('button')?.disabled, true, 'a button that opens nothing takes the focus')
         dispose()
     } finally {
         Object.defineProperty(window.HTMLButtonElement.prototype, 'command', descriptor)
     }
+})
+
+test('with `wrap: false` no node changes place, and the buttons already there open the lightbox', () => {
+    const root = mount(MARKDOWN + TRIGGER)
+    const [table, image] = [root.querySelector('table')!, root.querySelector('img')!]
+    const dispose = enhance(root, { wrap: false })
+
+    assert.equal(table.parentElement, root)
+    assert.equal(image.parentElement, root)
+    assert.equal(root.querySelectorAll('.jaamd-copy-btn').length, 3)
+
+    const triggers = root.querySelectorAll('.jaamd-lightbox-trigger')
+    assert.equal(triggers.length, 1)
+    assert.equal(triggers[0].getAttribute('commandfor'), 'jaamd-lightbox')
+    assert.equal(triggers[0].getAttribute('command'), 'show-modal')
+    assert.ok(document.querySelector('dialog#jaamd-lightbox'))
+
+    dispose()
 })
 
 const press = (el: Element | null, key: string) => {

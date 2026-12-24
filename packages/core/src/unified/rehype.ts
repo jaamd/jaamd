@@ -2,8 +2,8 @@
 
 import type { Element, ElementContent, Root } from 'hast'
 import type { Plugin } from 'unified'
-import { visit } from 'unist-util-visit'
-import { CLASS, DEFAULT_LABELS } from '../markup.ts'
+import { SKIP, visit } from 'unist-util-visit'
+import { CLASS, DEFAULT_LABELS, labelled } from '../markup.ts'
 import { headingLinkElement } from '../render.ts'
 
 /** Wraps tables in a scroll container. */
@@ -22,6 +22,59 @@ export const rehypeTableWrapper: Plugin<[], Root> = function rehypeJaamdTableWra
             }
             parent.children[index] = wrapper
             return index + 1
+        })
+    }
+}
+
+/** The image an element is, or holds as a <picture>. */
+function imageOf(node: Element): Element | undefined {
+    if (node.tagName === 'img') {
+        return node
+    }
+    if (node.tagName !== 'picture') {
+        return undefined
+    }
+    return node.children.find((child): child is Element => {
+        return child.type === 'element' && child.tagName === 'img'
+    })
+}
+
+export interface RehypeLightboxOptions {
+    /** Name of the button, followed by the image's alt text. */
+    label?: string
+}
+
+/**
+ * Wraps each image in the button that opens the lightbox, for markup the client
+ * script may not move: a framework's own. The script makes the button work.
+ */
+export const rehypeLightbox: Plugin<[RehypeLightboxOptions?], Root> = function rehypeJaamdLightbox(options = {}) {
+    const label = options.label ?? DEFAULT_LABELS.lightboxOpen
+
+    return (tree) => {
+        visit(tree, 'element', (node, index, parent) => {
+            // A click on a linked image must follow the link.
+            if (node.tagName === 'a' || node.tagName === 'button') {
+                return SKIP
+            }
+
+            const image = imageOf(node)
+            if (!image || index === undefined || !parent) {
+                return
+            }
+            if (!('dataNoLightbox' in image.properties)) {
+                parent.children[index] = {
+                    type: 'element',
+                    tagName: 'button',
+                    properties: {
+                        type: 'button',
+                        className: [CLASS.lightboxTrigger],
+                        ariaLabel: labelled(label, String(image.properties.alt ?? '')),
+                    },
+                    children: [node],
+                }
+            }
+            return SKIP
         })
     }
 }

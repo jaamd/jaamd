@@ -8,7 +8,7 @@ import { withLabels } from '../markup.ts'
 import { remarkAlert } from './alert.ts'
 import { remarkCodeTabs } from './code-tabs.ts'
 import { remarkDirectiveFallback } from './directive-fallback.ts'
-import { rehypeHeadingLinks, rehypeTableWrapper } from './rehype.ts'
+import { rehypeHeadingLinks, rehypeLightbox, rehypeTableWrapper } from './rehype.ts'
 import { remarkSpoiler } from './spoiler.ts'
 import { remarkToc } from './toc.ts'
 
@@ -18,6 +18,9 @@ export interface UnifiedOptions {
     /** The plugin that gives headings their ids, placed before the links that
      *  read them. Without one, only headings that already have an id get a link. */
     headingIds?: Pluggable | undefined
+    /** Wrap images in the lightbox's buttons, for a page whose client script
+     *  runs with `wrap: false`. Off by default: the script wraps them. */
+    wrapImages?: boolean | undefined
 }
 
 /** JAAMD's plugins for a unified processor, in the order they have to run. */
@@ -47,6 +50,9 @@ export function unifiedPlugins(options: UnifiedOptions = {}): {
                       [rehypeHeadingLinks, { label: labels.headingLink }] satisfies Pluggable,
                   ]
                 : []),
+            ...(on.lightbox && options.wrapImages
+                ? [[rehypeLightbox, { label: labels.lightboxOpen }] satisfies Pluggable]
+                : []),
         ],
     }
 }
@@ -59,9 +65,10 @@ export {
     remarkSpoiler,
     remarkToc,
     rehypeHeadingLinks,
+    rehypeLightbox,
     rehypeTableWrapper,
 }
-export type { RehypeHeadingLinksOptions } from './rehype.ts'
+export type { RehypeHeadingLinksOptions, RehypeLightboxOptions } from './rehype.ts'
 export type { RemarkTocOptions } from './toc.ts'
 export type { Feature, Features } from '../features.ts'
 export type { Labels } from '../markup.ts'

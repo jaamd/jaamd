@@ -121,15 +121,17 @@ const dispose = enhance(element)
 
 `enhance()` takes an element, or a selector for every wrapper on the page
 (`.jaamd-content` by default). It returns a cleanup that releases the listeners
-and observers it holds: call it before the markup is replaced. In React:
+and observers it holds: call it before the markup is replaced.
 
-```tsx
-useEffect(() => enhance(ref.current), [html])
+`enhance()` moves the images, and the tables the build left alone, into
+wrappers. A framework that manages those elements can fail when it removes one
+that has moved: there, turn the wrapping off, and have the build write the
+lightbox's buttons instead:
+
+```ts
+unifiedPlugins({ wrapImages: true })
+enhance(element, { wrap: false })
 ```
-
-Call it on HTML the framework does not manage, as with
-`dangerouslySetInnerHTML`: `enhance()` moves images and tables into wrappers,
-and React fails when it removes a node that has moved.
 
 The markup the plugins emit is listed in
 [Markup and classes](../03-styling/03-markup.md).

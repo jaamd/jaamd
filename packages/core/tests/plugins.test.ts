@@ -12,6 +12,7 @@ import remarkParse from 'remark-parse'
 import remarkRehype from 'remark-rehype'
 import { markdownToHtml } from 'satteri'
 import { unified } from 'unified'
+import { CONTINUE, SKIP, visit } from 'unist-util-visit'
 import { headingLinkElement, splitCodeTabMeta } from '../src/render.ts'
 import { satteriPlugins, type SatteriOptions } from '../src/satteri/index.ts'
 import { remarkAlert, unifiedPlugins, type UnifiedOptions } from '../src/unified/index.ts'
@@ -353,6 +354,76 @@ test('without an id plugin, headings that have no id get no link', async () => {
             .process('## Setup'),
     )
     assert.equal(html, '<h2>Setup</h2>')
+})
+
+/** `source` through the preset that wraps images, with a hast plugin of the project's before it. */
+const wrapped = async (source: string, options: UnifiedOptions = {}, before: Plugin<[], Root>[] = []) => {
+    const { remarkPlugins, rehypePlugins } = unifiedPlugins({ ...options, wrapImages: true })
+    const file = await unified()
+        .use(remarkParse)
+        .use(remarkPlugins)
+        .use(remarkRehype)
+        .use(before)
+        .use(rehypePlugins)
+        .use(rehypeStringify)
+        .process(source)
+    return String(file)
+}
+
+test('with `wrapImages`, an image is written inside the button that opens it', async () => {
+    assert.equal(
+        await wrapped('![A diagram](a.png) and ![](b.png)'),
+        '<p><button type="button" class="jaamd-lightbox-trigger" aria-label="Enlarge image: A diagram"><img src="a.png" alt="A diagram"></button>' +
+            ' and <button type="button" class="jaamd-lightbox-trigger" aria-label="Enlarge image"><img src="b.png" alt=""></button></p>',
+    )
+    assert.match(await wrapped('![A](a.png)', { labels: { lightboxOpen: 'Ingrandisci' } }), /"Ingrandisci: A"/)
+})
+
+test('a linked image and one that opts out get no button, and a feature turned off writes none', async () => {
+    const optOut: Plugin<[], Root> = () => {
+        return (tree) => {
+            visit(tree, 'element', (node) => {
+                if (node.tagName === 'img') {
+                    node.properties.dataNoLightbox = ''
+                }
+            })
+        }
+    }
+
+    assert.doesNotMatch(await wrapped('[![Build](badge.svg)](https://example.dev)'), /<button/)
+    assert.doesNotMatch(await wrapped('![A](a.png)', {}, [optOut]), /<button/)
+    assert.doesNotMatch(await wrapped('![A](a.png)', { features: { lightbox: false } }), /<button/)
+})
+
+test('a picture goes in the button whole, so its sources still apply', async () => {
+    const asPicture: Plugin<[], Root> = () => {
+        return (tree) => {
+            visit(tree, 'element', (node, index, parent) => {
+                if (node.tagName !== 'img' || !parent || index === undefined) {
+                    return CONTINUE
+                }
+
+                const source: Element = {
+                    type: 'element',
+                    tagName: 'source',
+                    properties: { srcSet: 'a.avif' },
+                    children: [],
+                }
+                parent.children[index] = {
+                    type: 'element',
+                    tagName: 'picture',
+                    properties: {},
+                    children: [source, node],
+                }
+                return SKIP
+            })
+        }
+    }
+
+    assert.match(
+        await wrapped('![A](a.png)', {}, [asPicture]),
+        /<button [^>]*"Enlarge image: A"><picture><source [^>]*><img [^>]*><\/picture><\/button>/,
+    )
 })
 
 test('remarkAlert on its own wraps an alert in a div, titled with its type', async () => {
