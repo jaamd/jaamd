@@ -5,7 +5,6 @@
         line-height: 1.4;
         margin-top: 2rem;
         margin-bottom: 1rem;
-        position: relative;
         text-wrap: balance;
         /* Every level: a TOC links h3+ too. */
         scroll-margin-top: var(--jaamd-scroll-margin-top, 80px);

@@ -3,7 +3,6 @@
         background-color: var(--jaamd-details-bg);
         border: 1px solid var(--jaamd-details-border);
         border-radius: 0.5rem;
-        box-sizing: border-box;
         padding: 0 1.25rem;
         margin-top: 1.5rem;
         margin-bottom: 1.5rem;
@@ -30,14 +29,12 @@
     }
 
     & summary {
+        position: relative;
         font-weight: 600;
         color: var(--jaamd-color-fg-bright);
         cursor: pointer;
-        padding: 0.75rem 0;
+        padding: 0.75rem 0 0.75rem 1rem;
         list-style: none;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
         font-size: var(--jaamd-font-size-summary, calc(var(--jaamd-font-size) * 0.89));
         user-select: none;
 
@@ -45,12 +42,17 @@
             display: none;
         }
 
+        /* Beside the text, not in a flex row with it: code or emphasis in a
+           summary would each become a column. */
         &::before {
             content: '▶';
+            position: absolute;
+            inset: 0 auto 0 0;
+            display: flex;
+            align-items: center;
             font-size: 0.6em;
             color: var(--jaamd-color-primary);
             transition: transform 0.2s ease;
-            flex-shrink: 0;
         }
     }
 
