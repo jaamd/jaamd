@@ -25,7 +25,7 @@ export default defineConfig({
             options: {
                 variants: [
                     { weight: '300 700', style: 'normal', src: [shellFont('merriweather')] },
-                    { weight: '300 700', style: 'italic', src: [shellFont('merriweather-italic')] },
+                    { weight: '300', style: 'italic', src: [shellFont('merriweather-italic-light')] },
                 ],
             },
         },

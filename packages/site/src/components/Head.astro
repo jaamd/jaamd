@@ -37,8 +37,11 @@ const themeScript = `(function () {
 {favicon && <link rel="icon" href={favicon} />}
 
 <Font cssVariable="--font-inter" preload />
-{/* The italic face sets only the site name in the header, which a logo replaces. */}
-<Font cssVariable="--font-merriweather" preload={config.logo ? [{ style: 'normal' }] : true} />
+{/* The light italic sets the site's name in the header, which a logo replaces. */}
+<Font
+    cssVariable="--font-merriweather"
+    preload={[{ style: 'normal' }, ...(config.logo ? [] : [{ weight: '300', style: 'italic' } as const])]}
+/>
 {config.fonts.map((cssVariable) => (
     <Font cssVariable={cssVariable as CssVariable} />
 ))}
