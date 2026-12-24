@@ -42,7 +42,12 @@ test('the docs open on the welcome page, and each section at its own url', () =>
 
 // The old jaamd.org/docs/<path> urls redirect to docs.jaamd.org/<path>.
 test('every page of every package has a url, so every old /docs url has a target', () => {
-    const urls = [...urlsOf('jaamd', 'astro'), ...urlsOf('jaad', 'jaad'), ...urlsOf('jaab', 'jaab')]
+    const urls = [
+        ...urlsOf('jaamd', 'astro'),
+        ...urlsOf('react', 'react'),
+        ...urlsOf('jaad', 'jaad'),
+        ...urlsOf('jaab', 'jaab'),
+    ]
     const missing = urls.filter((url) => {
         return !existsSync(join(DIST, url, 'index.html'))
     })
@@ -102,13 +107,13 @@ test('the sidebar starts with the welcome page, then every section with its chap
     const sidebar = home.slice(home.indexOf('docs-sidebar-left'), home.indexOf('</aside>'))
     assert.match(
         sidebar,
-        /href="\/"[^>]*>\s*Welcome[\s\S]*section-title[^>]*>\s*JAAMD\s*<[\s\S]*Styling[\s\S]*section-title[^>]*>\s*JAAD\s*<[\s\S]*Getting Started[\s\S]*section-title[^>]*>\s*JAAB\s*</,
+        /href="\/"[^>]*>\s*Welcome[\s\S]*section-title[^>]*>\s*JAAMD\s*<[\s\S]*Styling[\s\S]*section-title[^>]*>\s*JAAMD for React\s*<[\s\S]*section-title[^>]*>\s*JAAD\s*<[\s\S]*Getting Started[\s\S]*section-title[^>]*>\s*JAAB\s*</,
     )
 })
 
 test('llms.txt indexes every section at the root', () => {
     const llms = page('llms.txt')
-    assert.match(llms, /## JAAMD[\s\S]*## JAAD[\s\S]*## JAAB/)
+    assert.match(llms, /## JAAMD\n[\s\S]*## JAAMD for React\n[\s\S]*## JAAD\n[\s\S]*## JAAB\n/)
     assert.match(llms, /https:\/\/docs\.jaamd\.org\/jaad\/getting-started\/installation\.md/)
 })
 

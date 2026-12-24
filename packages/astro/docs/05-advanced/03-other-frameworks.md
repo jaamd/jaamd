@@ -6,7 +6,8 @@ description: Use @jaamd/core, the compiled framework-free part of JAAMD, with an
 
 `@jaamd/core` is the part of JAAMD with no framework around it: the Markdown
 plugins, the client script, the stylesheets and the themes. `@jaamd/astro`
-registers all of it; install core directly to bring JAAMD to another framework.
+registers all of it, and [`@jaamd/react`](../../../react/docs/00-overview.md) does
+the same for React. Install core directly to bring JAAMD to another framework.
 
 :::code-tabs
 

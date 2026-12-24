@@ -5,7 +5,8 @@ Markdown plugins that emit it, the client script that enhances it, and the
 stylesheets and themes that style it.
 
 Astro projects install [`@jaamd/astro`](https://www.npmjs.com/package/@jaamd/astro),
-which registers all of it. Use this package directly to bring JAAMD to another
+and React projects [`@jaamd/react`](https://www.npmjs.com/package/@jaamd/react):
+each brings all of it. Use this package directly to bring JAAMD to another
 framework.
 
 The package ships compiled JavaScript with its types.
@@ -44,7 +45,7 @@ import { enhance } from '@jaamd/core/client'
 const dispose = enhance(element)
 ```
 
-Options, labels and the React pattern are in
+Options and labels are in
 [Other frameworks](https://docs.jaamd.org/jaamd/advanced/other-frameworks).
 
 ## Markup

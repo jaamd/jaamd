@@ -5,8 +5,9 @@ description: What JAAMD, JAAD and JAAB are, and which one to start with.
 
 # Welcome to JAAMD
 
-JAAMD refines Markdown. It is documented here in three parts: JAAMD itself,
-JAAD, the documentation site built on it, and JAAB, the blog beside it.
+JAAMD refines Markdown. It is documented here in four parts: JAAMD itself; its
+version for React; JAAD, the documentation site built on it; and JAAB, the blog
+beside it.
 
 ## JAAMD
 
@@ -17,6 +18,16 @@ themes to the page that shows it. Your pages, layouts and routes stay yours.
 
 ```bash
 npx astro add @jaamd/astro
+```
+
+## JAAMD for React
+
+[`@jaamd/react`](../../packages/react/docs/00-overview.md) brings the same
+Markdown, styles and themes to Next.js, TanStack Start, Vite and any other React
+project, as components.
+
+```bash
+npm install @jaamd/react
 ```
 
 ## JAAD
@@ -41,6 +52,6 @@ npm create @jaamd@latest -- --template blog
 
 ## Which one
 
-Start with JAAMD when you have an Astro site and want its Markdown to do more.
-Start with JAAD when what you need is documentation, and with JAAB for a blog:
-each brings JAAMD with it.
+Start with JAAMD when you have an Astro site, or a React project, and want its
+Markdown to do more. Start with JAAD when what you need is documentation, and
+with JAAB for a blog: each brings JAAMD with it.

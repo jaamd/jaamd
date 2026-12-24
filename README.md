@@ -37,7 +37,8 @@ Site: [jaamd.org](https://jaamd.org). Documentation: [docs.jaamd.org](https://do
 | Package                             | What                                                           |
 | ----------------------------------- | -------------------------------------------------------------- |
 | [`@jaamd/astro`](/packages/astro)   | The Astro integration: plugins, enhancements, styles, themes   |
-| [`@jaamd/core`](/packages/core)     | The framework-agnostic part `@jaamd/astro` builds on           |
+| [`@jaamd/react`](/packages/react)   | The same Markdown, styles and themes for React                 |
+| [`@jaamd/core`](/packages/core)     | The framework-agnostic part both build on                      |
 | [`@jaamd/jaad`](/packages/jaad)     | A documentation site from a folder of Markdown, built on jaamd |
 | [`@jaamd/jaab`](/packages/jaab)     | A blog from a folder of Markdown, on the same shell as JAAD    |
 | [`@jaamd/create`](/packages/create) | Scaffolds docs, a blog or both: `npm create @jaamd@latest`     |

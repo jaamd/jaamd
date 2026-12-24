@@ -37,7 +37,9 @@ it unless [`selector`](../04-configuration/03-selector.md) names another.
 ## Client markup
 
 Heading anchors and table wrappers are also added by the client, with the same
-markup, where the build did not: in HTML that skipped the processor.
+markup, where the build did not: in HTML that skipped the processor. The lightbox
+trigger can be in the build too, as [`@jaamd/react`](../../../react/docs/00-overview.md)
+has it; the client then adds its attributes.
 
 | Feature           | Elements                                                         | Attributes and states                                                  |
 | ----------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------- |

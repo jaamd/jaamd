@@ -14,6 +14,7 @@ export default defineJaadConfig({
     docsDir: './content',
     sections: {
         jaamd: { dir: '../packages/astro/docs', label: 'JAAMD' },
+        react: { dir: '../packages/react/docs', label: 'JAAMD for React' },
         jaad: { dir: '../packages/jaad/docs', label: 'JAAD' },
         jaab: { dir: '../packages/jaab/docs', label: 'JAAB' },
     },

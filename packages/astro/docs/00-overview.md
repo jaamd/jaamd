@@ -20,13 +20,14 @@ yours; JAAMD only changes how Markdown looks and behaves.
 
 ## Packages
 
-| Package         | What it is                                                                       |
-| --------------- | -------------------------------------------------------------------------------- |
-| `@jaamd/astro`  | The Astro integration and the `<MarkdownContent>` component. Install this one.   |
-| `@jaamd/core`   | The plugins, the client script and the styles, with no framework around them.    |
-| `@jaamd/jaad`   | A [documentation site generator](https://docs.jaamd.org/jaad) built on JAAMD.    |
-| `@jaamd/jaab`   | A [blog](https://docs.jaamd.org/jaab) built on JAAMD, on the same shell as JAAD. |
-| `@jaamd/create` | Sets up docs, a blog or both: `npm create @jaamd@latest`.                        |
+| Package         | What it is                                                                         |
+| --------------- | ---------------------------------------------------------------------------------- |
+| `@jaamd/astro`  | The Astro integration and the `<MarkdownContent>` component. Install this one.     |
+| `@jaamd/react`  | The same Markdown, styles and themes for [React](../../react/docs/00-overview.md). |
+| `@jaamd/core`   | The plugins, the client script and the styles, with no framework around them.      |
+| `@jaamd/jaad`   | A [documentation site generator](https://docs.jaamd.org/jaad) built on JAAMD.      |
+| `@jaamd/jaab`   | A [blog](https://docs.jaamd.org/jaab) built on JAAMD, on the same shell as JAAD.   |
+| `@jaamd/create` | Sets up docs, a blog or both: `npm create @jaamd@latest`.                          |
 
 `@jaamd/astro` brings `@jaamd/core` with it: an Astro project never installs
 core itself. To use JAAMD with another framework, see
