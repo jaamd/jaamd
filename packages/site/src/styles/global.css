@@ -22,7 +22,7 @@
     --color-border: color-mix(in oklab, var(--color-foreground) 17%, var(--color-background));
     --color-border-dark: color-mix(in oklab, var(--color-foreground) 25%, var(--color-background));
 
-    --color-foreground-muted: color-mix(in oklab, var(--color-foreground) 55%, var(--color-background));
+    --color-foreground-muted: color-mix(in oklab, var(--color-foreground) 69%, var(--color-background));
     --color-foreground-secondary: color-mix(in oklab, var(--color-foreground) 72%, var(--color-background));
 
     --color-primary-dark: var(--color-foreground-bright);
@@ -117,7 +117,7 @@ html.dark {
     --color-border: color-mix(in oklab, var(--color-foreground) 22%, var(--color-background));
     --color-border-dark: color-mix(in oklab, var(--color-foreground) 36%, var(--color-background));
 
-    --color-foreground-muted: color-mix(in oklab, var(--color-foreground) 57%, var(--color-background));
+    --color-foreground-muted: color-mix(in oklab, var(--color-foreground) 68%, var(--color-background));
     --color-foreground-secondary: color-mix(in oklab, var(--color-foreground) 71%, var(--color-background));
 
     --color-primary-light: color-mix(in oklab, var(--color-primary) 71%, var(--color-background));
