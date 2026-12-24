@@ -312,11 +312,6 @@
     font-weight: 300;
 }
 
-/* Code in a heading keeps the heading's size, not the text's. */
-.blog-content :is(h2, h3) code {
-    font-size: 0.85em;
-}
-
 .blog-back {
     margin-top: 3rem;
     padding-top: 1.25rem;
