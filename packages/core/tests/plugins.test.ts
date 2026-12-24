@@ -313,6 +313,8 @@ test('both processors give two code-tabs groups the same two ids', async () => {
 test('a code tab label stops where the annotations start', () => {
     assert.deepEqual(splitCodeTabMeta('npm {1,3}'), { label: 'npm', annotations: '{1,3}' })
     assert.deepEqual(splitCodeTabMeta('npm title="a.js"'), { label: 'npm', annotations: 'title="a.js"' })
+    assert.deepEqual(splitCodeTabMeta('npm "add" {1}'), { label: 'npm', annotations: '"add" {1}' })
+    assert.deepEqual(splitCodeTabMeta("Don't panic"), { label: "Don't panic", annotations: null })
     assert.deepEqual(splitCodeTabMeta('{2}'), { label: '', annotations: '{2}' })
     assert.deepEqual(splitCodeTabMeta('Yarn Berry'), { label: 'Yarn Berry', annotations: null })
     assert.deepEqual(splitCodeTabMeta(null), { label: '', annotations: null })

@@ -143,6 +143,18 @@ test('a selector enhances every wrapper it matches', () => {
     dispose()
 })
 
+test('the frames of Expressive Code keep the copy button they come with', () => {
+    const frame =
+        '<figure class="frame"><pre><code>a</code></pre><div class="copy"><button>Copy</button></div></figure>'
+    const root = mount(`<div class="expressive-code">${frame}</div><pre><code>b</code></pre>`)
+    const dispose = enhance(root)
+
+    assert.equal(root.querySelectorAll('.expressive-code .jaamd-copy-btn').length, 0)
+    assert.equal(root.querySelectorAll('.jaamd-copy-btn').length, 1)
+
+    dispose()
+})
+
 test('a feature turned off is left out', () => {
     const root = mount()
     const dispose = enhance(root, { features: { copyButtons: false, lightbox: false, headingLinks: false } })

@@ -1,0 +1,19 @@
+{
+    "name": "jaamd-fixture-expressive-code",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "astro dev",
+        "build": "astro build",
+        "preview": "astro preview"
+    },
+    "dependencies": {
+        "@jaamd/astro": "workspace:*",
+        "astro": "^7.4.4",
+        "astro-expressive-code": "^0.44.4"
+    },
+    "devDependencies": {
+        "@astrojs/markdown-remark": "^7.3.5"
+    }
+}

@@ -1,0 +1,19 @@
+{
+    "name": "jaamd-fixture-starlight",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "astro dev",
+        "build": "astro build",
+        "preview": "astro preview"
+    },
+    "dependencies": {
+        "@astrojs/starlight": "^0.43.4",
+        "@jaamd/astro": "workspace:*",
+        "astro": "^7.4.4"
+    },
+    "devDependencies": {
+        "@astrojs/markdown-remark": "^7.3.5"
+    }
+}

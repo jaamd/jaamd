@@ -1,0 +1,4 @@
+/* The site's own rule, which has to come after JAAMD's. */
+.sl-markdown-content .markdown-alert {
+    border-radius: 1rem;
+}

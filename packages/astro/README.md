@@ -66,3 +66,5 @@ there. It is also published at [docs.jaamd.org](https://docs.jaamd.org).
 | [Manual setup](./docs/05-advanced/01-manual-setup.md)         | Registering the plugins yourself                              |
 | [Frontmatter fields](./docs/05-advanced/02-frontmatter.md)    | `frontmatterFields(z)`                                        |
 | [Other frameworks](./docs/05-advanced/03-other-frameworks.md) | `@jaamd/core`                                                 |
+| [Expressive Code](./docs/05-advanced/04-expressive-code.md)   | Code blocks drawn by Expressive Code                          |
+| [Starlight](./docs/05-advanced/05-starlight.md)               | JAAMD's blocks on a Starlight site                            |

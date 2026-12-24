@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
  * Writes dist/: one stylesheet for each of `@jaamd/core`'s, importing it, at
- * the same path. The project imports them through `@jaamd/astro`, which a
- * strict layout leaves as the only way to reach core.
+ * the same path, and the one of the Starlight plugin. The project imports them
+ * through `@jaamd/astro`, which a strict layout leaves as the only way to reach
+ * core.
  */
 
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { themes } from '@jaamd/core/themes'
@@ -25,6 +26,22 @@ const stylesheets = [
     }),
 ]
 
+/** Core's parts for JAAMD's own blocks. The others style the Markdown, as Starlight does. */
+const STARLIGHT_PARTS = ['code-tabs', 'alerts', 'spoilers', 'toc', 'lightbox']
+
+function read(path) {
+    return readFileSync(new URL(path, import.meta.url), 'utf8')
+}
+
+/** JAAMD's blocks inside Starlight's wrapper, then what fits them to it. */
+function starlightStylesheet() {
+    const blocks = STARLIGHT_PARTS.map((part) => {
+        return read(`../../core/src/styles/parts/${part}.css`).replaceAll('.jaamd-content', '.sl-markdown-content')
+    })
+
+    return ["@import '@jaamd/core/default.css';\n", ...blocks, read('../src/styles/starlight.css')].join('\n')
+}
+
 rmSync(DIST, { recursive: true, force: true })
 
 for (const [relative, specifier] of stylesheets) {
@@ -32,3 +49,5 @@ for (const [relative, specifier] of stylesheets) {
     mkdirSync(dirname(path), { recursive: true })
     writeFileSync(path, `@import '${specifier}';\n`)
 }
+
+writeFileSync(join(DIST, 'starlight.css'), starlightStylesheet())

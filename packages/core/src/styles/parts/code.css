@@ -1,5 +1,7 @@
 .jaamd-content {
-    & pre {
+    /* Expressive Code draws its own blocks. `:where` leaves them out with no
+       weight added, so a site's rules for `pre` still win. */
+    & pre:not(:where(.expressive-code *)) {
         /* Beats the inline background Shiki sets on the <pre>. */
         background-color: var(--jaamd-pre-bg) !important;
         border: 1px solid var(--jaamd-pre-border);
@@ -9,6 +11,11 @@
         margin-bottom: 1.5rem;
         position: relative;
         line-height: var(--jaamd-line-height);
+    }
+
+    & .expressive-code {
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
     }
 
     & pre > .jaamd-copy-btn {
@@ -55,7 +62,7 @@
     }
 
     /* Long lines fade out under the copy button; the padding clears their end. */
-    & pre code {
+    & pre:not(:where(.expressive-code *)) code {
         display: block;
         overflow-x: auto;
         mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent 100%);

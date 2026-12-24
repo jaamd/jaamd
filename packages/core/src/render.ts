@@ -122,8 +122,8 @@ export function spoilerData(tagName: 'span' | 'div'): Data {
     return asHast({ className: [CLASS.spoiler] }, tagName)
 }
 
-/** Where the annotations of a code meta start: `{1,3}`, `/word/` or `key=value`. */
-const META_ANNOTATION = /(?:^|\s)(?=\{|\/|[\w-]+=)/
+/** Where the annotations of a code meta start: `{1,3}`, `/word/`, `"word"` or `key=value`. */
+const META_ANNOTATION = /(?:^|\s)(?=[{/"']|[\w-]+=)/
 
 /**
  * A code tab's meta, split into the label written first and the annotations

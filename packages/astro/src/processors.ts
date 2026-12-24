@@ -104,10 +104,20 @@ const isUnifiedFallback = (plugin: unknown) => {
     return plugin === remarkDirectiveFallback
 }
 
+export interface RegisterOptions extends PluginOptions {
+    /** Render the directives no plugin claims. Off where another tool does,
+     *  after plugins that register later than JAAMD.
+     *  @default true */
+    directiveFallback?: boolean | undefined
+}
+
 /** Ahead of the user's mdast plugins, the directive fallback after them; hast plugins after the user's. */
-function registerSatteri(processor: SatteriProcessorOptions, options: PluginOptions): Registration {
+function registerSatteri(processor: SatteriProcessorOptions, options: RegisterOptions): Registration {
     const preset = satteriPlugins(options)
-    const mdast = missing(processor.mdastPlugins, preset.mdastPlugins, satteriNames)
+    const mdastPlugins = preset.mdastPlugins.filter((plugin) => {
+        return options.directiveFallback !== false || !isFallback(plugin)
+    })
+    const mdast = missing(processor.mdastPlugins, mdastPlugins, satteriNames)
     const hast = missing(processor.hastPlugins, preset.hastPlugins, satteriNames)
 
     processor.mdastPlugins = [
@@ -122,13 +132,16 @@ function registerSatteri(processor: SatteriProcessorOptions, options: PluginOpti
         processor.features = { ...processor.features, directive: true }
     }
 
-    return { added: mdast.length + hast.length, total: preset.mdastPlugins.length + preset.hastPlugins.length }
+    return { added: mdast.length + hast.length, total: mdastPlugins.length + preset.hastPlugins.length }
 }
 
 /** remark plugins ahead of the user's, the directive fallback after them; rehype plugins after the user's. */
-function registerUnified(processor: UnifiedProcessorOptions, options: PluginOptions): Registration {
+function registerUnified(processor: UnifiedProcessorOptions, options: RegisterOptions): Registration {
     const preset = unifiedPlugins(options)
-    const remark = missing(processor.remarkPlugins, preset.remarkPlugins, unifiedNames)
+    const remarkPlugins = preset.remarkPlugins.filter((plugin) => {
+        return options.directiveFallback !== false || !isUnifiedFallback(plugin)
+    })
+    const remark = missing(processor.remarkPlugins, remarkPlugins, unifiedNames)
     const missingRehype = missing(processor.rehypePlugins, preset.rehypePlugins, unifiedNames)
     // Astro's ids come along only with the links that read them.
     const links = missingRehype.some(isHeadingLinks)
@@ -145,7 +158,7 @@ function registerUnified(processor: UnifiedProcessorOptions, options: PluginOpti
     ]
     processor.rehypePlugins = [...processor.rehypePlugins, ...rehype]
 
-    return { added: remark.length + rehype.length, total: preset.remarkPlugins.length + preset.rehypePlugins.length }
+    return { added: remark.length + rehype.length, total: remarkPlugins.length + preset.rehypePlugins.length }
 }
 
 /**
@@ -153,7 +166,7 @@ function registerUnified(processor: UnifiedProcessorOptions, options: PluginOpti
  * there. New arrays each time: a processor shared across setup runs keeps no
  * duplicates. `null` for a processor other than Sätteri and unified.
  */
-export function registerPlugins(processor: Processor, options: PluginOptions = {}): Registration | null {
+export function registerPlugins(processor: Processor, options: RegisterOptions = {}): Registration | null {
     if (processor.name === 'satteri') {
         return registerSatteri(processor.options as SatteriProcessorOptions, options)
     }

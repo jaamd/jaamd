@@ -12,7 +12,8 @@ export function addCopyButtons(root: ParentNode, labels: Labels): void {
         if (pre.querySelector(`.${CLASS.copyButton}`)) {
             return
         }
-        if (!pre.querySelector('code')) {
+        // Expressive Code's frames have a button of their own.
+        if (!pre.querySelector('code') || pre.closest('.expressive-code')) {
             return
         }
 

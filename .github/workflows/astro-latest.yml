@@ -1,8 +1,9 @@
 name: Astro latest
 
 # The lockfile holds Astro still, so CI never sees the version a new project
-# installs. This builds the fixtures and the sites on the latest Astro once a
-# week: red means the next release needs checking before users meet it.
+# installs. This builds the fixtures and the sites on the latest Astro, Starlight
+# and Expressive Code once a week: red means the next release needs checking
+# before users meet it.
 on:
     schedule:
         - cron: '0 6 * * 1'
@@ -26,5 +27,5 @@ jobs:
                   cache: pnpm
             - run: pnpm install --frozen-lockfile
             # In the packages too: with two versions of Astro in the workspace nothing builds.
-            - run: pnpm -r update --latest astro "@astrojs/*"
+            - run: pnpm -r update --latest astro "@astrojs/*" astro-expressive-code
             - run: pnpm test:build
