@@ -156,7 +156,7 @@ export function assertSeparateBases(members: SiteMember[]): void {
         if (sharing) {
             throw new Error(
                 `jaamd: ${sharing.package} and ${member.package} both mount their pages at "${member.base || '/'}". ` +
-                    'Give each a base of its own.',
+                    'Give each a routeBase of its own.',
             )
         }
     }

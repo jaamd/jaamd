@@ -165,7 +165,7 @@ function coordinatorFor(members: SiteMember[]): {
             if (taken) {
                 throw new Error(
                     `jaamd: ${member.package} and ${claimed.get(withoutTrailingSlash(taken))} both serve ${taken}. ` +
-                        'Give each a base of its own.',
+                        'Give each a routeBase of its own.',
                 )
             }
             contributions.set(member.package, contribution)

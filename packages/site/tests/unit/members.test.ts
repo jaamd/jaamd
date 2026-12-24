@@ -86,7 +86,7 @@ test('each package once, and at a base of its own', () => {
     }, /@jaamd\/jaad is in the integrations twice/)
     assert.throws(() => {
         assertSeparateBases([member({ base: '/x' }), member({ package: '@jaamd/jaab', base: '/x' })])
-    }, /both mount their pages at "\/x"/)
+    }, /both mount their pages at "\/x"\. Give each a routeBase/)
 })
 
 test("a package's pages stay out of the bases inside its own", () => {
