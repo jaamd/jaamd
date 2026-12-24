@@ -40,7 +40,7 @@ export async function onCopyClick(target: Element): Promise<void> {
 
     let copied = true
     try {
-        await navigator.clipboard.writeText(code.textContent ?? '')
+        await navigator.clipboard.writeText(code.textContent)
     } catch {
         // No clipboard (non-secure context, denied, blocked): select the code.
         copied = false
@@ -72,7 +72,6 @@ function announce(message: string): void {
         live.id = ID.live
         live.className = CLASS.live
         live.setAttribute('role', 'status')
-        live.setAttribute('aria-live', 'polite')
         document.body.appendChild(live)
     }
     // Cleared first, so the same message is announced again.

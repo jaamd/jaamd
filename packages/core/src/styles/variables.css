@@ -18,20 +18,20 @@
         --jaamd-line-height: 1.6;
 
         /* Per-element sizes are not declared here. Each is read as
-   * var(--jaamd-font-size-<x>, <current value>) in styles.css, so unset they
-   * leave --jaamd-font-size the single knob for the whole scale. Declare one
-   * to break it out:
-   *
-   *   --jaamd-font-size-h1  -h2  -h3  -h4  -h5  -h6
-   *   --jaamd-font-size-p   -li  -blockquote
-   *   --jaamd-font-size-code          (inline `code`)
-   *   --jaamd-font-size-code-block    (fenced blocks)
-   *   --jaamd-font-size-table         (th and td)
-   *   --jaamd-font-size-summary
-   *   --jaamd-font-size-alert-title
-   *   --jaamd-font-size-toc   -toc-title
-   *   --jaamd-font-size-footnotes
-   */
+         * var(--jaamd-font-size-<x>, <current value>) in styles.css, so unset they
+         * leave --jaamd-font-size the single knob for the whole scale. Declare one
+         * to break it out:
+         *
+         *   --jaamd-font-size-h1  -h2  -h3  -h4  -h5  -h6
+         *   --jaamd-font-size-p   -li  -blockquote
+         *   --jaamd-font-size-code          (inline `code`, outside headings)
+         *   --jaamd-font-size-code-block    (fenced blocks)
+         *   --jaamd-font-size-table         (th and td)
+         *   --jaamd-font-size-summary
+         *   --jaamd-font-size-alert-title
+         *   --jaamd-font-size-toc   -toc-title
+         *   --jaamd-font-size-footnotes
+         */
 
         /* ══ SEED TOKENS ═════════════════════════════════════════ */
         /* Override these to rebrand. Everything below derives from them. */
@@ -145,15 +145,28 @@
 
         /* ── Alert blocks (.markdown-alert) ─────────────────────── */
 
-        --jaamd-alert-note-bg: color-mix(in oklab, var(--jaamd-alert-note-color) 12%, var(--jaamd-bg));
-        --jaamd-alert-tip-bg: color-mix(in oklab, var(--jaamd-alert-tip-color) 12%, var(--jaamd-bg));
-        --jaamd-alert-important-bg: color-mix(in oklab, var(--jaamd-alert-important-color) 12%, var(--jaamd-bg));
-        --jaamd-alert-warning-bg: color-mix(in oklab, var(--jaamd-alert-warning-color) 12%, var(--jaamd-bg));
-        --jaamd-alert-caution-bg: color-mix(in oklab, var(--jaamd-alert-caution-color) 12%, var(--jaamd-bg));
+        --_alert-tint: 12%;
+        --jaamd-alert-note-bg: color-mix(in oklab, var(--jaamd-alert-note-color) var(--_alert-tint), var(--jaamd-bg));
+        --jaamd-alert-tip-bg: color-mix(in oklab, var(--jaamd-alert-tip-color) var(--_alert-tint), var(--jaamd-bg));
+        --jaamd-alert-important-bg: color-mix(
+            in oklab,
+            var(--jaamd-alert-important-color) var(--_alert-tint),
+            var(--jaamd-bg)
+        );
+        --jaamd-alert-warning-bg: color-mix(
+            in oklab,
+            var(--jaamd-alert-warning-color) var(--_alert-tint),
+            var(--jaamd-bg)
+        );
+        --jaamd-alert-caution-bg: color-mix(
+            in oklab,
+            var(--jaamd-alert-caution-color) var(--_alert-tint),
+            var(--jaamd-bg)
+        );
     }
 
     /* ── Dark mode ──────────────────────────────────────────────
-   Only the seeds change; every derived token follows. */
+       The seeds, and the shares of colour that read differently on a dark page. */
 
     html.dark {
         --jaamd-bg: #0d1117;
@@ -162,7 +175,6 @@
         --jaamd-color-primary: #c9d1d9;
 
         --jaamd-surface-1: color-mix(in oklab, var(--jaamd-color-fg) 7%, var(--jaamd-bg));
-        --jaamd-surface-2: color-mix(in oklab, var(--jaamd-color-fg) 10%, var(--jaamd-bg));
         --jaamd-surface-3: color-mix(in oklab, var(--jaamd-color-fg) 13%, var(--jaamd-bg));
         --jaamd-surface-4: color-mix(in oklab, var(--jaamd-color-fg) 18%, var(--jaamd-bg));
         --jaamd-border: color-mix(in oklab, var(--jaamd-color-fg) 22%, var(--jaamd-bg));
@@ -176,15 +188,10 @@
         --jaamd-alert-important-color: #a371f7;
         --jaamd-alert-warning-color: #d29922;
         --jaamd-alert-caution-color: #f85149;
+        --_alert-tint: 10%;
 
         --jaamd-color-primary-light: color-mix(in oklab, var(--jaamd-color-primary) 71%, var(--jaamd-bg));
         --jaamd-heading-border-color: rgb(from var(--jaamd-color-primary) r g b / 0.3);
         --jaamd-hr-color: rgb(from var(--jaamd-color-primary) r g b / 0.3);
-
-        --jaamd-alert-note-bg: color-mix(in oklab, var(--jaamd-alert-note-color) 10%, var(--jaamd-bg));
-        --jaamd-alert-tip-bg: color-mix(in oklab, var(--jaamd-alert-tip-color) 10%, var(--jaamd-bg));
-        --jaamd-alert-important-bg: color-mix(in oklab, var(--jaamd-alert-important-color) 10%, var(--jaamd-bg));
-        --jaamd-alert-warning-bg: color-mix(in oklab, var(--jaamd-alert-warning-color) 10%, var(--jaamd-bg));
-        --jaamd-alert-caution-bg: color-mix(in oklab, var(--jaamd-alert-caution-color) 10%, var(--jaamd-bg));
     }
 }

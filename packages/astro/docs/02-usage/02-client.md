@@ -47,13 +47,14 @@ Opening and closing are the browser's own: the image button and the ✕ button
 are [invoker commands](https://developer.mozilla.org/en-US/docs/Web/API/Invoker_Commands_API)
 on the `<dialog>`, and `closedby="any"` closes it on a click outside the image.
 
-| Browser       | Lightbox | Click outside closes               |
-| ------------- | -------- | ---------------------------------- |
-| Chrome / Edge | 135+     | 134+                               |
-| Firefox       | 144+     | 141+                               |
-| Safari        | 26.2+    | not yet: <kbd>Esc</kbd> and ✕ only |
+| Browser       | Lightbox | Click outside closes |
+| ------------- | -------- | -------------------- |
+| Chrome / Edge | 135+     | 134+                 |
+| Firefox       | 144+     | 141+                 |
+| Safari        | 26.2+    | 27.3+                |
 
-Older browsers show the image as a plain image.
+Where a click outside does not close it, <kbd>Esc</kbd> and ✕ do. Older
+browsers show the image as a plain image.
 
 ### Excluding images from the lightbox
 
