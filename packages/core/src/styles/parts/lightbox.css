@@ -1,3 +1,34 @@
+.jaamd-content {
+    & .jaamd-lightbox-trigger {
+        display: inline-block;
+        vertical-align: middle;
+        padding: 0;
+        border: 0;
+        background: none;
+        font: inherit;
+        color: inherit;
+        cursor: zoom-in;
+
+        &:focus-visible {
+            outline: 2px solid var(--jaamd-color-primary);
+            outline-offset: 2px;
+            border-radius: 0.5rem;
+        }
+
+        & img {
+            display: block;
+            transition:
+                opacity 0.2s ease,
+                transform 0.2s ease;
+        }
+
+        &:hover img {
+            opacity: 0.9;
+            transform: scale(1.02);
+        }
+    }
+}
+
 /* Sized to the image: a click on the backdrop around it closes the dialog. */
 .jaamd-lightbox {
     /* The browser centres a modal dialog with this; a reset that zeroes every

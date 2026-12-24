@@ -35,10 +35,11 @@
         "./client": "./src/client.ts",
         "./frontmatter": "./src/frontmatter.ts",
         "./themes": "./src/themes.ts",
+        "./starlight": "./src/starlight.ts",
         "./default.css": "./dist/default.css",
         "./styles.css": "./dist/styles.css",
-        "./themes/*/dark.css": "./dist/themes/*/dark.css",
         "./shiki-dual.css": "./dist/shiki-dual.css",
+        "./themes/*/dark.css": "./dist/themes/*/dark.css",
         "./themes/*.css": "./dist/themes/*/index.css"
     },
     "publishConfig": {
@@ -59,15 +60,20 @@
     "devDependencies": {
         "@astrojs/markdown-remark": "^7.3.5",
         "@astrojs/markdown-satteri": "^0.5.1",
+        "@astrojs/starlight": "^0.43.4",
         "astro": "^7.4.4",
         "typescript": "^6.0.0"
     },
     "peerDependencies": {
         "@astrojs/markdown-remark": "^7.3.0",
+        "@astrojs/starlight": ">=0.43.0",
         "astro": "^7.3.0"
     },
     "peerDependenciesMeta": {
         "@astrojs/markdown-remark": {
+            "optional": true
+        },
+        "@astrojs/starlight": {
             "optional": true
         }
     },

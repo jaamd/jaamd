@@ -1,0 +1,91 @@
+/* Fits JAAMD's blocks to a Starlight page: its palette, its spacing and the
+   shape of its asides. The build puts it after the blocks themselves. */
+
+@layer jaamd.defaults {
+    :root {
+        --jaamd-font-size: var(--sl-text-body);
+        --jaamd-font-mono: var(--sl-font-mono, var(--sl-font-system-mono));
+
+        --jaamd-bg: var(--sl-color-bg);
+        --jaamd-color-fg: var(--sl-color-text);
+        --jaamd-color-fg-bright: var(--sl-color-white);
+        --jaamd-color-primary: var(--sl-color-text-accent);
+        --jaamd-border: var(--sl-color-gray-5);
+
+        /* The text of an alert's title; its border is below. */
+        --jaamd-alert-note-color: var(--sl-color-blue-high);
+        --jaamd-alert-note-bg: var(--sl-color-blue-low);
+        --jaamd-alert-tip-color: var(--sl-color-green-high);
+        --jaamd-alert-tip-bg: var(--sl-color-green-low);
+        --jaamd-alert-important-color: var(--sl-color-purple-high);
+        --jaamd-alert-important-bg: var(--sl-color-purple-low);
+        --jaamd-alert-warning-color: var(--sl-color-orange-high);
+        --jaamd-alert-warning-bg: var(--sl-color-orange-low);
+        --jaamd-alert-caution-color: var(--sl-color-red-high);
+        --jaamd-alert-caution-bg: var(--sl-color-red-low);
+    }
+}
+
+.sl-markdown-content {
+    /* Starlight's own spacing between blocks. */
+    & :is(.jaamd-code-tabs, .markdown-alert, .jaamd-toc, div.jaamd-spoiler) {
+        margin-block: revert-layer;
+    }
+
+    /* It spaces every pair of siblings: these are parts of one block. */
+    & :is(.jaamd-code-tab-btn, .jaamd-code-tab-panel, .markdown-alert-title + *) {
+        margin-top: 0;
+    }
+
+    & .jaamd-code-tab-btn {
+        font-size: var(--sl-text-xs);
+    }
+
+    & .markdown-alert {
+        padding: 1rem;
+        border-radius: 0;
+        color: var(--sl-color-white);
+    }
+
+    & .markdown-alert-title {
+        font-size: var(--sl-text-h5);
+        font-weight: 600;
+        line-height: var(--sl-line-height-headings);
+        letter-spacing: normal;
+        text-transform: none;
+
+        /* GitHub's icons fill their box; Starlight's keep a margin inside it. */
+        & svg {
+            width: 1.111em;
+            height: 1.111em;
+            margin: 0.111em;
+        }
+    }
+
+    & .markdown-alert-note {
+        border-color: var(--sl-color-blue);
+    }
+
+    & .markdown-alert-tip {
+        border-color: var(--sl-color-green);
+    }
+
+    & .markdown-alert-important {
+        border-color: var(--sl-color-purple);
+    }
+
+    & .markdown-alert-warning {
+        border-color: var(--sl-color-orange);
+    }
+
+    & .markdown-alert-caution {
+        border-color: var(--sl-color-red);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [class^='jaamd-'],
+    [class^='jaamd-'] * {
+        transition-duration: 0.01ms !important;
+    }
+}

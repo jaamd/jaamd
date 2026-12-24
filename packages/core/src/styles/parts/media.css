@@ -31,33 +31,4 @@
             font-size: calc(var(--jaamd-font-size) * 0.78);
         }
     }
-
-    & .jaamd-lightbox-trigger {
-        display: inline-block;
-        vertical-align: middle;
-        padding: 0;
-        border: 0;
-        background: none;
-        font: inherit;
-        color: inherit;
-        cursor: zoom-in;
-
-        &:focus-visible {
-            outline: 2px solid var(--jaamd-color-primary);
-            outline-offset: 2px;
-            border-radius: 0.5rem;
-        }
-
-        & img {
-            display: block;
-            transition:
-                opacity 0.2s ease,
-                transform 0.2s ease;
-        }
-
-        &:hover img {
-            opacity: 0.9;
-            transform: scale(1.02);
-        }
-    }
 }

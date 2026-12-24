@@ -1,7 +1,7 @@
+import type { PluginOptions } from './processors.ts'
 import type { AstroIntegration } from 'astro'
-import { fileURLToPath } from 'node:url'
 import { DEFAULT_SELECTOR } from '@jaamd/core/client'
-import { registerPlugins, type PluginOptions } from './processors.ts'
+import { own, pageScript, setupPlugins } from './setup.ts'
 import { withTheme, type ShikiTheme } from './shiki.ts'
 
 export interface JaamdOptions extends PluginOptions {
@@ -28,45 +28,26 @@ export interface JaamdOptions extends PluginOptions {
     defaultVariables?: boolean
 }
 
-/** Absolute path of a stylesheet of this package, as a quoted specifier: injected
- *  scripts resolve from the project, where `@jaamd/astro` may be unreachable. */
-const own = (relative: string) => {
-    return JSON.stringify(fileURLToPath(new URL(relative, import.meta.url)))
-}
-
 const STYLES = {
-    variables: own('../dist/default.css'),
-    shikiDual: own('../dist/shiki-dual.css'),
-    markdown: own('../dist/styles.css'),
+    variables: JSON.stringify(own('../dist/default.css')),
+    shikiDual: JSON.stringify(own('../dist/shiki-dual.css')),
+    markdown: JSON.stringify(own('../dist/styles.css')),
 }
-
-const CLIENT = own('./client.ts')
 
 /** Registers JAAMD's plugins on Astro's markdown processor and injects its styles and client script. */
 export default function jaamd(options: JaamdOptions = {}): AstroIntegration {
     const { selector = DEFAULT_SELECTOR, theme, defaultVariables = true, features, labels } = options
-    const client = JSON.stringify({ features, labels })
 
     return {
         name: '@jaamd/astro',
         hooks: {
             'astro:config:setup': ({ config, updateConfig, injectScript, logger }) => {
                 const { shikiConfig, dual, ignored } = withTheme(config.markdown.shikiConfig, theme)
-                const { processor } = config.markdown
-                const registration = registerPlugins(processor, { features, labels })
 
                 if (ignored) {
                     logger.warn(ignored)
                 }
-                if (!registration) {
-                    logger.warn(
-                        `markdown processor "${processor.name}" is neither Sätteri nor unified: JAAMD's plugins were not added. Pass them to your processor yourself.`,
-                    )
-                } else if (registration.total > 0) {
-                    logger.info(
-                        `markdown processor: ${processor.name}, registered ${registration.added}/${registration.total} plugin(s)`,
-                    )
-                }
+                setupPlugins(config.markdown.processor, { features, labels }, logger)
 
                 updateConfig({
                     markdown: { shikiConfig },
@@ -82,27 +63,7 @@ export default function jaamd(options: JaamdOptions = {}): AstroIntegration {
                     ].join('\n'),
                 )
 
-                // Again on every View Transitions navigation, releasing the previous run.
-                // `astro:page-load` also fires on the first load with <ClientRouter />,
-                // and every navigation brings a new <body>: one run per body.
-                injectScript(
-                    'page',
-                    [
-                        `import { enhance } from ${CLIENT};`,
-                        `let dispose;`,
-                        `let enhanced;`,
-                        `const run = () => {`,
-                        `  if (enhanced === document.body) {`,
-                        `    return;`,
-                        `  }`,
-                        `  enhanced = document.body;`,
-                        `  dispose?.();`,
-                        `  dispose = enhance(${JSON.stringify(selector)}, ${client});`,
-                        `};`,
-                        `run();`,
-                        `document.addEventListener("astro:page-load", run);`,
-                    ].join('\n'),
-                )
+                injectScript('page', pageScript(selector, { features, labels }))
             },
         },
     }

@@ -67,6 +67,18 @@ test('Sätteri: a second run adds nothing', () => {
     assert.deepEqual(processor.options.mdastPlugins, before)
 })
 
+test('the directive fallback can be left to another tool, on either processor', () => {
+    const onSatteri = satteri()
+    const onUnified = unified()
+    registerPlugins(onSatteri, { directiveFallback: false })
+    registerPlugins(onUnified, { directiveFallback: false })
+
+    assert.equal(names(onSatteri.options.mdastPlugins).at(-1), 'jaamd-spoiler')
+    assert.equal(names(onUnified.options.remarkPlugins).at(-1), 'remarkJaamdSpoiler')
+    // The blocks still need the syntax.
+    assert.equal(onSatteri.options.features.directive, true)
+})
+
 test('unified: remark ahead of the user, the directive fallback last, Astro ids right before the links', () => {
     const user = function user() {}
     const processor = unified({ remarkPlugins: [user], rehypePlugins: [user] })
