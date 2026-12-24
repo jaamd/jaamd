@@ -6,6 +6,11 @@ const watched = new WeakMap<HTMLElement, () => void>()
 /** The element a hash names. It is percent-encoded; a malformed escape is used verbatim. */
 function elementOf(hash: string): Element | null {
     const id = hash.slice(1)
+    // Firefox logs a warning for an empty id.
+    if (id === '') {
+        return null
+    }
+
     try {
         return document.getElementById(decodeURIComponent(id))
     } catch {
