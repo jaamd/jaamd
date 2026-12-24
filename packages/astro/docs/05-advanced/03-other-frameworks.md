@@ -126,5 +126,9 @@ and observers it holds: call it before the markup is replaced. In React:
 useEffect(() => enhance(ref.current), [html])
 ```
 
+Call it on HTML the framework does not manage, as with
+`dangerouslySetInnerHTML`: `enhance()` moves images and tables into wrappers,
+and React fails when it removes a node that has moved.
+
 The markup the plugins emit is listed in
 [Markup and classes](../03-styling/03-markup.md).
