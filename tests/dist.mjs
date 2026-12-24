@@ -39,6 +39,22 @@ export function readBuilt(dist, relative) {
     return readFileSync(file, 'utf8')
 }
 
+/** The `<style>` elements of a page. */
+const inlineStyles = (html) => {
+    return [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((match) => {
+        return match[1]
+    })
+}
+
+/** The stylesheets one built page loads, linked and inline, as one string. */
+export function pageCss(dist, relative) {
+    const html = readBuilt(dist, relative)
+    const linked = [...html.matchAll(/<link rel="stylesheet" href="[^"]*(\/_astro\/[^"]+\.css)"/g)].map((match) => {
+        return readBuilt(dist, match[1])
+    })
+    return [...linked, ...inlineStyles(html)].join('\n')
+}
+
 /** The stylesheets of `dist`, linked and inline, as one string. */
 export function allCss(dist) {
     const files = walk(dist)
@@ -54,10 +70,7 @@ export function allCss(dist) {
             return file.endsWith('.html')
         })
         .flatMap((file) => {
-            const html = readFileSync(file, 'utf8')
-            return [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((match) => {
-                return match[1]
-            })
+            return inlineStyles(readFileSync(file, 'utf8'))
         })
     return [...linked, ...inline].join('\n')
 }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { DIST, ROOT, allCss, brokenLinks, built, missingFrom, packageClasses } from '../dist.mjs'
+import { DIST, ROOT, allCss, brokenLinks, built, missingFrom, packageClasses, pageCss } from '../dist.mjs'
 
 /** The hrefs of the index's post titles, in order. */
 const listed = (html) => {
@@ -181,6 +181,19 @@ test("a post's Markdown shows its images where the build put them", () => {
 
 test('the 404 is the blog’s, mounted at the root', () => {
     assert.match(built('404.html'), /class="site-not-found/)
+})
+
+test('dual-theme code colours reach the pages', () => {
+    const css = pageCss('introducing-jaab/index.html')
+    assert.ok(
+        css.includes('var(--shiki-light)') && css.includes('var(--shiki-dark)'),
+        'shiki-dual.css did not ship; code blocks would render uncoloured',
+    )
+})
+
+// A preset's palette is made of them, and this page has no Markdown to bring them.
+test("the 404 page has JAAMD's variables", () => {
+    assert.match(pageCss('404.html'), /--jaamd-surface-1:/)
 })
 
 test('no page links to a file the build did not write', () => {

@@ -10,6 +10,9 @@ const RESOLVED_USER_CSS = '\0' + USER_CSS_ID
 const THEME_CSS_ID = 'virtual:jaamd/theme.css'
 const RESOLVED_THEME_CSS = '\0' + THEME_CSS_ID
 
+const CODE_CSS_ID = 'virtual:jaamd/code.css'
+const RESOLVED_CODE_CSS = '\0' + CODE_CSS_ID
+
 // Which way the palette travels between JAAD and JAAMD; always one of the two.
 const BRIDGE_CSS_ID = 'virtual:jaamd/bridge.css'
 
@@ -22,6 +25,8 @@ const OG_IMAGE_RENDERER_ID = 'virtual:jaamd/og-image-renderer'
 export interface SiteStylesheets {
     user: string | null
     theme: string | null
+    /** Colours of the code blocks, when they have a light and a dark theme. */
+    code: string | null
     bridge: string
     tailwind: string | null
 }
@@ -47,6 +52,9 @@ export function serialisedModule(name: string, id: string, value: () => object) 
         },
     }
 }
+
+/** What a stylesheet the site does not have loads as: nothing. */
+const EMPTY_STYLESHEETS = [RESOLVED_USER_CSS, RESOLVED_THEME_CSS, RESOLVED_CODE_CSS, RESOLVED_TAILWIND_CSS]
 
 /** The llms modules of the packages, as `{ label, module }` in site order. */
 function llmsModule(sources: LlmsSource[]): string {
@@ -85,6 +93,9 @@ export function siteVirtualPlugin(
             if (source === THEME_CSS_ID) {
                 return stylesheets.theme ?? RESOLVED_THEME_CSS
             }
+            if (source === CODE_CSS_ID) {
+                return stylesheets.code ?? RESOLVED_CODE_CSS
+            }
             if (source === BRIDGE_CSS_ID) {
                 return stylesheets.bridge
             }
@@ -103,7 +114,7 @@ export function siteVirtualPlugin(
             if (id === RESOLVED_LLMS) {
                 return llmsModule(llms)
             }
-            if (id === RESOLVED_USER_CSS || id === RESOLVED_THEME_CSS || id === RESOLVED_TAILWIND_CSS) {
+            if (EMPTY_STYLESHEETS.includes(id)) {
                 return ''
             }
             return null

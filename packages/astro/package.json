@@ -38,6 +38,7 @@
         "./default.css": "./dist/default.css",
         "./styles.css": "./dist/styles.css",
         "./themes/*/dark.css": "./dist/themes/*/dark.css",
+        "./shiki-dual.css": "./dist/shiki-dual.css",
         "./themes/*.css": "./dist/themes/*/index.css"
     },
     "publishConfig": {

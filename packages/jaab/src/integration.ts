@@ -30,14 +30,14 @@ const routeEntrypoint = (file: string) => {
 const LAYOUT_ID = 'virtual:jaab/layout'
 const RESOLVED_LAYOUT_ID = `\0${LAYOUT_ID}`
 const DEFAULT_LAYOUT = fileURLToPath(new URL('./layouts/Default.astro', import.meta.url))
+const MARKDOWN_STYLES = fileURLToPath(new URL('./layouts/markdown-styles.ts', import.meta.url))
 
-/** `virtual:jaab/layout`: the component every page of the blog renders in.
- *  A project's layout leaves out the shell's stylesheets, but the Markdown
- *  keeps the theme's palette, which JAAB's own layout loads among them. */
+/** `virtual:jaab/layout`: the component every page of the blog renders in. The
+ *  Markdown's stylesheets come before a project's layout, whose rules win over them. */
 function layoutModule(file: string) {
     const isProjectLayout = file !== DEFAULT_LAYOUT
     const lines = [
-        ...(isProjectLayout ? ["import 'virtual:jaamd/theme.css';"] : []),
+        ...(isProjectLayout ? [`import ${JSON.stringify(MARKDOWN_STYLES)};`] : []),
         `export { default } from ${JSON.stringify(file)};`,
     ]
 
