@@ -57,7 +57,7 @@
     },
     "devDependencies": {
         "@astrojs/markdown-remark": "^7.3.5",
-        "@astrojs/markdown-satteri": "^0.4.6",
+        "@astrojs/markdown-satteri": "^0.5.1",
         "astro": "^7.4.4",
         "typescript": "^6.0.0"
     },

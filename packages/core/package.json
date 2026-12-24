@@ -72,7 +72,7 @@
         "remark-gfm": "^4.0.1",
         "remark-parse": "^11.0.0",
         "remark-rehype": "^11.1.2",
-        "satteri": "^0.10.5",
+        "satteri": "^0.11.7",
         "shiki": "4.4.3",
         "typescript": "^6.0.0"
     },
