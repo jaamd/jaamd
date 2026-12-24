@@ -97,5 +97,6 @@ Every link in them to a heading on the page, as `#install`, is watched.
 ```
 
 The section in view is the topmost heading in a band of the window: from where
-an anchored heading comes to rest, its `scroll-margin-top`, down to 30% of the
-height.
+an anchored heading comes to rest, its `scroll-margin-top` and the page's
+`scroll-padding-top`, down to 30% of the height. At the end of the page, where
+the last headings cannot reach the band, it is the one the address names.

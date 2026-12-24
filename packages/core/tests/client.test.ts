@@ -9,6 +9,7 @@ const window = new Window({ url: 'https://example.dev/' })
 const { document } = window
 
 for (const name of [
+    'window',
     'document',
     'Element',
     'HTMLButtonElement',
@@ -59,6 +60,31 @@ function withObserver(Fake: unknown, run: () => void) {
     }
 }
 
+type Report = (entries: { target: Element; isIntersecting: boolean }[]) => void
+
+/** An observer that reports what a test tells it to, for `withObserver`. */
+class FakeObserver {
+    static created: FakeObserver[] = []
+    observed: Element[] = []
+    disconnected = false
+    report: Report
+    rootMargin: string
+
+    constructor(report: Report, options: { rootMargin: string }) {
+        this.report = report
+        this.rootMargin = options.rootMargin
+        FakeObserver.created.push(this)
+    }
+
+    observe(target: Element) {
+        this.observed.push(target)
+    }
+
+    disconnect() {
+        this.disconnected = true
+    }
+}
+
 const click = (el: Element | null) => {
     return el?.dispatchEvent(new window.MouseEvent('click', { bubbles: true }) as unknown as Event)
 }
@@ -71,6 +97,7 @@ const selected = (root: HTMLElement) => {
 
 beforeEach(() => {
     document.body.innerHTML = ''
+    FakeObserver.created = []
 })
 
 test('an element is enhanced: links, buttons, wrappers and roles', () => {
@@ -333,75 +360,147 @@ test('the cleanup releases the listeners once no call is left', () => {
     disposeSecond()
 })
 
-test("the cleanup of an earlier TOC run leaves a later run's observer alone", () => {
-    const observers: { disconnected: boolean }[] = []
-    class FakeObserver {
-        disconnected = false
-        constructor() {
-            observers.push(this)
-        }
-        observe() {}
-        disconnect() {
-            this.disconnected = true
-        }
+/** Three headings `tops` px from the top of the view, and a TOC of them. */
+function mountToc(tops: number[]) {
+    const ids = ['setup', 'usage', 'limits']
+    const headings = ids.map((id) => {
+        return `<h2 id="${id}">${id}</h2>`
+    })
+    const links = ids.map((id) => {
+        return `<a href="#${id}">${id}</a>`
+    })
+    const root = mount(`${headings.join('')}<nav class="jaamd-toc">${links.join('')}</nav>`)
+
+    const [setup, usage, limits] = root.querySelectorAll('h2')
+    const place = (positions: number[]) => {
+        ;[setup, usage, limits].forEach((heading, i) => {
+            heading.getBoundingClientRect = () => {
+                return { top: positions[i] } as DOMRect
+            }
+        })
+    }
+    place(tops)
+
+    const current = () => {
+        return [...root.querySelectorAll('[aria-current="location"]')].map((link) => {
+            return link.textContent
+        })
     }
 
+    return { root, setup, usage, limits, place, current }
+}
+
+/** The page's own height; the view of happy-dom is 768 px high. */
+function pageHeight(height: number) {
+    Object.defineProperty(document.documentElement, 'scrollHeight', { value: height, configurable: true })
+}
+
+test('the TOC lights the topmost heading of the band, which starts where an anchor comes to rest', () => {
+    const { root, setup, usage, current } = mountToc([100, 200, 900])
+    setup.style.scrollMarginTop = '80px'
+    document.documentElement.style.scrollPaddingTop = '20px'
+    pageHeight(5000)
+
+    withObserver(FakeObserver, () => {
+        const stop = initToc(root)
+        const [observer] = FakeObserver.created
+        assert.equal(observer.rootMargin, '-100px 0px -70% 0px')
+
+        observer.report([
+            { target: setup, isIntersecting: true },
+            { target: usage, isIntersecting: true },
+        ])
+        assert.deepEqual(current(), ['setup'])
+        stop()
+    })
+    document.documentElement.style.scrollPaddingTop = ''
+})
+
+test('with no heading in the band, the TOC lights the one whose text fills it, and none above them all', () => {
+    const { root, usage, place, current } = mountToc([-900, 60, 1400])
+    usage.style.scrollMarginTop = '80px'
+    pageHeight(5000)
+
+    withObserver(FakeObserver, () => {
+        const stop = initToc(root)
+        const [observer] = FakeObserver.created
+        observer.report([{ target: usage, isIntersecting: true }])
+        assert.deepEqual(current(), ['usage'])
+
+        // Back up, into the text of the section before.
+        place([-300, 700, 2000])
+        observer.report([{ target: usage, isIntersecting: false }])
+        assert.deepEqual(current(), ['setup'])
+
+        place([400, 1400, 2700])
+        observer.report([])
+        assert.deepEqual(current(), [], 'an entry stayed lit above the first heading')
+        stop()
+    })
+})
+
+test('at the end of the page, the TOC lights the heading the address names', () => {
+    const { root, limits, current } = mountToc([-200, 90, 500])
+    window.location.hash = '#limits'
+    pageHeight(768)
+
+    withObserver(FakeObserver, () => {
+        const stop = initToc(root)
+        const [observer] = FakeObserver.created
+        observer.report([])
+        assert.deepEqual(current(), ['limits'])
+
+        // The page cannot scroll any further: only the address changes.
+        window.location.hash = '#usage'
+        window.dispatchEvent(new window.PopStateEvent('popstate'))
+        assert.deepEqual(current(), ['usage'])
+
+        // Scrolled away from the end, the heading in the band is the one.
+        pageHeight(5000)
+        window.location.hash = '#limits'
+        observer.report([{ target: limits, isIntersecting: false }])
+        assert.deepEqual(current(), ['setup'])
+        stop()
+    })
+    window.location.hash = ''
+})
+
+test("the cleanup of an earlier TOC run leaves a later run's observer alone", () => {
     const root = mount('<h2 id="setup">Setup</h2><nav class="jaamd-toc"><a href="#setup">Setup</a></nav>')
+
     withObserver(FakeObserver, () => {
         const stopFirst = initToc(root)
         const stopSecond = initToc(root)
-        assert.equal(observers.length, 2)
-        assert.equal(observers[0].disconnected, true, 'the second run did not replace the first')
+        const [first, second] = FakeObserver.created
+        assert.equal(first.disconnected, true, 'the second run did not replace the first')
 
         stopFirst()
-        assert.equal(observers[1].disconnected, false, "the first cleanup stopped the second run's observer")
+        assert.equal(second.disconnected, false, "the first cleanup stopped the second run's observer")
 
         stopSecond()
-        assert.equal(observers[1].disconnected, true)
+        assert.equal(second.disconnected, true)
     })
-    root.remove()
 })
 
 test('a selector points the TOC watching at navs of another markup', () => {
-    const observed: Element[] = []
-    class FakeObserver {
-        observe(target: Element) {
-            observed.push(target)
-        }
-        disconnect() {}
-    }
-
     const root = mount('<h2 id="setup">Setup</h2><nav id="side"><a href="#setup">Setup</a></nav>')
+
     withObserver(FakeObserver, () => {
         initToc(root)()
-        assert.equal(observed.length, 0, 'a nav without the JAAMD class was watched by default')
+        assert.equal(FakeObserver.created.length, 0, 'a nav without the JAAMD class was watched by default')
 
-        const stop = initToc(root, { selector: '#side' })
-        assert.deepEqual(
-            observed.map((target) => {
-                return target.id
-            }),
-            ['setup'],
-        )
-        stop()
+        initToc(root, { selector: '#side' })()
+        const [observer] = FakeObserver.created
+        assert.deepEqual(observer.observed, [root.querySelector('h2')])
     })
-    root.remove()
 })
 
 test("a link to another page's heading of the same name is not this page's", () => {
-    const observed: Element[] = []
-    class FakeObserver {
-        observe(target: Element) {
-            observed.push(target)
-        }
-        disconnect() {}
-    }
-
     const root = mount('<h2 id="setup">Setup</h2><nav id="side"><a href="/other/#setup">Setup</a></nav>')
+
     withObserver(FakeObserver, () => {
         initToc(root, { selector: '#side' })()
     })
-    root.remove()
 
-    assert.equal(observed.length, 0)
+    assert.equal(FakeObserver.created.length, 0)
 })
