@@ -1,8 +1,8 @@
 name: Astro latest
 
-# The fixtures and the sites pin astro ^7, so CI never sees a new major. This
-# builds them on the latest Astro once a week: red means the next release needs
-# checking before users meet it.
+# The lockfile holds Astro still, so CI never sees the version a new project
+# installs. This builds the fixtures and the sites on the latest Astro once a
+# week: red means the next release needs checking before users meet it.
 on:
     schedule:
         - cron: '0 6 * * 1'
@@ -14,6 +14,7 @@ permissions:
 jobs:
     build:
         runs-on: ubuntu-latest
+        timeout-minutes: 20
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
@@ -24,5 +25,6 @@ jobs:
                   node-version: '24'
                   cache: pnpm
             - run: pnpm install --frozen-lockfile
-            - run: pnpm --filter jaamd-fixture --filter jaad-fixture --filter jaab-fixture --filter site --filter docs add astro@latest
+            # In the packages too: with two versions of Astro in the workspace nothing builds.
+            - run: pnpm -r update --latest astro "@astrojs/*"
             - run: pnpm test:build
