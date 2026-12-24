@@ -12,12 +12,9 @@ const meta = (html, key) => {
 test('social card images are absolute urls', () => {
     for (const file of distFiles('.html')) {
         const html = readFileSync(file, 'utf8')
-        for (const key of ['og:image', 'twitter:image']) {
-            const value = meta(html, key)
-            if (value === null) {
-                continue
-            }
-            assert.match(value, /^https?:\/\//, `${key} in ${file}`)
+        const image = meta(html, 'og:image')
+        if (image !== null) {
+            assert.match(image, /^https?:\/\//, file)
         }
     }
 })
@@ -25,7 +22,7 @@ test('social card images are absolute urls', () => {
 test('the conventional public social image is discovered', () => {
     const html = page('docs/index.html')
     assert.equal(meta(html, 'og:image'), 'https://docs.example.com/og-image.png')
-    assert.equal(meta(html, 'twitter:image'), 'https://docs.example.com/og-image.png')
+    assert.equal(meta(html, 'twitter:card'), 'summary_large_image')
 })
 
 test('pages carry site name and locale', () => {

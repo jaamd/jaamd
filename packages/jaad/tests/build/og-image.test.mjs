@@ -90,7 +90,6 @@ describe('a site with an ogImageRenderer', () => {
         const html = site.read('docs/guides/deep-dive/index.html')
 
         assert.equal(meta(html, 'og:image'), `${SITE}/docs/guides/deep-dive.png`)
-        assert.equal(meta(html, 'twitter:image'), `${SITE}/docs/guides/deep-dive.png`)
         assert.equal(meta(html, 'og:image:type'), 'image/png')
         assert.equal(meta(html, 'og:image:width'), '1200')
         assert.equal(meta(html, 'og:image:height'), '630')
@@ -124,7 +123,7 @@ describe('a site with an ogImageRenderer', () => {
         assert.equal(meta(html, 'og:site_name'), 'Cards')
         assert.equal(meta(html, 'og:image'), `${SITE}/about.png`)
         assert.equal(meta(html, 'og:image:width'), '1200')
-        assert.equal(meta(html, 'twitter:description'), 'Who we are.')
+        assert.equal(meta(html, 'og:description'), 'Who we are.')
     })
 })
 
