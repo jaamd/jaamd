@@ -5,6 +5,7 @@ import type { HastPluginDefinition } from 'satteri'
 import type { Plugin } from 'unified'
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
+import { Window } from 'happy-dom'
 import rehypeStringify from 'rehype-stringify'
 import remarkGfm from 'remark-gfm'
 import remarkParse from 'remark-parse'
@@ -208,6 +209,21 @@ for (const [name, render] of Object.entries(processors)) {
             const html = await render({ labels: { headingLink: 'Vai alla sezione', toc: 'Indice' } })
             assert.match(html, /aria-label="Vai alla sezione: Setup"/)
             assert.match(html, /<nav class="jaamd-toc" aria-label="Indice">\s*<ul>/)
+        })
+
+        test('a tab label and a title are text, whatever they hold', async () => {
+            const hostile = `<script>alert('x')</script>&">`
+            const html = await render(
+                {},
+                `:::code-tabs\n\`\`\`js ${hostile}\nx\n\`\`\`\n:::\n\n:::toc[${hostile.replace('<', '\\<')}]\n- [A](#a)\n:::\n`,
+            )
+            const page = new Window().document
+            page.body.innerHTML = html
+
+            assert.equal(page.querySelector('script'), null)
+            assert.equal(page.querySelector('.jaamd-code-tab-btn')?.textContent, hostile)
+            assert.equal(page.querySelector('.jaamd-toc-title')?.textContent, hostile)
+            assert.equal(page.querySelector('.jaamd-toc')?.getAttribute('aria-label'), hostile)
         })
 
         test('an alert marker with text on its line leaves a plain blockquote', async () => {

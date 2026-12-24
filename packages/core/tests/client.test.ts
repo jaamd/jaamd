@@ -3,7 +3,11 @@
 import assert from 'node:assert/strict'
 import { beforeEach, test } from 'node:test'
 import { Window } from 'happy-dom'
-import { codeTabsHtml } from '../src/render.ts'
+import rehypeStringify from 'rehype-stringify'
+import remarkParse from 'remark-parse'
+import remarkRehype from 'remark-rehype'
+import { unified } from 'unified'
+import { unifiedPlugins } from '../src/unified/index.ts'
 
 const window = new Window({ url: 'https://example.dev/' })
 const { document } = window
@@ -28,14 +32,19 @@ Object.defineProperty(window.HTMLButtonElement.prototype, 'command', { value: ''
 // After the globals: the module reads `document` when called, not when loaded.
 const { enhance, initToc } = await import('../src/client/index.ts')
 
-const tabs = codeTabsHtml('jaamd-tabs-x', ['npm', 'pnpm'])
+const tabs = await unified()
+    .use(remarkParse)
+    .use(unifiedPlugins().remarkPlugins)
+    .use(remarkRehype)
+    .use(rehypeStringify)
+    .process(':::code-tabs\n```bash npm\na\n```\n```bash pnpm\nb\n```\n:::')
 const MARKDOWN = `
 <h2>Setup</h2>
 <pre><code>npm install</code></pre>
 <table><tbody><tr><td>1</td></tr></tbody></table>
 <img src="/a.png" alt="A diagram">
 <p>The butler <span class="jaamd-spoiler">did it</span>.</p>
-${tabs.open}${tabs.panelOpen(0)}<pre><code>a</code></pre>${tabs.panelClose}${tabs.panelOpen(1)}<pre><code>b</code></pre>${tabs.panelClose}${tabs.close}
+${tabs}
 `
 
 /** A wrapper with the markdown in it, attached to the page. */

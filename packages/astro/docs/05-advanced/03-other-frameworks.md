@@ -61,14 +61,15 @@ const { remarkPlugins, rehypePlugins } = unifiedPlugins({ headingIds: rehypeSlug
 const html = await unified()
     .use(remarkParse)
     .use(remarkPlugins)
-    .use(remarkRehype, { allowDangerousHtml: true })
+    .use(remarkRehype)
     .use(rehypePlugins)
-    .use(rehypeStringify, { allowDangerousHtml: true })
+    .use(rehypeStringify)
     .process(source)
 ```
 
-`allowDangerousHtml` keeps the HTML the plugins write, such as heading links and
-code tabs: without it, `remark-rehype` and `rehype-stringify` drop it.
+HTML written in the Markdown is dropped. For Markdown you trust,
+`allowDangerousHtml: true` keeps it, passed to both `remarkRehype` and
+`rehypeStringify`.
 
 `satteriPlugins()` does the same for Sätteri, parser features included. Sätteri
 gives headings no ids of its own, so this example adds GitHub's:
