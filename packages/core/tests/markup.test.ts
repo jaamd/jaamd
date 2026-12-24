@@ -58,3 +58,7 @@ test('the lightbox sets its own margin, so a reset cannot pin it to a corner', (
     const rule = css.match(/\.jaamd-lightbox\s*\{([^}]*)/)?.[1] ?? ''
     assert.match(rule, /(^|;|\s)margin:\s*auto\s*;/)
 })
+
+test("the keyboard does not stop on the anchor of the footnotes' hidden title", () => {
+    assert.match(css, /\.sr-only \.jaamd-heading-link\s*\{\s*display:\s*none/)
+})

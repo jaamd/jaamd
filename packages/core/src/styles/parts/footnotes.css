@@ -17,6 +17,11 @@
         font-size: var(--jaamd-font-size-footnotes, calc(var(--jaamd-font-size) * 0.85));
         color: var(--jaamd-color-fg);
 
+        /* The title is for screen readers alone: the keyboard would stop on an anchor nobody sees. */
+        & > .sr-only .jaamd-heading-link {
+            display: none;
+        }
+
         & ol {
             margin-top: 0;
             padding-left: 1.25rem;
