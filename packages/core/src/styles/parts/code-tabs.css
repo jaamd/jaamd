@@ -73,4 +73,12 @@
         border: none;
         border-radius: 0;
     }
+
+    /* The tabs draw the box: an Expressive Code frame loses its own. */
+    & .jaamd-code-tabs .expressive-code {
+        --ec-brdRad: 0rem;
+        --ec-brdWd: 0px;
+        --ec-frm-frameBoxShdCssVal: none;
+        margin: 0;
+    }
 }

@@ -55,7 +55,7 @@ jobs:
 
                   changed="$(git diff --name-only "origin/$GITHUB_BASE_REF...HEAD")"
                   if echo "$changed" | grep -qvE '^(packages|site)/' ||
-                     echo "$changed" | grep -qE '^packages/[^/]+/tests/fixture/'; then
+                     echo "$changed" | grep -qE '^packages/[^/]+/tests/fixture[^/]*/'; then
                     exit 0
                   fi
 
