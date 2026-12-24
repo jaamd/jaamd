@@ -1,6 +1,6 @@
 {
     "name": "@jaamd/jaab",
-    "version": "1.4.1",
+    "version": "2.0.0",
     "description": "Blogging, refined: a blog from a folder of markdown, as an Astro integration.",
     "keywords": [
         "astro",
