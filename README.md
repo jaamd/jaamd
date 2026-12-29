@@ -34,16 +34,15 @@ Site: [jaamd.org](https://jaamd.org). Documentation: [docs.jaamd.org](https://do
 
 ## Packages
 
-| Package                             | What                                                           |
-| ----------------------------------- | -------------------------------------------------------------- |
-| [`@jaamd/astro`](/packages/astro)   | The Astro integration: plugins, enhancements, styles, themes   |
-| [`@jaamd/react`](/packages/react)   | The same Markdown, styles and themes for React                 |
-| [`@jaamd/core`](/packages/core)     | The framework-agnostic part both build on                      |
-| [`@jaamd/jaad`](/packages/jaad)     | A documentation site from a folder of Markdown, built on jaamd |
-| [`@jaamd/jaab`](/packages/jaab)     | A blog from a folder of Markdown, on the same shell as JAAD    |
-| [`@jaamd/create`](/packages/create) | Scaffolds docs, a blog or both: `npm create @jaamd@latest`     |
+| Package                             | What                                                         |
+| ----------------------------------- | ------------------------------------------------------------ |
+| [`@jaamd/astro`](/packages/astro)   | The Astro integration: plugins, enhancements, styles, themes |
+| [`@jaamd/react`](/packages/react)   | The same Markdown, styles and themes for React               |
+| [`@jaamd/core`](/packages/core)     | The framework-agnostic part both build on                    |
+| [`@jaamd/site`](/packages/site)     | JAAD and JAAB: documentation and a blog from Markdown files  |
+| [`@jaamd/create`](/packages/create) | Scaffolds docs, a blog or both: `npm create @jaamd@latest`   |
 
-Each package keeps its tests in `tests/`; `astro`, `jaad` and `jaab` add a fixture site for the build assertions.
+Each package keeps its tests in `tests/`; `astro` and `site` add fixture sites for the build assertions.
 
 ```bash
 pnpm install
