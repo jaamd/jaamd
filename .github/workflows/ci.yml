@@ -61,7 +61,7 @@ jobs:
 
                   filter="--filter=...[origin/$GITHUB_BASE_REF]"
                   # The site checks its palette against the shell's stylesheet.
-                  if echo "$changed" | grep -qE '^packages/site/src/styles/'; then
+                  if echo "$changed" | grep -qE '^packages/site/src/shell/styles/'; then
                     filter="$filter --filter=site"
                   fi
                   # docs.jaamd.org draws its cards with the site's code.

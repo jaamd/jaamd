@@ -1,0 +1,4 @@
+/* The blog's own components, on the site's tokens: the site stylesheet ships
+   Tailwind's preflight, the shell and the tokens themselves. */
+@reference '../styles/site.css';
+@import './blog.css';

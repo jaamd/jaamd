@@ -1,0 +1,11 @@
+---
+import { ui } from '../../../content/runtime.ts'
+import NotFound from '../../components/NotFound.astro'
+import Layout from '../layouts/Blog.astro'
+
+const t = ui()
+---
+
+<Layout title="404" description={t('notFound.text')} head={{ noindex: true }}>
+    <NotFound />
+</Layout>

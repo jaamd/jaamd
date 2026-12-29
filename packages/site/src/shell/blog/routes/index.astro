@@ -1,0 +1,8 @@
+---
+import { getBlogIndex } from '../../../content/blog/index.ts'
+import IndexPage from '../components/IndexPage.astro'
+
+const index = await getBlogIndex()
+---
+
+<IndexPage {index} />

@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { detectLocales, resolveLocaleTree, validateLocaleTree } from '../../src/locale-tree.ts'
+import { detectLocales, resolveLocaleTree, validateLocaleTree } from '../../src/content/locale-tree.ts'
 import {
     defaultLocaleOf,
     describeLocale,
@@ -16,11 +16,10 @@ import {
     prefixedLocales,
     routedLocales,
     splitLocale,
-} from '../../src/locales.ts'
+} from '../../src/content/locales.ts'
 
 /** The names JAAD's errors give its tree. */
 const NAMES = {
-    product: 'jaad',
     content: 'documentation',
     dir: 'docs',
     remedy: 'Move every page under a locale directory, or set locales: false.',
@@ -233,17 +232,16 @@ test('lang has to name one of the directories', () => {
     }
 })
 
-test('a package names its own tree in the error', () => {
+test('the error names the tree it is about', () => {
     const dir = docsTree(['en/01-a.md', 'it/01-a.md', 'index.md'])
     try {
         assert.throws(() => {
             validateLocaleTree(dir, ['en', 'it'], 'en', {
-                product: 'jaab',
                 content: 'blog',
                 dir: 'posts',
                 remedy: 'Move every post under a language directory.',
             })
-        }, /^Error: jaab: mixed blog tree\n {2}posts\/index\.md is not a locale, but en, it are\nMove every post under a language directory\.$/)
+        }, /^Error: jaamd: mixed blog tree\n {2}posts\/index\.md is not a locale, but en, it are\nMove every post under a language directory\.$/)
     } finally {
         rmSync(dir, { recursive: true })
     }

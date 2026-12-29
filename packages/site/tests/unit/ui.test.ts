@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { UI_CATALOGS, UI_DEFAULTS, UI_KEYS, uiString } from '../../src/ui.ts'
-import { ITALIAN_UI } from '../../src/ui/it.ts'
+import { UI_CATALOGS, UI_DEFAULTS, UI_KEYS, uiString } from '../../src/content/ui.ts'
+import { ITALIAN_UI } from '../../src/content/ui/it.ts'
 
 test("a locale's override wins over its bundled catalogue", () => {
     const overrides = { it: { 'page.copy': 'Copia la pagina' } }

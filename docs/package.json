@@ -12,7 +12,7 @@
         "test": "node --test tests/worker.test.ts"
     },
     "dependencies": {
-        "@jaamd/jaad": "workspace:^",
+        "@jaamd/site": "workspace:^",
         "astro": "^7.4.2",
         "satori": "^0.65.0",
         "sharp": "^0.35.5"

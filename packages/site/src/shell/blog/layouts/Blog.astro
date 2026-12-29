@@ -1,0 +1,34 @@
+---
+import type { LocaleAlternate } from '../../../content/locales.ts'
+import type { ComponentProps } from 'astro/types'
+import { BLOG_LOCALISED } from '../../../content/blog/runtime.ts'
+import Shell from '../../layouts/Shell.astro'
+// The site's rules, the blog's, the type of the Markdown, then the project's own.
+import '../../../../dist/site.css'
+import '../../../../dist/blog.css'
+import '../../styles/jaamd-typography.css'
+import '@jaamd/astro/default.css'
+import '@jaamd/astro/styles.css'
+import 'virtual:jaamd/theme.css'
+import 'virtual:jaamd/code.css'
+import 'virtual:jaamd/bridge.css'
+import 'virtual:jaamd/user.css'
+
+// The blog has no search index: the header offers its languages alone.
+type Props = Omit<ComponentProps<typeof Shell>, 'header'> & {
+    /** The page's language; the site's default when unset. */
+    locale?: string | undefined
+    /** The page in each of the blog's languages, for the switcher. */
+    alternates?: LocaleAlternate[] | undefined
+}
+
+const { locale, alternates = [], ...shell } = Astro.props
+// A blog in one language leaves the header in the site's default language,
+// so its pages share the docs' header across a view transition.
+const headerLocale = BLOG_LOCALISED ? locale : undefined
+---
+
+<Shell {...shell} header={{ locale: headerLocale, alternates }}>
+    <slot name="head" slot="head" />
+    <slot />
+</Shell>

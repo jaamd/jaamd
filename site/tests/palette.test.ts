@@ -23,23 +23,23 @@ function tokens(file: string, selector: string): Map<string, string> {
     return new Map(declarations)
 }
 
-// jaamd.org keeps its own palette, so nothing forces it to agree with JAAD's,
+// jaamd.org keeps its own palette, so nothing forces it to agree with the docs',
 // which docs.jaamd.org uses. If they drift, the two stop looking like one site.
 for (const [mode, selectors] of [
     ['light', [':root', '@theme static']],
     ['dark', ['html.dark', 'html.dark']],
 ] as const) {
-    test(`the site's ${mode} palette is JAAD's`, () => {
+    test(`the site's ${mode} palette is the docs'`, () => {
         const site = tokens('site/src/styles/identity.css', selectors[0])
-        const jaad = tokens('packages/site/src/styles/global.css', selectors[1])
+        const shell = tokens('packages/site/src/shell/styles/global.css', selectors[1])
 
         assert.ok(site.size > 0, 'no tokens found in the site')
         const differing = [...site]
             .filter(([name, value]) => {
-                return jaad.get(name) !== value
+                return shell.get(name) !== value
             })
             .map(([name, value]) => {
-                return `${name}: ${value} (JAAD: ${jaad.get(name) ?? 'none'})`
+                return `${name}: ${value} (docs: ${shell.get(name) ?? 'none'})`
             })
         assert.deepEqual(differing, [])
     })

@@ -1,11 +1,67 @@
 # @jaamd/site
 
-The site shell shared by [JAAD](https://docs.jaamd.org/jaad) and JAAB: header, footer, search palette, themes, fonts, interface strings, and the Markdown export behind `.md` pages and `llms.txt`.
+Documentation, a blog, or both, from folders of Markdown files, as an
+[Astro](https://astro.build) integration. The docs are **JAAD**, Just Another
+Astro Docs; the blog is **JAAB**, Just Another Astro Blog.
 
-Each of them includes the site integration before its own. The first in the project acts for all: it checks that they share one version, the same site options and a base each, then registers JAAMD, the sitemap, the fonts, Tailwind, the 404 and the root `llms.txt` once. Its stylesheet, `site.css`, holds Tailwind's preflight, the tokens and the shell, so a site loads them once whatever packages it has; each package's own holds only its components. A page of the project on a route of theirs stops the build.
+```bash
+npm create @jaamd@latest
+```
 
-It is internal. Its modules change with JAAD and JAAB, in any release, with no semver promise, and each of them pins it to its own version. Install `@jaamd/jaad` or `@jaamd/jaab` instead, and import from them.
+Or add it to an Astro project:
+
+```bash
+npm install @jaamd/site
+```
+
+```js
+// astro.config.mjs
+import site from '@jaamd/site'
+import { defineConfig } from 'astro/config'
+
+export default defineConfig({
+    site: 'https://example.dev',
+    integrations: [
+        site({
+            title: 'My Project',
+            docs: { routeBase: '/docs' },
+            blog: { routeBase: '/blog' },
+        }),
+    ],
+})
+```
+
+```ts
+// src/content.config.ts
+export { collections } from '@jaamd/site/collections'
+```
+
+The pages come ready-made. For a structure of your own, set `pages: false` and
+write them, with functions for their content:
+
+```astro
+---
+// src/pages/blog/[...slug].astro
+import { getPost, postPaths } from '@jaamd/site/blog'
+import Meta from '@jaamd/site/Meta.astro'
+
+export const getStaticPaths = postPaths
+
+const { post, Content, meta } = await getPost(Astro.props.post)
+---
+```
+
+The feed, the search index, `llms.txt`, the Markdown of each page and the
+metadata are written either way.
+
+## Documentation
+
+The documentation ships with the package, in
+[`docs/`](https://github.com/jaamd/jaamd/tree/main/packages/site/docs): once
+installed, at `node_modules/@jaamd/site/docs/`. Point an agent's `AGENTS.md`
+there; projects made with `npm create @jaamd` already do. It is also published at
+[docs.jaamd.org/site](https://docs.jaamd.org/site).
 
 ## License
 
-MIT
+[MIT](https://github.com/jaamd/jaamd/blob/main/packages/site/LICENSE)

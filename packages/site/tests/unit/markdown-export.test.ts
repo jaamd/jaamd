@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { builtImageUrls, exportMarkdown, sourceKey, type MarkdownExportContext } from '../../src/markdown-export.ts'
+import {
+    builtImageUrls,
+    exportMarkdown,
+    sourceKey,
+    type MarkdownExportContext,
+} from '../../src/content/markdown-export.ts'
 
 const CONTEXT: MarkdownExportContext = {
     markdownUrls: new Map([

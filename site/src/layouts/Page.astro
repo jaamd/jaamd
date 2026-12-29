@@ -1,7 +1,6 @@
 ---
-import type { BlogMeta as BlogMetaProps } from '@jaamd/jaab/layout'
-import BlogMeta from '@jaamd/jaab/components/BlogMeta.astro'
-import SiteMeta from '@jaamd/jaab/components/SiteMeta.astro'
+import type { PageMeta } from '@jaamd/site/blog'
+import Meta from '@jaamd/site/Meta.astro'
 import { Font } from 'astro:assets'
 import Icon from '../components/Icon.astro'
 import ThemeToggle from '../components/ThemeToggle.astro'
@@ -15,8 +14,8 @@ interface Props {
     notFound?: boolean
     /** schema.org data of the page. */
     jsonLd?: Record<string, unknown>
-    /** A page of the blog: JAAB's metadata, its title included, in place of the rest. */
-    blogMeta?: BlogMetaProps
+    /** The metadata of a page of the blog, its title included, in place of the rest. */
+    meta?: PageMeta
 }
 
 const {
@@ -24,9 +23,9 @@ const {
     description = 'Markdown, refined: alerts, code tabs, a table of contents, spoilers, heading anchors, copy buttons, a lightbox and themes.',
     notFound = false,
     jsonLd,
-    blogMeta,
+    meta,
 } = Astro.props
-const pageTitle = blogMeta?.head.title ?? (title ? `${title} | JAAMD` : 'JAAMD')
+const pageTitle = meta?.head.title ?? (title ? `${title} | JAAMD` : 'JAAMD')
 
 // public/og-image.png is 1200×630; the blog's pages have cards of their own.
 const head = {
@@ -67,7 +66,7 @@ const darkScript = `(function () {
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>{pageTitle}</title>
-        {blogMeta ? <BlogMeta {...blogMeta} /> : <SiteMeta head={head} />}
+        <Meta {...(meta ?? { head })} />
         {json && <script type="application/ld+json" set:html={json} is:inline />}
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <Font cssVariable="--font-inter" preload />

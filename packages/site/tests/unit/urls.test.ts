@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { normaliseBasePath, pageUrlsEndWithSlash, withDeploymentBase } from '../../src/urls.ts'
+import { normaliseBasePath, pageUrlsEndWithSlash, withDeploymentBase } from '../../src/content/urls.ts'
 
 test('base paths are normalised without a trailing slash', () => {
     assert.equal(normaliseBasePath('/'), '')

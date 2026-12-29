@@ -1,0 +1,16 @@
+---
+import type { PageMeta } from './meta.ts'
+import HeadTags from './HeadTags.astro'
+import StructuredData from './StructuredData.astro'
+
+/** The metadata the site's pages have, for the `<head>` of a page of the
+ *  project's own, whose `<title>` stays the page's: `<Meta {...meta} />` with
+ *  the `meta` of a post or of a docs page, `<Meta head={{ title, description }} />`
+ *  anywhere else. */
+type Props = PageMeta
+
+const { head, structuredData } = Astro.props
+---
+
+<HeadTags {...head} />
+{structuredData && <StructuredData {...structuredData} />}

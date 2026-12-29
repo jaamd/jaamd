@@ -1,9 +1,0 @@
-{
-    "extends": "astro/tsconfigs/strictest",
-    "compilerOptions": {
-        "allowImportingTsExtensions": true,
-        "noEmit": true
-    },
-    "include": ["**/*.ts", "**/*.astro"],
-    "exclude": ["node_modules", "tests"]
-}

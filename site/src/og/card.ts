@@ -5,7 +5,7 @@
  * satori lays the card out as SVG, with the text as paths; sharp makes it a PNG.
  * The fonts are static Fontsource cuts: satori reads neither woff2 nor variable fonts.
  */
-import type { OgImagePage } from '@jaamd/jaab'
+import type { OgImagePage } from '@jaamd/site'
 import satori from 'satori'
 import sharp from 'sharp'
 import interSemiBold from './fonts/inter-latin-600-normal.woff?inline'

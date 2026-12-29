@@ -14,7 +14,7 @@ export function movedTo(path: string): string | null {
         return `${DOCS}${path.slice('/docs'.length)}`
     }
     if (path === '/jaad' || path.startsWith('/jaad/')) {
-        return `${DOCS}/jaad`
+        return `${DOCS}/site`
     }
     return null
 }

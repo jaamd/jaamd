@@ -7,7 +7,7 @@ import {
     authorShape,
     pageAuthors,
     resolveAuthors,
-} from '../../src/authors.ts'
+} from '../../src/content/authors.ts'
 
 const PEOPLE = {
     ada: { name: 'Ada Lovelace', url: 'https://ada.example' },
@@ -37,11 +37,11 @@ test('an empty list names nobody, even with a default', () => {
 })
 
 test('the default author has to be one of the people', () => {
-    assertDefaultAuthor('jaad', 'ada', PEOPLE)
-    assertDefaultAuthor('jaad', undefined, PEOPLE)
+    assertDefaultAuthor('docs', 'ada', PEOPLE)
+    assertDefaultAuthor('docs', undefined, PEOPLE)
     assert.throws(() => {
-        assertDefaultAuthor('jaad', 'ghost', PEOPLE)
-    }, /jaad: author is "ghost", which authors does not list\n {2}Add it to authors/)
+        assertDefaultAuthor('docs', 'ghost', PEOPLE)
+    }, /jaamd: docs\.author is "ghost", which authors does not list\n {2}Add it to authors/)
 })
 
 test("a root-relative url follows the deployment base; metadata's is absolute", () => {

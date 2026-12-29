@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { markdownPathFor, prefersMarkdown, quality } from '../../src/negotiation.ts'
+import { markdownPathFor, prefersMarkdown, quality } from '../../src/content/negotiation.ts'
 
 test('quality reads q values, in any case and with spaces, and defaults to 1', () => {
     assert.equal(quality('text/markdown, text/html;q=0.9', 'text/markdown'), 1)

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, test } from 'node:test'
 import { Window, type Event, type HTMLDialogElement, type HTMLElement, type HTMLInputElement } from 'happy-dom'
-import { SEARCH_INDEX_VERSION, type SearchIndex } from '../../src/search.ts'
+import { SEARCH_INDEX_VERSION, type SearchIndex } from '../../src/content/search.ts'
 
 const window = new Window({ url: 'https://example.dev/' })
 const { document } = window
@@ -13,7 +13,7 @@ for (const name of ['document', 'navigator', 'customElements', 'HTMLElement', 'K
 }
 
 // After the globals: the element class extends `HTMLElement` as it loads.
-const { defineSiteSearch } = await import('../../src/components/search-palette.ts')
+const { defineSiteSearch } = await import('../../src/shell/components/search-palette.ts')
 defineSiteSearch()
 
 /** The results followed, as Astro's router sees them: clicks that reach the document. */

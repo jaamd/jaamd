@@ -1,0 +1,10 @@
+---
+import { getPost, postPaths } from '../../../content/blog/index.ts'
+import PostPage from '../components/PostPage.astro'
+
+export const getStaticPaths = postPaths
+
+const page = await getPost(Astro.props.post)
+---
+
+<PostPage {page} />

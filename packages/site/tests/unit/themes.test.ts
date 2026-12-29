@@ -6,9 +6,9 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { bundledThemes } from 'shiki'
 import { resolveStylesheets, shikiTheme } from '../../src/config.ts'
-import { PRESETS } from '../../src/themes.ts'
+import { PRESETS } from '../../src/shell/themes.ts'
 
-const SITE = join(dirname(fileURLToPath(import.meta.url)), '../../src')
+const SHELL = join(dirname(fileURLToPath(import.meta.url)), '../../src/shell')
 
 /** A project with no stylesheet of its own. */
 const PROJECT = { root: '/', publicDir: '/public', srcDir: '/src' }
@@ -49,7 +49,7 @@ test('two code themes bring the stylesheet that switches between them', () => {
 test('the two bridges never declare the same custom property', () => {
     const declared = (name: string) => {
         return new Set(
-            [...readFileSync(join(SITE, 'styles', name), 'utf8').matchAll(/^\s*(--[a-z0-9-]+):/gm)].map((m) => {
+            [...readFileSync(join(SHELL, 'styles', name), 'utf8').matchAll(/^\s*(--[a-z0-9-]+):/gm)].map((m) => {
                 return m[1]
             }),
         )
@@ -66,7 +66,7 @@ test('the two bridges never declare the same custom property', () => {
 
 // global.css derives everything else from these with color-mix().
 test('the reverse bridge covers every seed global.css expects', () => {
-    const css = readFileSync(join(SITE, 'styles/jaamd-reverse.css'), 'utf8')
+    const css = readFileSync(join(SHELL, 'styles/jaamd-reverse.css'), 'utf8')
 
     for (const seed of [
         '--color-background',

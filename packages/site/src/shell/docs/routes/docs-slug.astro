@@ -1,0 +1,16 @@
+---
+import { docPaths } from '../../../content/docs/index.ts'
+import DocsPage from '../components/DocsPage.astro'
+
+/** Every page but the default language's opening one, which is `docs-index.astro`. */
+export async function getStaticPaths() {
+    const paths = await docPaths()
+    return paths.filter(({ params }) => {
+        return params.slug !== undefined
+    })
+}
+
+const { page } = Astro.props
+---
+
+<DocsPage {page} />

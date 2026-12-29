@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { decodeEntities, htmlText, pageReadingMinutes, readingMinutes } from '../../src/rendered.ts'
+import { decodeEntities, htmlText, pageReadingMinutes, readingMinutes } from '../../src/content/rendered.ts'
 
 test('a tag ends at its own `>`, not at one in an attribute', () => {
     assert.equal(

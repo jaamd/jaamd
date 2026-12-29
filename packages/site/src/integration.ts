@@ -1,37 +1,42 @@
-import type { SiteFeed, SiteModuleConfig } from './config.ts'
-import type { Locale } from './locales.ts'
-import type { ReservedPath, SiteEntry, SiteInstance, SiteMember } from './members.ts'
-import type { AstroIntegration, AstroUserConfig, IntegrationResolvedRoute } from 'astro'
-import { existsSync } from 'node:fs'
-import { createRequire } from 'node:module'
-import { join, relative } from 'node:path'
+import type { ProjectFacts } from './content/paths.ts'
+import type { RedirectSource } from './content/redirects.ts'
+import type { AstroConfig, AstroIntegration, AstroIntegrationLogger, HookParameters } from 'astro'
+import { relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sitemap from '@astrojs/sitemap'
 import jaamd from '@jaamd/astro'
-import { resolveOgImageRenderer, resolveSiteConfig, resolveStylesheets, shikiTheme } from './config.ts'
-import { shellFonts } from './fonts.ts'
-import { inferRepo } from './infer.ts'
-import { defaultLocaleOf } from './locales.ts'
 import {
-    assertOneVersion,
-    assertSameOptions,
-    assertSeparateBases,
-    notFoundPage,
-    packageVersion,
-    pathsReservedInside,
-    rootLlmsServer,
-} from './members.ts'
-import { projectPaths } from './paths.ts'
-import { siteVirtualPlugin } from './virtual.ts'
+    parseConfig,
+    resolveConfig,
+    resolveOgImageRenderer,
+    resolveStylesheets,
+    shikiTheme,
+    type SiteConfig,
+    type SiteResolvedConfig,
+    type SiteUserConfig,
+} from './config.ts'
+import { inferRepo } from './content/infer.ts'
+import { projectPaths } from './content/paths.ts'
+import { mergeRedirects, setupRedirects } from './content/redirects.ts'
+import { pageUrlsEndWithSlash } from './content/urls.ts'
+import { setupBlog } from './setup/blog.ts'
+import { setupDocs } from './setup/docs.ts'
+import {
+    PART_LABELS,
+    baseInside,
+    hasProjectPage,
+    projectClashes,
+    projectFileAt,
+    type PartName,
+    type SetupParams,
+} from './setup/parts.ts'
+import { projectFonts, shellFonts } from './shell/fonts.ts'
+import { THEME_CSS_ID, siteVirtualPlugin } from './virtual.ts'
 
-type SetupParams = Parameters<NonNullable<AstroIntegration['hooks']['astro:config:setup']>>[0]
-type VitePlugins = NonNullable<NonNullable<AstroUserConfig['vite']>['plugins']>
+type Redirects = ReturnType<typeof setupRedirects>
+type ResolvedRoutes = HookParameters<'astro:routes:resolved'>['routes']
 
 const NAME = '@jaamd/site'
-
-const VERSION = packageVersion(new URL('../package.json', import.meta.url))
-
-const NOT_INSTALLED = new Set(['MODULE_NOT_FOUND', 'ERR_PACKAGE_PATH_NOT_EXPORTED'])
 
 const PAGE_EXTENSIONS = ['astro', 'md', 'mdx', 'html', 'js', 'ts']
 
@@ -39,344 +44,251 @@ const ENDPOINT_EXTENSIONS = ['js', 'mjs', 'ts', 'mts']
 
 const ROOT_LLMS_FILES = ['llms.txt', 'llms-full.txt']
 
-/** The site's own `@tailwindcss/vite`, unless it already registered one. */
-export function loadTailwindPlugin(root: string, registered: VitePlugins | undefined): VitePlugins {
-    const plugins = ([registered] as unknown[]).flat(Infinity) as ({
-        name?: string
-    } | null)[]
-    if (
-        plugins.some((p) => {
-            return p?.name?.startsWith('@tailwindcss/vite')
-        })
-    ) {
-        return []
+/** Whether the project adds the integration `name` itself. */
+function hasIntegration(integrations: { name: string }[], name: string): boolean {
+    return integrations.some((integration) => {
+        return integration.name === name
+    })
+}
+
+/** One `site()`, which sets JAAMD up itself: a second of either would load its
+ *  styles and scripts twice. */
+function assertIntegrations(integrations: { name: string }[]): void {
+    const sites = integrations.filter((integration) => {
+        return integration.name === NAME
+    })
+    if (sites.length > 1) {
+        throw new Error('jaamd: site() is in the integrations twice. Keep one, with docs and blog in it.')
     }
 
-    const load = createRequire(join(root, 'package.json'))
-    let tailwindcss: () => VitePlugins
-    try {
-        load.resolve('tailwindcss/package.json')
-        ;({ default: tailwindcss } = load('@tailwindcss/vite') as {
-            default: () => VitePlugins
-        })
-    } catch (error) {
-        if (!NOT_INSTALLED.has((error as { code?: string }).code ?? '')) {
-            throw error
-        }
+    if (hasIntegration(integrations, '@jaamd/astro')) {
         throw new Error(
-            'jaamd: `tailwind: true` needs Tailwind in your project:\n  npm i -D tailwindcss @tailwindcss/vite',
-            { cause: error },
+            'jaamd: the project adds jaamd() to its integrations, and site() already sets it up.\n' +
+                '  Remove jaamd() from astro.config, and give its theme to site() as theme.',
         )
     }
-    return tailwindcss()
 }
 
-/** What a package registers once Astro has resolved the project. */
-export interface SiteContribution {
-    /** The languages it serves; the site's are all of them. */
-    locales: Locale[]
-    /** Patterns of the routes it injected that a project page must not take. */
-    routes: string[]
-    /** Its feeds, one per language it serves; each page links its own language's. */
-    feeds?: SiteFeed[]
+/** The docs and the blog each at a base of its own. */
+function assertSeparateBases({ docs, blog }: SiteResolvedConfig): void {
+    if (docs && blog && docs.base === blog.base) {
+        throw new Error(
+            `jaamd: the docs and the blog are both at "${docs.base || '/'}". ` +
+                'Give each its own address with docs.routeBase and blog.routeBase.',
+        )
+    }
 }
 
-/** What the site knows once every package has registered: only the instance
- *  that acts for the site has one. */
-export interface SiteCoordinator {
-    members: SiteMember[]
-    /** Whether `/llms.txt` and `/llms-full.txt` are `member`'s to serve. */
-    servesRootLlms(member: SiteMember): boolean
-    reservedInside(member: SiteMember): ReservedPath[]
-    register(member: SiteMember, contribution: SiteContribution): void
+/** What a site without `site` in Astro's config goes without. */
+function warnWithoutSite({ docs, blog }: SiteConfig, logger: AstroIntegrationLogger): void {
+    if (docs?.llms || blog?.llms) {
+        logger.warn(
+            'site is not set, so llms.txt and the Markdown of each page link with relative URLs, ' +
+                'which an agent reading them elsewhere cannot follow. Set site to the public URL.',
+        )
+    }
+    if (blog && blog.feed !== false) {
+        logger.warn('site is not set, so the blog has no rss.xml: a feed needs absolute URLs. Set site.')
+    }
 }
 
-interface SiteHandle extends SiteInstance {
-    /** The coordinator of the instance acting for the site, set at setup. */
-    coordinator: SiteCoordinator | null
+/** Who serves `/llms.txt`: the only part writing llms files when it is at the
+ *  root, the site when both write them or that part is elsewhere, nobody when
+ *  none does. */
+export function rootLlmsServer({ docs, blog }: Pick<SiteResolvedConfig, 'docs' | 'blog'>): PartName | 'site' | null {
+    const writesDocs = docs?.llms ?? false
+    const writesBlog = blog?.llms ?? false
+
+    if (!writesDocs && !writesBlog) {
+        return null
+    }
+    if (writesDocs && !writesBlog && docs?.base === '') {
+        return 'docs'
+    }
+    if (writesBlog && !writesDocs && blog?.base === '') {
+        return 'blog'
+    }
+    return 'site'
 }
 
-const HANDLE = 'jaamd:site'
-
-/** The site integration, carrying what its package declared. The handle is
- *  a hook because Astro keeps only the name and the hooks of an integration;
- *  it is looked up by name, so two copies of this package still find each other. */
-export interface SiteIntegration extends AstroIntegration {
-    hooks: AstroIntegration['hooks'] & { [HANDLE]: () => SiteHandle }
+/** Whose 404 the site serves, among the parts with ready-made pages: the one at
+ *  the root, else the docs', else the blog's. */
+export function notFoundPart({ docs, blog }: Pick<SiteResolvedConfig, 'docs' | 'blog'>): PartName | null {
+    if (blog?.pages && blog.base === '') {
+        return 'blog'
+    }
+    if (docs?.pages) {
+        return 'docs'
+    }
+    return blog?.pages ? 'blog' : null
 }
 
-const isSiteIntegration = (integration: AstroIntegration): integration is SiteIntegration => {
-    return integration.name === NAME && typeof integration.hooks[HANDLE] === 'function'
-}
-
-const handleOf = (site: SiteIntegration): SiteHandle => {
-    return site.hooks[HANDLE]()
-}
-
-const withoutTrailingSlash = (pattern: string): string => {
-    return pattern === '' ? '/' : pattern.replace(/(.)\/$/, '$1')
-}
-
-/** A file under `src/pages`, or `public` when given, that answers at `path`. */
-export function projectFileAt(path: string, extensions: string[], srcDir: URL, publicDir?: URL): string | null {
-    const candidates = [
-        ...extensions.map((extension) => {
-            return new URL(`pages/${path}.${extension}`, srcDir)
-        }),
-        ...(publicDir ? [new URL(path, publicDir)] : []),
-    ]
-    const found = candidates.find((candidate) => {
-        return existsSync(candidate)
+/** The site's own llms files, when no part alone serves them, unless the
+ *  project has its own. */
+function injectRootLlms({ config: astroConfig, injectRoute, logger }: SetupParams): void {
+    const own = ROOT_LLMS_FILES.flatMap((file) => {
+        const found = projectFileAt(file, ENDPOINT_EXTENSIONS, astroConfig.srcDir, astroConfig.publicDir)
+        return found ? [relative(fileURLToPath(astroConfig.root), found)] : []
     })
-    return found ? fileURLToPath(found) : null
-}
-
-/** Each route a package registered, by pattern, with the package. */
-function claimedRoutes(contributions: Map<string, SiteContribution>): Map<string, string> {
-    return new Map(
-        [...contributions].flatMap(([owner, contribution]) => {
-            return contribution.routes.map((route): [string, string] => {
-                return [withoutTrailingSlash(route), owner]
-            })
-        }),
-    )
-}
-
-function coordinatorFor(members: SiteMember[]): {
-    coordinator: SiteCoordinator
-    contributions: Map<string, SiteContribution>
-} {
-    const contributions = new Map<string, SiteContribution>()
-    const rootLlms = rootLlmsServer(members)
-
-    const coordinator: SiteCoordinator = {
-        members,
-        servesRootLlms: (member) => {
-            return rootLlms === member
-        },
-        reservedInside: (member) => {
-            return pathsReservedInside(members, member)
-        },
-        register: (member, contribution) => {
-            const claimed = claimedRoutes(contributions)
-            const taken = contribution.routes.find((route) => {
-                return claimed.has(withoutTrailingSlash(route))
-            })
-            if (taken) {
-                throw new Error(
-                    `jaamd: ${member.package} and ${claimed.get(withoutTrailingSlash(taken))} both serve ${taken}. ` +
-                        'Give each a routeBase of its own.',
-                )
-            }
-            contributions.set(member.package, contribution)
-        },
-    }
-    return { coordinator, contributions }
-}
-
-/** Every language of every package, each once, in the order they register. */
-function siteLocales(contributions: Map<string, SiteContribution>): Locale[] {
-    const byCode = new Map<string, Locale>()
-    for (const contribution of contributions.values()) {
-        for (const locale of contribution.locales) {
-            if (!byCode.has(locale.code)) {
-                byCode.set(locale.code, locale)
-            }
-        }
-    }
-    return [...byCode.values()]
-}
-
-/** The site's own llms files, when no single package serves them, and a
- *  package's 404 (see `notFoundPage`), each unless the project has its own. */
-function injectRootFiles({ config: astroConfig, injectRoute, logger }: SetupParams, members: SiteMember[]): void {
-    if (rootLlmsServer(members) === 'site') {
-        const own = ROOT_LLMS_FILES.flatMap((file) => {
-            const found = projectFileAt(file, ENDPOINT_EXTENSIONS, astroConfig.srcDir, astroConfig.publicDir)
-            return found ? [relative(fileURLToPath(astroConfig.root), found)] : []
-        })
-
-        if (own.length > 0) {
-            logger.info(`${own.join(' and ')} in the project: the site leaves out its own llms files.`)
-        } else {
-            for (const file of ROOT_LLMS_FILES) {
-                injectRoute({
-                    pattern: `/${file}`,
-                    entrypoint: fileURLToPath(new URL(`./routes/${file}.ts`, import.meta.url)),
-                    prerender: true,
-                })
-            }
-        }
-    }
-
-    const notFound = notFoundPage(members)
-    if (notFound && !projectFileAt('404', PAGE_EXTENSIONS, astroConfig.srcDir)) {
-        injectRoute({ pattern: '/404', entrypoint: notFound, prerender: true })
-    }
-}
-
-/** The site sets JAAMD up itself: one added by the project too would load
- *  its styles and scripts twice, each with its own theme. */
-function assertNoOwnJaamd(integrations: { name: string }[], members: SiteMember[]): void {
-    const own = integrations.some((integration) => {
-        return integration.name === '@jaamd/astro'
-    })
-    if (!own) {
+    if (own.length > 0) {
+        logger.info(`${own.join(' and ')} in the project: the site leaves out its own llms files.`)
         return
     }
 
-    const packages = members.map((member) => {
-        return member.package
-    })
-    throw new Error(
-        `jaamd: the project adds jaamd() to its integrations, and ${packages.join(' and ')} already set it up.\n` +
-            "  Remove jaamd() from astro.config, and give its theme to the package's config as theme.",
-    )
+    for (const file of ROOT_LLMS_FILES) {
+        injectRoute({
+            pattern: `/${file}`,
+            entrypoint: fileURLToPath(new URL(`./content/routes/${file}.ts`, import.meta.url)),
+            prerender: true,
+        })
+    }
 }
 
-/** Whether the project adds `@astrojs/sitemap` itself: its options are kept,
- *  and a second one would write the same files after it. */
-export function hasOwnSitemap(integrations: { name: string }[]): boolean {
-    return integrations.some((integration) => {
-        return integration.name === '@astrojs/sitemap'
+/** The themed 404, unless the project has its own. */
+function injectNotFound({ config: astroConfig, injectRoute }: SetupParams, config: SiteResolvedConfig): void {
+    const part = notFoundPart(config)
+    if (!part || projectFileAt('404', PAGE_EXTENSIONS, astroConfig.srcDir)) {
+        return
+    }
+
+    injectRoute({
+        pattern: '/404',
+        entrypoint: fileURLToPath(new URL(`./shell/${part}/routes/404.astro`, import.meta.url)),
+        prerender: true,
     })
 }
 
-/** What the first site integration of the project, `owner`, sets up once for every
- *  package: JAAMD, the virtual modules, Tailwind, the fonts, the root files
- *  and the sitemap. */
-async function setupSite(
-    params: SetupParams,
-    owner: SiteHandle,
-    instances: SiteHandle[],
-): Promise<Map<string, SiteContribution>> {
-    const { config: astroConfig, updateConfig, logger } = params
+/** The docs and the blog, each kept out of the other: the routes each serves,
+ *  and the redirects of both. */
+function setupParts(params: SetupParams, config: SiteResolvedConfig) {
+    const { docs, blog } = config
+    const rootLlms = rootLlmsServer(config)
+    const claimed: Partial<Record<PartName, string[]>> = {}
+    const redirects: RedirectSource[] = []
 
-    assertOneVersion(instances)
-    assertSameOptions(instances)
-    const members = instances.map((instance) => {
-        return instance.entry.member
-    })
-    assertSeparateBases(members)
-
-    const { coordinator, contributions } = coordinatorFor(members)
-    for (const instance of instances) {
-        instance.coordinator = coordinator
+    if (docs) {
+        const setup = setupDocs(params, config, docs, {
+            rootLlms: rootLlms === 'docs',
+            reserved: blog ? baseInside(blog.base, docs.base) : null,
+        })
+        claimed.docs = setup.routes
+        redirects.push(setup.redirects)
+    }
+    if (blog) {
+        const setup = setupBlog(params, config, blog, {
+            rootLlms: rootLlms === 'blog',
+            reserved: docs ? baseInside(docs.base, blog.base) : null,
+        })
+        claimed.blog = setup.routes
+        redirects.push(setup.redirects)
     }
 
-    const { options, fonts: fontVariables } = owner.entry
-    const paths = projectPaths(astroConfig)
-
-    assertNoOwnJaamd(astroConfig.integrations, members)
-
-    // Run in place rather than added with updateConfig, which would run it after
-    // the packages: their markdown plugins and stylesheets come after JAAMD's.
-    const markdown = jaamd({ theme: shikiTheme(options) })
-    await markdown.hooks['astro:config:setup']?.({ ...params, logger: logger.fork(markdown.name) })
-
-    const inferred = resolveSiteConfig(options, inferRepo(paths.root), paths)
-    const siteConfig = (): SiteModuleConfig => {
-        const locales = siteLocales(contributions)
-        return {
-            ...options,
-            ...inferred,
-            locales,
-            defaultLocale: defaultLocaleOf(locales, options.lang),
-            fonts: fontVariables,
-            feeds: [...contributions.values()].flatMap((contribution) => {
-                return contribution.feeds ?? []
-            }),
-            credits: members.map((member) => {
-                return member.credit
-            }),
-        }
+    if (rootLlms === 'site') {
+        injectRootLlms(params)
     }
-    const llms = members.flatMap((member) => {
-        return member.llms ? [{ label: member.label, module: member.llms }] : []
-    })
+    injectNotFound(params, config)
 
-    updateConfig({
-        vite: {
-            plugins: [
-                siteVirtualPlugin(
-                    siteConfig,
-                    resolveStylesheets(options, paths),
-                    llms,
-                    resolveOgImageRenderer(options, paths),
-                ),
-                ...(options.tailwind ? [loadTailwindPlugin(paths.root, astroConfig.vite.plugins)] : []),
-            ],
-        },
-        fonts: shellFonts(astroConfig.fonts, members),
-    })
-
-    injectRootFiles(params, members)
-
-    // `site` may come from Astro's own config: read once it is merged.
-    if (astroConfig.site) {
-        if (hasOwnSitemap(astroConfig.integrations)) {
-            logger.info('@astrojs/sitemap is in the project: the site adds no sitemap of its own.')
-        } else {
-            updateConfig({ integrations: [sitemap()] })
-        }
-    }
-
-    return contributions
+    return { claimed, redirects: mergeRedirects(redirects) }
 }
 
-/** Project pages on a route a package serves: the project's would win in
- *  silence, so the build stops instead. */
-export function projectClashes(
-    routes: Pick<IntegrationResolvedRoute, 'pattern' | 'origin' | 'entrypoint'>[],
-    contributions: Map<string, SiteContribution>,
-): string[] {
-    const claimed = claimedRoutes(contributions)
+/** What the docs and the blog are resolved against. */
+function projectFacts(astroConfig: AstroConfig, root: string): ProjectFacts {
+    return {
+        root,
+        repo: inferRepo(root),
+        trailingSlash: pageUrlsEndWithSlash(astroConfig),
+        hasSite: Boolean(astroConfig.site),
+    }
+}
 
-    return routes.flatMap((route) => {
-        const owner = claimed.get(withoutTrailingSlash(route.pattern))
-        if (route.origin !== 'project' || !owner) {
-            return []
+/** Parts whose pages are the project's to write, and are not there. */
+function warnMissingPages(config: SiteResolvedConfig, routes: ResolvedRoutes, logger: AstroIntegrationLogger): void {
+    for (const part of ['docs', 'blog'] as const) {
+        const resolved = config[part]
+        if (!resolved || resolved.pages || hasProjectPage(routes, resolved.base)) {
+            continue
         }
-        return [`${route.entrypoint} takes ${route.pattern}, which ${owner} serves`]
-    })
+        logger.warn(
+            `${part}.pages is false, and the project has no page at ${resolved.base || '/'}, where links to ` +
+                `${PART_LABELS[part]} lead. Write them in src/pages${resolved.base} with @jaamd/site/${part}, ` +
+                `or remove ${part}.pages.`,
+        )
+    }
 }
 
 /**
- * The integration every package of the site includes before its own. The
- * first in the project acts for all of them: it checks that they agree, then
- * sets up what a site has once. The others only point their package at it.
+ * The site: documentation, a blog, or both, from Markdown files. The options
+ * are checked here, so a wrong one fails as the config loads; the rest is
+ * resolved once Astro knows the project's directories.
  */
-export function siteIntegration(entry: SiteEntry): SiteIntegration {
-    const handle: SiteHandle = { version: VERSION, entry, coordinator: null }
-    let contributions: Map<string, SiteContribution> | null = null
+export default function site(options: SiteUserConfig): AstroIntegration {
+    const config = parseConfig(options)
+
+    let resolved: SiteResolvedConfig | null = null
+    let claimed: Partial<Record<PartName, string[]>> = {}
+    let watchRedirects: Redirects | null = null
     let command = 'build'
 
     return {
         name: NAME,
         hooks: {
-            [HANDLE]: () => {
-                return handle
-            },
-
             'astro:config:setup': async (params) => {
-                const instances = params.config.integrations.filter(isSiteIntegration)
-                if (!instances[0] || handleOf(instances[0]) !== handle) {
-                    return
+                const { updateConfig, injectScript, logger } = params
+                command = params.command
+                assertIntegrations(params.config.integrations)
+
+                // Run in place rather than added with updateConfig, which would run it
+                // after this hook: the site's Markdown plugins come after JAAMD's.
+                const markdown = jaamd({ theme: shikiTheme(config) })
+                await markdown.hooks['astro:config:setup']?.({ ...params, logger: logger.fork(markdown.name) })
+
+                const paths = projectPaths(params.config)
+                resolved = resolveConfig(
+                    config,
+                    paths,
+                    projectFacts(params.config, paths.root),
+                    projectFonts(params.config.fonts),
+                )
+                assertSeparateBases(resolved)
+
+                const stylesheets = resolveStylesheets(config, paths)
+                const inShell = Boolean(resolved.docs?.pages || resolved.blog?.pages)
+                const astroConfig = updateConfig({
+                    vite: {
+                        plugins: [siteVirtualPlugin(resolved, stylesheets, resolveOgImageRenderer(config, paths))],
+                    },
+                    // Astro copies every family it is given into the build, used or not.
+                    fonts: inShell ? shellFonts(params.config.fonts) : [],
+                })
+                if (stylesheets.theme) {
+                    // As JAAMD's own styles: on every page, the project's included.
+                    injectScript('page-ssr', `import ${JSON.stringify(THEME_CSS_ID)};`)
                 }
 
-                command = params.command
-                const handles = instances.map((instance) => {
-                    return handleOf(instance)
-                })
-                contributions = await setupSite(params, handle, handles)
+                if (!astroConfig.site) {
+                    warnWithoutSite(config, logger)
+                }
+                const parts = setupParts({ ...params, config: astroConfig }, resolved)
+                claimed = parts.claimed
+                watchRedirects = setupRedirects(params, parts.redirects)
+
+                if (!astroConfig.site) {
+                    return
+                }
+                if (hasIntegration(astroConfig.integrations, '@astrojs/sitemap')) {
+                    logger.info('@astrojs/sitemap is in the project: the site adds no sitemap of its own.')
+                } else {
+                    updateConfig({ integrations: [sitemap()] })
+                }
             },
 
             'astro:routes:resolved': ({ routes, logger }) => {
-                if (!contributions) {
+                if (!resolved) {
                     return
                 }
+                warnMissingPages(resolved, routes, logger)
 
-                const clashes = projectClashes(routes, contributions)
+                const clashes = projectClashes(routes, claimed)
                 if (clashes.length === 0) {
                     return
                 }
@@ -387,8 +299,8 @@ export function siteIntegration(entry: SiteEntry): SiteIntegration {
                     })
                     .join('\n')
                 const message =
-                    `a project page takes a route of the site\n${list}\n` +
-                    'Rename the page, or move the package with its base option.'
+                    `a page of the project takes the address of a ready-made one\n${list}\n` +
+                    'Rename it, move the docs or the blog with routeBase, or set pages: false to write all their pages.'
 
                 // A dev server stays up while the page is renamed.
                 if (command === 'dev') {
@@ -397,20 +309,10 @@ export function siteIntegration(entry: SiteEntry): SiteIntegration {
                 }
                 throw new Error(`jaamd: ${message}`)
             },
+
+            'astro:server:setup': ({ server }) => {
+                watchRedirects?.(server)
+            },
         },
     }
-}
-
-/** What the package that created `site` declared. */
-export function siteMember(site: SiteIntegration): SiteMember {
-    return handleOf(site).entry.member
-}
-
-/** The coordinator of the site `site` belongs to, once its setup has run. */
-export function siteCoordinator(site: SiteIntegration): SiteCoordinator {
-    const { coordinator, entry } = handleOf(site)
-    if (!coordinator) {
-        throw new Error(`jaamd: ${entry.member.package} was set up before its site integration.`)
-    }
-    return coordinator
 }

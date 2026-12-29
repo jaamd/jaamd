@@ -130,8 +130,8 @@ test('the sites built on JAAMD come after the packages, with one create command'
     assert.ok(home().indexOf('class="packages"') < home().indexOf('class="built-on"'))
     assert.match(builtOn, />JAAD</)
     assert.match(builtOn, />JAAB</)
-    assert.match(builtOn, /href="https:\/\/docs\.jaamd\.org\/jaad"/)
-    assert.match(builtOn, /href="https:\/\/docs\.jaamd\.org\/jaab"/)
+    assert.match(builtOn, /href="https:\/\/docs\.jaamd\.org\/site"/)
+    assert.match(builtOn, /href="https:\/\/docs\.jaamd\.org\/site\/getting-started\/posts"/)
     assert.deepEqual(copied(builtOn), ['npm create @jaamd@latest'])
 
     // One picture for each mode: lazy, so the hidden one is never fetched.

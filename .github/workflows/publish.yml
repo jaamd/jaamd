@@ -15,7 +15,7 @@ permissions: {}
 
 env:
     # Dependencies first: each tarball names the version of the one before.
-    PACKAGES: core astro react site jaad jaab create
+    PACKAGES: core astro react site create
 
 jobs:
     # Installs, tests and packs with no secrets and no publishing rights: the
@@ -78,7 +78,7 @@ jobs:
                   echo "version=$version" >> "$GITHUB_OUTPUT"
 
             # The whole suite: the scaffolder is tested through the projects it
-            # writes, jaad through the site, and every package through its tarball.
+            # writes, and every package through its tarball.
             - name: Check and test
               run: |
                   pnpm check

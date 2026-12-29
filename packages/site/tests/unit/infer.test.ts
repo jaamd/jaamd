@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { normaliseRemote, editBaseFrom, editUrl, inferRepo, inferDescription } from '../../src/infer.ts'
+import { normaliseRemote, editBaseFrom, editUrl, inferRepo, inferDescription } from '../../src/content/infer.ts'
 
 test('ssh and https remotes normalise to the same browsable url', () => {
     const expected = 'https://github.com/owner/repo'

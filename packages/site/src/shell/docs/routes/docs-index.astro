@@ -1,0 +1,14 @@
+---
+import { getDocs } from '../../../content/docs/index.ts'
+import { withDeploymentBase } from '../../../content/urls.ts'
+import DocsPage from '../components/DocsPage.astro'
+
+const { pages } = await getDocs()
+
+const page = pages[0]
+if (!page) {
+    return Astro.redirect(withDeploymentBase('/404', import.meta.env.BASE_URL))
+}
+---
+
+<DocsPage {page} />

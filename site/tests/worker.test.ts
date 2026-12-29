@@ -23,7 +23,7 @@ test('the old documentation urls move to docs.jaamd.org', () => {
         'https://docs.jaamd.org/jaad/getting-started/installation/',
     )
     assert.equal(movedTo('/docs/llms.txt'), 'https://docs.jaamd.org/llms.txt')
-    assert.equal(movedTo('/jaad'), 'https://docs.jaamd.org/jaad')
+    assert.equal(movedTo('/jaad'), 'https://docs.jaamd.org/site')
 })
 
 test('the landing stays here', () => {

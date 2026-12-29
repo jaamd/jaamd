@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { feedFor } from '../../src/meta.ts'
+import { feedFor } from '../../src/content/meta.ts'
 
 const ENGLISH = { title: 'Blog', path: '/blog/rss.xml', language: 'en' }
 const ITALIAN = { title: 'Blog', path: '/blog/it/rss.xml', language: 'it' }

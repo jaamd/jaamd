@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { pageChunks } from '../../src/rendered.ts'
+import { pageChunks } from '../../src/content/rendered.ts'
 import {
     getSnippet,
     markWords,
@@ -11,7 +11,7 @@ import {
     withinOneEdit,
     type SearchIndex,
     type SearchPage,
-} from '../../src/search.ts'
+} from '../../src/content/search.ts'
 
 /** An index of pages, each `[title, ...[heading, text]]`, the first pair
  *  with no heading being the text before the first one. */

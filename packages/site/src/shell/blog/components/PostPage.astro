@@ -1,0 +1,76 @@
+---
+import type { BlogPostPage } from '../../../content/blog/index.ts'
+import MarkdownContent from '@jaamd/astro/components'
+import { formatPostDay } from '../../../content/blog/model/posts.ts'
+import { BLOG } from '../../../content/blog/runtime.ts'
+import { fill } from '../../../content/helpers.ts'
+import { languageOf, ui } from '../../../content/runtime.ts'
+import StructuredData from '../../../content/StructuredData.astro'
+import Authors from '../../components/Authors.astro'
+import Footer from '../../components/Footer.astro'
+import PageActions from '../../components/PageActions.astro'
+import PageNav from '../../components/PageNav.astro'
+import TableOfContents from '../../components/TableOfContents.astro'
+import Layout from '../layouts/Blog.astro'
+
+interface Props {
+    page: BlogPostPage
+}
+
+const { post, description, headings, ownHeading, indexHref, locale, alternates, Content, meta } = Astro.props.page
+const t = ui(locale)
+const language = languageOf(locale)
+
+// The shell writes the whole title and description from the page's own.
+const { title: _title, description: _description, ...head } = meta.head
+---
+
+<Layout title={post.title} {description} {locale} {alternates} {head} bare footer={false}>
+    {meta.structuredData && <StructuredData slot="head" {...meta.structuredData} />}
+
+    <div class="blog-container blog-post-layout">
+        <div class="blog-main">
+            <article>
+                <p class="site-page-meta">
+                    <a href={indexHref}>{t('blog.label')}</a>
+                    <span aria-hidden="true">·</span>
+                    <time datetime={post.day}>{formatPostDay(post.day, language)}</time>
+                    {BLOG.readingTime && (
+                        <>
+                            <span aria-hidden="true">·</span>
+                            <span>{fill(t('page.minutes'), { minutes: post.readingTime })}</span>
+                        </>
+                    )}
+                    {post.authors.length > 0 && (
+                        <>
+                            <span aria-hidden="true">·</span>
+                            <span>
+                                <Authors authors={post.authors} {language} />
+                            </span>
+                        </>
+                    )}
+                </p>
+
+                <MarkdownContent id="content">
+                    {!ownHeading && <h1>{post.title}</h1>}
+                    <Content />
+                </MarkdownContent>
+
+                {post.updatedDay && (
+                    <p class="blog-post-updated">
+                        {t('blog.updated')}{' '}
+                        <time datetime={post.updatedDay}>{formatPostDay(post.updatedDay, language)}</time>
+                    </p>
+                )}
+            </article>
+
+            <PageNav label={t('blog.posts')} previous={post.older} next={post.newer} />
+        </div>
+
+        <aside class="blog-aside site-sidebar">
+            <TableOfContents {headings} {locale} />
+            <PageActions markdownHref={BLOG.llms ? post.markdownHref : undefined} editHref={post.editHref} {locale} />
+        </aside>
+        <Footer {locale} />
+    </div>
+</Layout>

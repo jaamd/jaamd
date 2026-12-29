@@ -181,9 +181,9 @@ importers:
 
   docs:
     dependencies:
-      '@jaamd/jaad':
+      '@jaamd/site':
         specifier: workspace:^
-        version: link:../packages/jaad
+        version: link:../packages/site
       astro:
         specifier: ^7.4.2
         version: 7.5.3(@astrojs/markdown-remark@7.3.5(supports-color@10.2.2))(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
@@ -329,97 +329,6 @@ importers:
         specifier: ^1.7.0
         version: 1.8.1
 
-  packages/jaab:
-    dependencies:
-      '@astrojs/rss':
-        specifier: ^4.0.19
-        version: 4.0.19
-      '@jaamd/astro':
-        specifier: workspace:^
-        version: link:../astro
-      '@jaamd/site':
-        specifier: workspace:*
-        version: link:../site
-      '@tailwindcss/vite':
-        specifier: ^4.3.0
-        version: 4.3.5(vite@8.4.5(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
-      astro:
-        specifier: ^7.3.0
-        version: 7.5.3(@astrojs/markdown-remark@7.3.5(supports-color@10.2.2))(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
-      github-slugger:
-        specifier: ^2.0.0
-        version: 2.0.0
-    devDependencies:
-      '@astrojs/check':
-        specifier: ^0.9.12
-        version: 0.9.12(prettier@3.9.6)(typescript@6.0.3)
-      '@tailwindcss/cli':
-        specifier: ^4.3.3
-        version: 4.3.5
-      tailwindcss:
-        specifier: ^4.3.3
-        version: 4.3.5
-
-  packages/jaab/tests/fixture:
-    dependencies:
-      '@jaamd/jaab':
-        specifier: workspace:*
-        version: link:../..
-      astro:
-        specifier: ^7.4.2
-        version: 7.5.3(@astrojs/markdown-remark@7.3.5(supports-color@10.2.2))(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
-    devDependencies:
-      '@jaamd/jaad':
-        specifier: workspace:*
-        version: link:../../../jaad
-
-  packages/jaad:
-    dependencies:
-      '@jaamd/astro':
-        specifier: workspace:^
-        version: link:../astro
-      '@jaamd/site':
-        specifier: workspace:*
-        version: link:../site
-      '@tailwindcss/vite':
-        specifier: ^4.3.0
-        version: 4.3.5(vite@8.4.5(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
-      astro:
-        specifier: ^7.3.0
-        version: 7.5.3(@astrojs/markdown-remark@7.3.5(supports-color@10.2.2))(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
-      github-slugger:
-        specifier: ^2.0.0
-        version: 2.0.0
-    devDependencies:
-      '@astrojs/check':
-        specifier: ^0.9.12
-        version: 0.9.12(prettier@3.9.6)(typescript@6.0.3)
-      '@astrojs/markdown-remark':
-        specifier: ^7.3.5
-        version: 7.3.5(supports-color@10.2.2)
-      '@tailwindcss/cli':
-        specifier: ^4.3.3
-        version: 4.3.5
-      tailwindcss:
-        specifier: ^4.3.3
-        version: 4.3.5
-
-  packages/jaad/tests/fixture:
-    dependencies:
-      '@jaamd/jaad':
-        specifier: workspace:*
-        version: link:../..
-      astro:
-        specifier: ^7.4.2
-        version: 7.5.3(@astrojs/markdown-remark@7.3.5(supports-color@10.2.2))(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
-    devDependencies:
-      '@tailwindcss/vite':
-        specifier: ^4.3.3
-        version: 4.3.5(vite@8.4.5(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
-      tailwindcss:
-        specifier: ^4.3.3
-        version: 4.3.5
-
   packages/react:
     dependencies:
       '@jaamd/core':
@@ -492,21 +401,24 @@ importers:
 
   packages/site:
     dependencies:
+      '@astrojs/rss':
+        specifier: ^4.0.19
+        version: 4.0.19
       '@astrojs/sitemap':
         specifier: ^3.7.4
         version: 3.7.4
       '@jaamd/astro':
         specifier: workspace:^
         version: link:../astro
-      '@tailwindcss/vite':
-        specifier: ^4.3.0
-        version: 4.3.5(vite@8.4.5(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@types/mdast':
         specifier: ^4.0.4
         version: 4.0.4
       astro:
         specifier: ^7.3.0
         version: 7.5.3(@astrojs/markdown-remark@7.3.5(supports-color@10.2.2))(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      github-slugger:
+        specifier: ^2.0.0
+        version: 2.0.0
       remark-directive:
         specifier: ^4.0.0
         version: 4.0.0(supports-color@10.2.2)
@@ -532,6 +444,9 @@ importers:
       '@astrojs/check':
         specifier: ^0.9.12
         version: 0.9.12(prettier@3.9.6)(typescript@6.0.3)
+      '@astrojs/markdown-remark':
+        specifier: ^7.3.5
+        version: 7.3.5(supports-color@10.2.2)
       '@tailwindcss/cli':
         specifier: ^4.3.3
         version: 4.3.5
@@ -545,14 +460,39 @@ importers:
         specifier: ^4.3.3
         version: 4.3.5
 
+  packages/site/tests/fixture-blog:
+    dependencies:
+      '@jaamd/site':
+        specifier: workspace:*
+        version: link:../..
+      astro:
+        specifier: ^7.4.2
+        version: 7.5.3(@astrojs/markdown-remark@7.3.5(supports-color@10.2.2))(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+
+  packages/site/tests/fixture-docs:
+    dependencies:
+      '@jaamd/site':
+        specifier: workspace:*
+        version: link:../..
+      astro:
+        specifier: ^7.4.2
+        version: 7.5.3(@astrojs/markdown-remark@7.3.5(supports-color@10.2.2))(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+    devDependencies:
+      '@tailwindcss/vite':
+        specifier: ^4.3.3
+        version: 4.3.5(vite@8.4.5(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      tailwindcss:
+        specifier: ^4.3.3
+        version: 4.3.5
+
   site:
     dependencies:
       '@jaamd/core':
         specifier: workspace:^
         version: link:../packages/core
-      '@jaamd/jaab':
+      '@jaamd/site':
         specifier: workspace:^
-        version: link:../packages/jaab
+        version: link:../packages/site
       astro:
         specifier: ^7.4.14
         version: 7.5.3(@astrojs/markdown-remark@7.3.5(supports-color@10.2.2))(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)

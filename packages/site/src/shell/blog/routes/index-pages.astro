@@ -1,0 +1,16 @@
+---
+import { getBlogIndex, indexPagePaths } from '../../../content/blog/index.ts'
+import IndexPage from '../components/IndexPage.astro'
+
+/** The later pages of the index and the other languages': the first is `index.astro`. */
+export async function getStaticPaths() {
+    const paths = await indexPagePaths()
+    return paths.filter(({ params }) => {
+        return params.index !== undefined
+    })
+}
+
+const index = await getBlogIndex(Astro.props)
+---
+
+<IndexPage {index} />

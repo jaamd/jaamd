@@ -1,0 +1,93 @@
+---
+import { ui } from '../../content/runtime.ts'
+
+interface Props {
+    /** The page's own Markdown, fetched by "Copy page"; without one, the button is left out. */
+    markdownHref?: string | undefined
+    /** Where the page's source is edited, or null to leave the link out. */
+    editHref: string | null
+    locale?: string | undefined
+}
+
+const { markdownHref, editHref, locale } = Astro.props
+const t = ui(locale)
+---
+
+<div class="site-page-actions">
+    {markdownHref && (
+        <button
+            type="button"
+            data-copy-page
+            data-md-href={markdownHref}
+            data-copy={t('page.copy')}
+            data-copied={t('page.copied')}
+            class="site-page-action"
+        >
+            <svg class="site-page-action-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M16 1H4a2 2 0 00-2 2v14h2V3h12V1zm3 4H8a2 2 0 00-2 2v14a2 2 0 002 2h11a2 2 0 002-2V7a2 2 0 00-2-2z"
+                ></path>
+            </svg>
+            <span data-copy-label>{t('page.copy')}</span>
+        </button>
+    )}
+
+    {editHref && (
+        <a href={editHref} target="_blank" rel="noopener noreferrer" class="site-page-action">
+            <svg class="site-page-action-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                />
+            </svg>
+            <span>{t('page.edit')}</span>
+        </a>
+    )}
+</div>
+
+<script>
+    /** Safari allows a clipboard write only while the click is being handled:
+     *  a ClipboardItem starts it there and lets the Markdown arrive later. */
+    async function copyMarkdown(href: string): Promise<void> {
+        const text = fetch(href).then((res) => {
+            if (!res.ok) {
+                throw new Error(`${href} answered ${res.status}`)
+            }
+            return res.text()
+        })
+
+        const blob = text.then((markdown) => {
+            return new Blob([markdown], { type: 'text/plain' })
+        })
+        await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })])
+    }
+
+    const RESET_MS = 2000
+    let restore: ReturnType<typeof setTimeout> | undefined
+
+    document.addEventListener('click', async (event) => {
+        const button = (event.target as Element).closest<HTMLElement>('[data-copy-page]')
+        if (!button) {
+            return
+        }
+
+        try {
+            await copyMarkdown(button.dataset.mdHref!)
+        } catch {
+            // Network or clipboard unavailable.
+            return
+        }
+
+        const label = button.querySelector('[data-copy-label]')!
+        label.textContent = button.dataset.copied!
+        clearTimeout(restore)
+        restore = setTimeout(() => {
+            label.textContent = button.dataset.copy!
+        }, RESET_MS)
+    })
+</script>

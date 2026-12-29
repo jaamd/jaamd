@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { escapeHtml, fill, scriptJson } from '../../src/helpers.ts'
+import { escapeHtml, fill, scriptJson } from '../../src/content/helpers.ts'
 
 test('JSON for a script element cannot close it, and reads back unchanged', () => {
     const data = { headline: 'Avoid </script><img src=x onerror=alert(1)> in titles' }

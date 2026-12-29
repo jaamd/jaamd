@@ -1,0 +1,28 @@
+---
+import { getLocaleAlternates } from '../../../content/docs/pages.ts'
+import { docsUrls } from '../../../content/docs/runtime.ts'
+import { docsFileHref } from '../../../content/docs/urls.ts'
+import { ui } from '../../../content/runtime.ts'
+import NotFound from '../../components/NotFound.astro'
+import Shell from '../../layouts/Shell.astro'
+// The shell's rules, then the project's own: no docs component on this page.
+import '../../../../dist/site.css'
+import '@jaamd/astro/default.css'
+import 'virtual:jaamd/theme.css'
+import 'virtual:jaamd/bridge.css'
+import 'virtual:jaamd/user.css'
+
+const t = ui()
+// The page has no translations: the switcher offers each language's opening page.
+const alternates = await getLocaleAlternates('')
+const indexUrl = docsFileHref('search-index.json', docsUrls())
+---
+
+<Shell
+    title="404"
+    description={t('notFound.text')}
+    head={{ noindex: true }}
+    header={{ alternates, search: { indexUrl } }}
+>
+    <NotFound />
+</Shell>

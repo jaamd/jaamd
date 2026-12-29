@@ -10,5 +10,6 @@
         "skipLibCheck": true,
         "types": ["node"]
     },
-    "include": ["**/*.ts", "../contributing/**/*.ts"]
+    "include": ["**/*.ts", "../contributing/**/*.ts"],
+    "exclude": ["consumer/docs/fixture", "fixture-blog", "fixture-docs"]
 }

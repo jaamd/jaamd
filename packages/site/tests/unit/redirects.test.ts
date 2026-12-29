@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, test } from 'node:test'
 import { pathToFileURL } from 'node:url'
-import { serialiseRedirects, setupRedirects, writeIfChanged } from '../../src/redirects.ts'
+import { serialiseRedirects, setupRedirects, writeIfChanged } from '../../src/content/redirects.ts'
 
 const scratch = mkdtempSync(join(tmpdir(), 'site-redirects-'))
 

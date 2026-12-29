@@ -1,4 +1,4 @@
-import { markdownPathFor, prefersMarkdown } from '@jaamd/jaad/negotiation'
+import { markdownPathFor, prefersMarkdown } from '@jaamd/site/negotiation'
 
 interface Env {
     ASSETS: { fetch(request: Request | URL | string): Promise<Response> }
@@ -11,31 +11,48 @@ export const MARKDOWN_SOURCES: Record<string, string> = {
     '/': '/welcome.md',
     '/jaamd': '/jaamd/overview.md',
     '/react': '/react/overview.md',
-    '/jaad': '/jaad/overview.md',
-    '/jaab': '/jaab/overview.md',
+    '/site': '/site/overview.md',
 }
 
-/** Pages that moved, by their old path. */
+/** Pages that moved, by their old path. Any other page of JAAD and of JAAB
+ *  keeps its path below `/site`. */
 export const MOVED: Record<string, string> = {
-    '/jaad/getting-started/creating-pages': '/jaad/getting-started/pages',
-    '/jaad/configurations/structure': '/jaad/getting-started/pages',
-    '/jaad/getting-started/keyboard-shortcuts': '/jaad/guides/search',
-    '/jaad/configurations/fonts': '/jaad/guides/styles',
-    '/jaad/markdown': '/jaamd/getting-started/markdown',
     '/jaamd/markdown': '/jaamd/getting-started/markdown',
     '/jaamd/getting-started/options': '/jaamd/configuration/options',
-    '/jaad/configurations/reference': '/jaad/configuration/options',
-    '/jaad/configurations/frontmatter': '/jaad/getting-started/frontmatter',
-    '/jaad/configurations/i18n': '/jaad/guides/languages',
-    '/jaad/configurations/search': '/jaad/guides/search',
-    '/jaad/configurations/themes': '/jaad/guides/styles',
-    '/jaad/guides/themes': '/jaad/guides/styles',
-    '/jaad/configurations/styles': '/jaad/guides/styles',
-    '/jaad/configurations/custom-pages': '/jaad/guides/custom-pages',
-    '/jaad/configurations/advanced-layout': '/jaad/guides/advanced-layout',
-    '/jaad/configurations/llms': '/jaad/guides/llms',
-    '/jaab/guides/migrating': '/jaab/getting-started/posts',
+
+    '/jaad': '/site',
+    '/jaad/markdown': '/jaamd/getting-started/markdown',
+    '/jaad/getting-started/creating-pages': '/site/getting-started/pages',
+    '/jaad/getting-started/keyboard-shortcuts': '/site/guides/search',
+    '/jaad/guides/themes': '/site/guides/styles',
+    '/jaad/guides/custom-pages': '/site/guides/own-pages',
+    '/jaad/guides/advanced-layout': '/site/guides/own-pages',
+    '/jaad/configuration/docsdir': '/site/configuration/dir',
+    '/jaad/configuration/site': '/site/getting-started/deployment',
+    '/jaad/configuration/base': '/site/getting-started/deployment',
+    '/jaad/configuration/astro': '/site/getting-started/installation',
+    '/jaad/configuration/tailwind': '/site/guides/styles',
+    '/jaad/configurations/structure': '/site/getting-started/pages',
+    '/jaad/configurations/frontmatter': '/site/getting-started/frontmatter',
+    '/jaad/configurations/reference': '/site/configuration/options',
+    '/jaad/configurations/i18n': '/site/guides/languages',
+    '/jaad/configurations/search': '/site/guides/search',
+    '/jaad/configurations/fonts': '/site/guides/styles',
+    '/jaad/configurations/styles': '/site/guides/styles',
+    '/jaad/configurations/themes': '/site/guides/styles',
+    '/jaad/configurations/custom-pages': '/site/guides/own-pages',
+    '/jaad/configurations/advanced-layout': '/site/guides/own-pages',
+    '/jaad/configurations/llms': '/site/guides/llms',
+
+    '/jaab': '/site',
+    '/jaab/guides/migrating': '/site/getting-started/posts',
+    '/jaab/guides/layout': '/site/guides/own-pages',
+    '/jaab/configuration/blogdir': '/site/configuration/dir',
+    '/jaab/configuration/layout': '/site/configuration/pages',
 }
+
+/** A page of JAAD or of JAAB, with its path below the section. */
+const MERGED = /^\/jaa[db](\/.+)$/
 
 /** Where the notes on each release are, breaking changes included. */
 const RELEASES = 'https://github.com/jaamd/jaamd/releases'
@@ -56,14 +73,17 @@ export function retiredTo(path: string): string | null {
     return RETIRED.includes(page) ? RELEASES : null
 }
 
-/** The new path of a moved page or of its Markdown, or null. */
+/** The new path of a moved page, of its Markdown or of its card, or null. */
 export function movedTo(path: string): string | null {
-    const markdown = path.endsWith('.md')
-    const target = MOVED[markdown ? path.slice(0, -'.md'.length) : path]
+    const file = /\.(?:md|png)$/.exec(path)?.[0] ?? ''
+    const page = file ? path.slice(0, -file.length) : path
+
+    const merged = MERGED.exec(page)
+    const target = MOVED[page] ?? (merged ? `/site${merged[1]}` : null)
     if (!target) {
         return null
     }
-    return markdown ? `${target}.md` : `${target}/`
+    return file ? `${target}${file}` : `${target}/`
 }
 
 /** The response, varying on Accept besides whatever it already varies on. */

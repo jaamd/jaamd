@@ -1,0 +1,153 @@
+---
+import type { Doc } from '../../../content/docs/index.ts'
+import { ClientRouter } from 'astro:transitions'
+import config from 'virtual:jaamd/site'
+import { docsUrls } from '../../../content/docs/runtime.ts'
+import { docsFileHref } from '../../../content/docs/urls.ts'
+import { languageOf, ui } from '../../../content/runtime.ts'
+import StructuredData from '../../../content/StructuredData.astro'
+import Footer from '../../components/Footer.astro'
+import Head from '../../components/Head.astro'
+import Header from '../../components/Header.astro'
+import PageActions from '../../components/PageActions.astro'
+import PageNav from '../../components/PageNav.astro'
+import TableOfContents from '../../components/TableOfContents.astro'
+import Breadcrumbs from '../components/Breadcrumbs.astro'
+import DocsMobileNav from '../components/DocsMobileNav.astro'
+import DocsSidebarLeft from '../components/DocsSidebarLeft.astro'
+import '../../../../dist/site.css'
+import '../../../../dist/docs.css'
+import '../styles/docs.css'
+import '../../styles/jaamd-typography.css'
+import '@jaamd/astro/styles.css'
+import 'virtual:jaamd/theme.css'
+import 'virtual:jaamd/code.css'
+import 'virtual:jaamd/bridge.css'
+import 'virtual:jaamd/user.css'
+
+/** A page of the documentation, around its article: the slot. */
+interface Props {
+    doc: Doc
+}
+
+const { doc } = Astro.props
+const { locale, alternates, navigation, headings, meta } = doc
+const t = ui(locale)
+
+const indexUrl = docsFileHref('search-index.json', docsUrls(locale))
+---
+
+<!doctype html>
+<html lang={languageOf(locale)} class={config.appearance === 'dark' ? 'dark' : undefined}>
+    <head>
+        <Head {...meta.head} />
+        {meta.structuredData && <StructuredData {...meta.structuredData} />}
+        <ClientRouter />
+    </head>
+    <body data-docs class="site-body">
+        <div class="docs-frame">
+            <Header {locale} {alternates} search={{ indexUrl, prominent: true }} />
+
+            <div class="docs-container">
+                <DocsSidebarLeft groups={navigation} {locale} />
+
+                <div class="docs-main">
+                    <main class="docs-page-main">
+                        <DocsMobileNav groups={navigation} {headings} {locale} />
+
+                        <article>
+                            <Breadcrumbs crumbs={doc.breadcrumbs} {locale} />
+                            <slot />
+                        </article>
+
+                        <PageNav label={t('nav.page')} previous={doc.previous} next={doc.next} />
+                    </main>
+                </div>
+
+                <aside class="docs-sidebar-right site-sidebar">
+                    <TableOfContents {headings} {locale} />
+                    <PageActions markdownHref={doc.markdownHref} editHref={doc.editHref} {locale} />
+                </aside>
+
+                <Footer {locale} />
+            </div>
+        </div>
+
+        <script>
+            import { navigate } from 'astro:transitions/client'
+
+            /** Identified by `rel`, in the page navigation whatever its translated label. */
+            function getPageLinks(): {
+                prev: HTMLAnchorElement | null
+                next: HTMLAnchorElement | null
+            } {
+                const nav = document.querySelector('.site-page-nav')
+                if (!nav) {
+                    return { prev: null, next: null }
+                }
+                return {
+                    prev: nav.querySelector<HTMLAnchorElement>('a[rel~="prev"][href]'),
+                    next: nav.querySelector<HTMLAnchorElement>('a[rel~="next"][href]'),
+                }
+            }
+
+            /** A wide table or code block: the arrow keys should scroll it instead. */
+            function inHorizontallyScrollable(el: Element | null): boolean {
+                let node = el
+                while (node && node !== document.body) {
+                    if (node instanceof HTMLElement) {
+                        const overflowX = getComputedStyle(node).overflowX
+                        if ((overflowX === 'auto' || overflowX === 'scroll') && node.scrollWidth > node.clientWidth) {
+                            return true
+                        }
+                    }
+                    node = node.parentElement
+                }
+                return false
+            }
+
+            /** Widgets where the arrows move between items: tabs, menus, sliders. */
+            const ARROW_WIDGETS = '[role="tablist"], [role="menu"], [role="menubar"], [role="listbox"], [role="slider"]'
+
+            function onKey(e: KeyboardEvent) {
+                // Already handled, e.g. by code tabs switching tab.
+                if (e.defaultPrevented) {
+                    return
+                }
+                // Leave modified chords alone, notably the browser's back/forward.
+                if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) {
+                    return
+                }
+                if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') {
+                    return
+                }
+
+                const active = document.activeElement as HTMLElement | null
+                const tag = active?.tagName
+                if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+                    return
+                }
+                if (active?.isContentEditable) {
+                    return
+                }
+                if (active?.closest(ARROW_WIDGETS)) {
+                    return
+                }
+                if (inHorizontallyScrollable(active)) {
+                    return
+                }
+
+                const { prev, next } = getPageLinks()
+                const target = e.key === 'ArrowLeft' ? prev : next
+                if (!target) {
+                    return
+                }
+                e.preventDefault()
+                navigate(target.href)
+            }
+
+            // `document` survives View Transitions, and this module runs once.
+            document.addEventListener('keydown', onKey)
+        </script>
+    </body>
+</html>

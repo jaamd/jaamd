@@ -5,9 +5,9 @@ description: What JAAMD, JAAD and JAAB are, and which one to start with.
 
 # Welcome to JAAMD
 
-JAAMD refines Markdown. It is documented here in four parts: JAAMD itself; its
-version for React; JAAD, the documentation site built on it; and JAAB, the blog
-beside it.
+JAAMD refines Markdown. It is documented here in three parts: JAAMD itself; its
+version for React; and JAAD and JAAB, the documentation and the blog built on
+it.
 
 ## JAAMD
 
@@ -30,28 +30,23 @@ project, as components.
 npm install @jaamd/react
 ```
 
-## JAAD
+## JAAD and JAAB
 
-[JAAD](../../packages/jaad/docs/00-overview.md) builds a whole documentation
-site from a folder of Markdown files: navigation, search, languages and
-metadata, with JAAMD rendering every page. This site is built with it.
-
-```bash
-npm create @jaamd@latest -- --template docs
-```
-
-## JAAB
-
-[JAAB](../../packages/jaab/docs/00-overview.md) builds a blog from a folder of
-Markdown posts, with an index, a feed and the same shell as JAAD. A site can
-have both, the docs and the blog sharing their options.
+[`@jaamd/site`](../../packages/site/docs/00-overview.md) builds a whole site
+from folders of Markdown files. JAAD is its documentation, with navigation and
+search; JAAB its blog, with an index and a feed. A site has either, or both,
+with the same header, themes, languages and metadata, and JAAMD rendering every
+page. This site is built with it.
 
 ```bash
-npm create @jaamd@latest -- --template blog
+npm create @jaamd@latest
 ```
+
+The pages come ready-made. When a site has a look of its own, you write them
+yourself, with functions for their content.
 
 ## Which one
 
 Start with JAAMD when you have an Astro site, or a React project, and want its
-Markdown to do more. Start with JAAD when what you need is documentation, and
-with JAAB for a blog: each brings JAAMD with it.
+Markdown to do more. Start with `@jaamd/site` when what you need is
+documentation or a blog: it brings JAAMD with it.

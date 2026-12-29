@@ -1,7 +1,7 @@
 import type { SiteResolvedConfig } from '../../src/config.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { buildSocialLinks } from '../../src/social.ts'
+import { buildSocialLinks } from '../../src/shell/social.ts'
 
 const config = (over: Partial<SiteResolvedConfig>) => {
     return { social: {}, repoUrl: null, ...over } as SiteResolvedConfig
