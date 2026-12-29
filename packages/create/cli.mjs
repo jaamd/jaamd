@@ -17,11 +17,15 @@ import {
     quoteArg,
     titleFrom,
 } from './lib.mjs'
-import { TEMPLATES, contentDirsOf, productOf } from './templates.mjs'
+import { TEMPLATES, contentDirsOf } from './templates.mjs'
 
-// Every package is released at one version: this one's is JAAD's and JAAB's.
+// Every package is released at one version: this one's is the site's.
 const PACKAGE_RANGE = `^${JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version}`
 const ASTRO = '^7.4.2'
+const SETUP_URL = 'https://docs.jaamd.org/site/getting-started/installation#manual-installation'
+// As the templates name them.
+const ASTRO_CONFIG = 'astro.config.mjs'
+const CONTENT_CONFIG = 'src/content.config.ts'
 // The names Astro itself looks for.
 const ASTRO_CONFIG_NAMES = ['astro.config.ts', 'astro.config.mts', 'astro.config.mjs', 'astro.config.js']
 const CONTENT_CONFIG_NAMES = [
@@ -32,14 +36,6 @@ const CONTENT_CONFIG_NAMES = [
 ]
 const INDEX_PAGE_NAMES = ['index.astro', 'index.md', 'index.mdx', 'index.html', 'index.js', 'index.ts']
 const FAVICON_NAMES = ['favicon.svg', 'favicon.ico', 'favicon.png']
-
-/** The files a package reads its options from, as `loadConfigFile` looks for them. */
-const configNamesOf = (template) => {
-    const { config } = TEMPLATES[template]
-    return ['ts', 'mjs', 'js'].map((extension) => {
-        return `${config.name}.${extension}`
-    })
-}
 
 function markdownUnder(dir) {
     if (!existsSync(dir)) {
@@ -157,38 +153,48 @@ function existingFiles(target, names) {
     })
 }
 
-/** The template whose config `source` is, other than `template`; null for one of the project's own. */
-function otherTemplateOf(source, template, key) {
-    const other = Object.keys(TEMPLATES).find((name) => {
-        return name !== template && normaliseSource(TEMPLATES[name][key]) === normaliseSource(source)
+/** The configuration `file` as the template ships it. */
+function templateConfig(template, file) {
+    const layer = TEMPLATES[template].layers.findLast((name) => {
+        return existsSync(join(layerRoot(name), file))
     })
-    return other ?? null
+    return readFileSync(join(layerRoot(layer), file), 'utf8')
 }
 
-function inspectConfig(target, { names, template, key, label }, issues) {
+/** A configuration without the site's title, the one thing the scaffolder fills in. */
+function untitled(source) {
+    return normaliseSource(source).replace(/title: "(?:[^"\\]|\\.)*"/, 'title: ""')
+}
+
+/** Whether two configurations are the same but for the site's title. */
+function isSameConfig(a, b) {
+    return untitled(a) === untitled(b)
+}
+
+/** The project's configuration among `names`: null when it has none, an issue
+ *  unless it is as the template's `file` writes it. */
+function inspectConfig(target, { names, template, file, label }, issues) {
     const files = existingFiles(target, names)
     if (files.length > 1) {
         issues.push(`multiple ${label} files found: ${files.join(', ')}`)
         return null
     }
 
-    const file = files[0] ?? null
-    if (file === null || key === null) {
-        return file
+    const own = files[0] ?? null
+    if (own === null) {
+        return null
     }
 
-    const source = readFileSync(join(target, file), 'utf8')
-    if (normaliseSource(source) === normaliseSource(TEMPLATES[template][key])) {
-        return file
+    const source = readFileSync(join(target, own), 'utf8')
+    if (isSameConfig(source, templateConfig(template, file))) {
+        return own
     }
 
-    const other = otherTemplateOf(source, template, key)
-    if (other === null) {
-        issues.push(`${file} contains a custom ${label}`)
-    } else {
-        issues.push(`${file} sets up the ${other} template, not ${template}`)
-    }
-    return file
+    const other = Object.keys(TEMPLATES).find((name) => {
+        return isSameConfig(source, templateConfig(name, file))
+    })
+    issues.push(other ? `${own} sets up the ${other} template, not ${template}` : `${own} contains a custom ${label}`)
+    return own
 }
 
 function failSetup(issues, template) {
@@ -200,7 +206,7 @@ function failSetup(issues, template) {
 
     fail(
         `cannot safely update this project:\n${list}\n` +
-            `No files were changed. Integrate ${productOf(template)} manually: ${TEMPLATES[template].setupUrl}`,
+            `No files were changed. Add ${TEMPLATES[template].adds} by hand: ${SETUP_URL}`,
     )
 }
 
@@ -214,27 +220,14 @@ function inspectExistingProject(target, template) {
 
     const astroConfig = inspectConfig(
         target,
-        { names: ASTRO_CONFIG_NAMES, template, key: 'astroConfig', label: 'Astro configuration' },
+        { names: ASTRO_CONFIG_NAMES, template, file: ASTRO_CONFIG, label: 'Astro configuration' },
         issues,
     )
     const contentConfig = inspectConfig(
         target,
-        { names: CONTENT_CONFIG_NAMES, template, key: 'contentConfig', label: 'content configuration' },
+        { names: CONTENT_CONFIG_NAMES, template, file: CONTENT_CONFIG, label: 'content configuration' },
         issues,
     )
-    const ownConfig = inspectConfig(
-        target,
-        { names: configNamesOf(template), template, key: null, label: TEMPLATES[template].config.label },
-        issues,
-    )
-
-    const { configConflict } = TEMPLATES[template]
-    if (configConflict && ownConfig) {
-        issues.push(
-            `${ownConfig} already configures ${productOf(template)}, so the ${template} template ${configConflict}`,
-        )
-    }
-
     const { rootConflict } = TEMPLATES[template]
     const rootPage = rootPageOf(target)
     if (rootConflict && rootPage) {
@@ -245,17 +238,14 @@ function inspectExistingProject(target, template) {
         failSetup(issues, template)
     }
 
-    return { manifest, manifestSource: source ?? null, astroConfig, contentConfig, ownConfig }
+    return { manifest, manifestSource: source ?? null, astroConfig, contentConfig }
 }
 
 /** Writes package.json only when it gains something: "created", "updated" or null. */
-function writeManifest(target, existing, source, { name, template }) {
-    const packages = TEMPLATES[template].products.map((product) => {
-        return [product.package, PACKAGE_RANGE]
-    })
+function writeManifest(target, existing, source, name) {
     const manifest = completeManifest(existing, {
         name,
-        dependencies: { astro: ASTRO, ...Object.fromEntries(packages) },
+        dependencies: { astro: ASTRO, '@jaamd/site': PACKAGE_RANGE },
     })
     if (existing && JSON.stringify(manifest) === JSON.stringify(existing)) {
         return null
@@ -294,7 +284,7 @@ function assertTargetAvailable(args, target) {
     if (args.here || isEmptyDirectory(target)) {
         return
     }
-    fail(`${args.dir} exists and is not empty. Use --here to add ${productOf(args.template)} to it.`)
+    fail(`${args.dir} exists and is not empty. Use --here to add ${TEMPLATES[args.template].adds} to it.`)
 }
 
 /** Asks for a directory. The current one, when it is not empty, is used only once confirmed. */
@@ -326,7 +316,7 @@ async function askDirectory(args) {
 
     const confirmed = answer(
         await p.confirm({
-            message: `The current directory is not empty. Add ${productOf(args.template)} to it?`,
+            message: `The current directory is not empty. Add ${TEMPLATES[args.template].adds} to it?`,
             initialValue: false,
         }),
     )
@@ -389,7 +379,6 @@ async function collectAnswers(args) {
               manifestSource: null,
               astroConfig: null,
               contentConfig: null,
-              ownConfig: null,
           }
     const manifest = existing.manifest
 
@@ -428,23 +417,10 @@ async function collectAnswers(args) {
 
 function scaffold(request) {
     const { target, manifest, title, template, existing } = request
-    const { astroConfig, contentConfig } = TEMPLATES[template]
     mkdirSync(target, { recursive: true })
 
     const written = []
     const skipped = []
-
-    if (existing.astroConfig) {
-        skipped.push(existing.astroConfig)
-    } else {
-        write(target, 'astro.config.mjs', astroConfig, written, skipped)
-    }
-
-    if (existing.contentConfig) {
-        skipped.push(existing.contentConfig)
-    } else {
-        write(target, 'src/content.config.ts', contentConfig, written, skipped)
-    }
 
     const ownsRoot = rootPageOf(target) !== null
     const found = Object.fromEntries(
@@ -452,7 +428,7 @@ function scaffold(request) {
             return [dir, markdownUnder(join(target, dir))]
         }),
     )
-    // The packages prefer the .svg, so ours would quietly outrank an existing icon.
+    // The site prefers the .svg, so ours would quietly outrank an existing icon.
     const hasFavicon = FAVICON_NAMES.some((name) => {
         return existsSync(join(target, 'public', name))
     })
@@ -467,14 +443,16 @@ function scaffold(request) {
     }
 
     const values = { title, today: localDay(new Date()) }
-    const ownConfigFile = `${TEMPLATES[template].config.name}.ts`
+    // Kept under the name the project gives them, as astro.config.ts.
+    const ownConfigs = { [ASTRO_CONFIG]: existing.astroConfig, [CONTENT_CONFIG]: existing.contentConfig }
     for (const [relative, root] of sources) {
         const contentDir = relative.split('/')[0]
-        if (relative === ownConfigFile && existing.ownConfig) {
-            skipped.push(existing.ownConfig)
+        if (ownConfigs[relative]) {
+            skipped.push(ownConfigs[relative])
             continue
         }
-        if (relative.startsWith('src/') && ownsRoot) {
+        // The rest of src/ is the landing page and what it needs.
+        if (relative.startsWith('src/') && relative !== CONTENT_CONFIG && ownsRoot) {
             continue
         }
         if (found[contentDir] > 0) {
@@ -489,10 +467,7 @@ function scaffold(request) {
         write(target, destination, fillTemplate(source, values), written, skipped)
     }
 
-    const manifestChange = writeManifest(target, manifest, existing.manifestSource, {
-        name: basename(target),
-        template,
-    })
+    const manifestChange = writeManifest(target, manifest, existing.manifestSource, basename(target))
     return { written, skipped, found, manifestChange }
 }
 

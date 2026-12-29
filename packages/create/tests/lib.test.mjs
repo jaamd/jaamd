@@ -148,7 +148,7 @@ test('the package manager comes from the agent that invoked us', () => {
 
 // ── The manifest ────────────────────────────────────────────────────────────
 
-const DEPENDENCIES = { dependencies: { astro: '^7', '@jaamd/jaad': '^1' } }
+const DEPENDENCIES = { dependencies: { astro: '^7', '@jaamd/site': '^1' } }
 
 test('a new manifest is a private ES module with the scripts and dependencies', () => {
     assert.deepEqual(completeManifest(null, { name: 'my-docs', ...DEPENDENCIES }), {
@@ -156,7 +156,7 @@ test('a new manifest is a private ES module with the scripts and dependencies', 
         private: true,
         type: 'module',
         scripts: { dev: 'astro dev', build: 'astro build', preview: 'astro preview' },
-        dependencies: { astro: '^7', '@jaamd/jaad': '^1' },
+        dependencies: { astro: '^7', '@jaamd/site': '^1' },
     })
 })
 
@@ -177,7 +177,7 @@ test('an existing manifest keeps its scripts in place and gains the missing ones
 test('a dependency declared anywhere is not added again', () => {
     const existing = {
         scripts: { dev: 'astro dev', build: 'astro build', preview: 'astro preview' },
-        devDependencies: { astro: '^7.3.1', '@jaamd/jaad': '^0.6.1' },
+        devDependencies: { astro: '^7.3.1', '@jaamd/site': '^0.6.1' },
     }
     assert.deepEqual(completeManifest(existing, DEPENDENCIES), existing)
 })

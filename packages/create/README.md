@@ -1,5 +1,5 @@
 <h1 align="center">@jaamd/create</h1>
-<p align="center">Scaffold a site from folders of markdown: docs with <b>JAAD</b>, a blog with <b>JAAB</b>, or both. Or add one to a repository you already have.</p>
+<p align="center">Scaffold a site from folders of markdown: docs, a blog, or both, with <b>@jaamd/site</b>. Or add them to a repository you already have.</p>
 
 ## How to use
 
@@ -9,15 +9,15 @@ npm create @jaamd@latest
 
 It asks what you are building, then where:
 
-| Template    | What you get                                               |
-| ----------- | ---------------------------------------------------------- |
-| `docs`      | A documentation site, with the docs at `/`                 |
-| `site`      | A local landing page at `/`, with the docs at `/docs`      |
-| `blog`      | A blog, with its posts at `/`                              |
-| `docs-blog` | Docs at `/` and a blog at `/blog`, sharing one site config |
+| Template    | What you get                                          |
+| ----------- | ----------------------------------------------------- |
+| `docs`      | A documentation site, with the docs at `/`            |
+| `site`      | A local landing page at `/`, with the docs at `/docs` |
+| `blog`      | A blog, with its posts at `/`                         |
+| `docs-blog` | Docs at `/` and a blog at `/blog`                     |
 
 The `site` template's layout and landing page belong to the application and do
-not inherit JAAD's documentation layout.
+not inherit the layout of the docs.
 
 npm passes options on only after `--`; pnpm, yarn and bun need none:
 
@@ -46,8 +46,7 @@ it lacks, keeping its order and indentation, and is left alone when it has them
 all. Configuration files the scaffolder wrote before are reported as kept. If
 the project has a custom `astro.config.*` or `src/content.config.*`, or one of
 another template, the command stops before writing anything and points to the
-manual steps: those of [JAAD](https://docs.jaamd.org/jaad/getting-started/installation#existing-astro-project),
-or those of [JAAB](https://docs.jaamd.org/jaab/getting-started/installation),
+[manual steps](https://docs.jaamd.org/site/getting-started/installation#manual-installation),
 which also cover adding a blog beside existing docs.
 
 ## Options

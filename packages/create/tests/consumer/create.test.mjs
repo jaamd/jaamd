@@ -11,20 +11,17 @@ import {
     packPackage,
     run,
     temporaryDirectory,
-} from '../../../jaad/tests/consumer/helpers.mjs'
+} from '../../../astro/tests/consumer/helpers.mjs'
 
 const PACKAGES = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
 const CREATE_PKG = join(PACKAGES, 'create')
 const CLI = join(CREATE_PKG, 'index.mjs')
-const PRODUCTS = {
-    '@jaamd/jaad': join(PACKAGES, 'jaad'),
-    '@jaamd/jaab': join(PACKAGES, 'jaab'),
-}
+const SITE_PKG = join(PACKAGES, 'site')
 
-const tarballs = {}
-const pack = (name) => {
-    tarballs[name] ??= packPackage(PRODUCTS[name])
-    return tarballs[name]
+let tarball
+const packedSite = () => {
+    tarball ??= packPackage(SITE_PKG)
+    return tarball
 }
 
 /** Runs the scaffolder as npm runs it, so the commands it prints name npm. */
@@ -42,11 +39,7 @@ function scaffold(args, cwd) {
 function useLocalPackages(project) {
     const file = join(project, 'package.json')
     const manifest = JSON.parse(readFileSync(file, 'utf8'))
-    for (const name of Object.keys(PRODUCTS)) {
-        if (name in manifest.dependencies) {
-            manifest.dependencies[name] = pack(name)
-        }
-    }
+    manifest.dependencies['@jaamd/site'] = packedSite()
     manifest.overrides = jaamdOverride()
     writeFileSync(file, JSON.stringify(manifest, null, 2))
 }
@@ -63,17 +56,17 @@ function installAndBuild(project) {
     })
 }
 
-/** The guides an `AGENTS.md` cites in `node_modules`, as [package, path in it]. */
+/** The guides an `AGENTS.md` cites in `node_modules`, by their path in the package. */
 function citedGuides(agents) {
-    return [...agents.matchAll(/`node_modules\/(@jaamd\/jaa[db])\/(docs\/[^`]+\.md)`/g)].map((match) => {
-        return [match[1], match[2]]
+    return [...agents.matchAll(/`node_modules\/@jaamd\/site\/(docs\/[^`]+\.md)`/g)].map((match) => {
+        return match[1]
     })
 }
 
 after(cleanupTemporaryDirectories)
 
 test('the scaffolder produces a project that builds', { timeout: 600_000 }, () => {
-    const parent = temporaryDirectory('jaad-create-')
+    const parent = temporaryDirectory('jaamd-create-')
 
     const output = scaffold(['docs-site', '--template', 'docs', '--title', 'Scaffolded', '--no-install'], parent)
     assert.match(output, /cd docs-site/)
@@ -89,19 +82,19 @@ test('the scaffolder produces a project that builds', { timeout: 600_000 }, () =
     const guides = citedGuides(agents)
     assert.ok(guides.length > 0, 'AGENTS.md lists no guide in node_modules')
     assert.deepEqual(
-        guides.filter(([name, guide]) => {
-            return !existsSync(join(project, 'node_modules', name, guide))
+        guides.filter((guide) => {
+            return !existsSync(join(project, 'node_modules', '@jaamd', 'site', guide))
         }),
         [],
         'AGENTS.md cites a guide the package does not install',
     )
     assert.deepEqual(
-        readdirSync(join(PRODUCTS['@jaamd/jaad'], 'docs'), { recursive: true })
+        readdirSync(join(SITE_PKG, 'docs'), { recursive: true })
             .filter((file) => {
                 return file.endsWith('.md')
             })
             .filter((file) => {
-                return !existsSync(join(project, 'node_modules', '@jaamd', 'jaad', 'docs', file))
+                return !existsSync(join(project, 'node_modules', '@jaamd', 'site', 'docs', file))
             }),
         [],
         'a documentation page is missing from the tarball',
@@ -128,7 +121,7 @@ test('the scaffolder produces a project that builds', { timeout: 600_000 }, () =
 })
 
 test('the site template keeps the landing page separate from the docs', { timeout: 600_000 }, () => {
-    const parent = temporaryDirectory('jaad-create-site-')
+    const parent = temporaryDirectory('jaamd-create-site-')
 
     scaffold(['product-site', '--template', 'site', '--title', 'Product', '--no-install'], parent)
 
@@ -155,8 +148,8 @@ test('the site template keeps the landing page separate from the docs', { timeou
  * The reason `--here` exists: a repository that already has markdown, a
  * manifest, and files that are none of the scaffolder's business.
  */
-test('--here adds jaad to an existing repository without taking it over', { timeout: 600_000 }, () => {
-    const project = temporaryDirectory('jaad-here-')
+test('--here adds the docs to an existing repository without taking it over', { timeout: 600_000 }, () => {
+    const project = temporaryDirectory('jaamd-here-')
 
     mkdirSync(join(project, 'docs', '02-guides'), { recursive: true })
     writeFileSync(
@@ -206,15 +199,17 @@ test('--here adds jaad to an existing repository without taking it over', { time
 test('every guide the agent files cite is a page of the docs', () => {
     for (const template of ['docs', 'site', 'blog', 'docs-blog']) {
         const agents = readFileSync(join(CREATE_PKG, 'templates', template, 'AGENTS.md'), 'utf8')
-        const missing = citedGuides(agents).filter(([name, guide]) => {
-            return !existsSync(join(PRODUCTS[name], guide))
+        assert.ok(citedGuides(agents).length > 0, `templates/${template}/AGENTS.md cites no guide`)
+
+        const missing = citedGuides(agents).filter((guide) => {
+            return !existsSync(join(SITE_PKG, guide))
         })
         assert.deepEqual(missing, [], `templates/${template}/AGENTS.md`)
     }
 })
 
 test('the blog template builds a blog at the root', { timeout: 600_000 }, () => {
-    const parent = temporaryDirectory('jaab-create-')
+    const parent = temporaryDirectory('jaamd-create-')
     scaffold(['notes', '--template', 'blog', '--title', 'Notes', '--no-install'], parent)
 
     const project = join(parent, 'notes')
@@ -232,7 +227,7 @@ test('the blog template builds a blog at the root', { timeout: 600_000 }, () => 
 })
 
 test('the docs-blog template builds the docs at the root and the blog at /blog', { timeout: 600_000 }, () => {
-    const parent = temporaryDirectory('jaab-create-both-')
+    const parent = temporaryDirectory('jaamd-create-both-')
     scaffold(['both', '--template', 'docs-blog', '--title', 'Both', '--no-install'], parent)
 
     const project = join(parent, 'both')

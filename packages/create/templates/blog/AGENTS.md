@@ -1,6 +1,6 @@
 # Repository guide
 
-The blog here is built with [JAAB](https://docs.jaamd.org/jaab), an Astro
+The blog here is built with [@jaamd/site](https://docs.jaamd.org/site), an Astro
 integration that turns the `blog/` folder into a site. There are no page
 components to write: a markdown file in `blog/` is a post.
 
@@ -20,13 +20,11 @@ Build the site with `astro build`.
 | Path                    | What it is                                      |
 | ----------------------- | ----------------------------------------------- |
 | `blog/`                 | The posts, and `index.md` above their list      |
-| `jaab.config.ts`        | Every JAAB option                               |
+| `astro.config.mjs`      | Every option of the site, and Astro's own       |
+| `src/content.config.ts` | Declares the content; leave it alone            |
 | `src/jaamd.css`         | Colours, fonts and widths (create it if absent) |
-| `astro.config.mjs`      | Re-exports JAAB's Astro config; leave it alone  |
-| `src/content.config.ts` | Re-exports JAAB's collection; leave it alone    |
 
-JAAB's own stylesheet is precompiled: installing it does not bring Tailwind
-into this project.
+The stylesheet is precompiled: it does not bring Tailwind into this project.
 
 `src/pages/` is for pages of your own, which keep their own layout.
 
@@ -38,8 +36,8 @@ into this project.
   front, as in `2026-11-22-hello-world.md`, is left out of it.
 - A post is published when it is in `blog/`: there are no drafts. Keep a post
   elsewhere until it is ready.
-- Link to another post by its file: `[the first post](hello-world.md)`. JAAB
-  turns it into the post's address; a link to a missing file stops the build.
+- Link to another post by its file: `[the first post](hello-world.md)`. It
+  becomes the post's address; a link to a missing file stops the build.
 - `blog/index.md` is the text above the list: its title heads the index.
 
 `date` is the only field a post needs:
@@ -50,7 +48,7 @@ title: Images & Videos # otherwise the first # heading
 date: 2026-11-22 # orders the posts; a day, or a time with its offset
 description: Add accessible images. # in the index, the feed and the metadata
 tags: [markdown, media] # metadata and the feed only, never shown
-authors: [ada] # keys of authors in jaab.config.ts, or names
+authors: [ada] # keys of the site's authors, or names
 aliases: [/2026/11/media/] # old addresses, redirected here
 lastUpdated: 2026-11-30 # shown as "Updated" at the end
 ogImage: /og/media.png # social image for this post
@@ -60,27 +58,31 @@ ogImage: /og/media.png # social image for this post
 ## The feed
 
 `/rss.xml` carries the newest posts in full, and needs absolute URLs: until
-`site` is set in `jaab.config.ts`, such as `site: "https://example.com"`, the
-build warns and writes no feed.
+Astro's `site` is set in `astro.config.mjs`, such as `site: "https://example.com"`
+beside `integrations`, the build warns and writes no feed.
 
 ## Changing the site
 
-Title, logo, navigation, social links, footer and theme are options in
-`jaab.config.ts`, the same as JAAD's site options. Colours, fonts and layout
-widths are CSS custom properties in `src/jaamd.css`. For a blog inside a site
-with a look of its own, `layout` hands every page to a layout of the project.
+Title, logo, navigation, social links, footer and theme are options of `site()`
+in `astro.config.mjs`. Colours, fonts and layout widths are CSS custom properties
+in `src/jaamd.css`. The structure of the ready-made pages is fixed: when it has to
+change, set `pages: false` under `blog` and write the pages with the
+functions of the package.
 
 ## Documentation
 
-The JAAB documentation is installed with it, in `node_modules/@jaamd/jaab/docs/`.
-Read the guide for a task before working on it:
+The documentation of the package is installed with it, in
+`node_modules/@jaamd/site/docs/`. Read the guide for a task before working on it:
 
-- Posts and their frontmatter: `node_modules/@jaamd/jaab/docs/01-getting-started/02-posts.md`
-- Options, one page each: `node_modules/@jaamd/jaab/docs/03-configuration/01-options.md`
-- Site options, from title to theme: https://docs.jaamd.org/jaad/configuration/options.md
+- Posts, their frontmatter, and those of another blog: `node_modules/@jaamd/site/docs/01-getting-started/03-posts.md`
 - Markdown syntax: https://docs.jaamd.org/jaamd/getting-started/markdown.md
-- Feed and metadata: `node_modules/@jaamd/jaab/docs/02-guides/03-feed.md`
-- Migrating posts from another blog: `node_modules/@jaamd/jaab/docs/01-getting-started/02-posts.md`
-- A layout of your own: `node_modules/@jaamd/jaab/docs/02-guides/02-layout.md`
+- Languages: `node_modules/@jaamd/site/docs/02-guides/01-languages.md`
+- Feed and metadata: `node_modules/@jaamd/site/docs/02-guides/03-feed.md`
+- Options, one page each: `node_modules/@jaamd/site/docs/03-configuration/01-options.md`
+- Colours, fonts and widths: `node_modules/@jaamd/site/docs/02-guides/04-styles.md`
+- Themes: `node_modules/@jaamd/site/docs/03-configuration/13-theme.md`
+- Pages of your own, in your layout: `node_modules/@jaamd/site/docs/02-guides/05-own-pages.md`
+- Adding a blog, or docs, to the site: `node_modules/@jaamd/site/docs/01-getting-started/01-installation.md`
+- Deployment: `node_modules/@jaamd/site/docs/01-getting-started/05-deployment.md`
 
-The same pages are published at https://docs.jaamd.org/jaab.
+The same pages are published at https://docs.jaamd.org/site.

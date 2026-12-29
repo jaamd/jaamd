@@ -1,11 +1,10 @@
 # Repository guide
 
-Documentation and a blog in one site. The documentation is built with
-[JAAD](https://docs.jaamd.org/jaad), which turns the `docs/` folder into pages
-at `/`; the blog with [JAAB](https://docs.jaamd.org/jaab), which turns the
-`blog/` folder into posts at `/blog`. They share the header, the footer, the
-theme and the fonts. There are no page components to write: a markdown file is
-a page, or a post.
+Documentation and a blog in one site, built with
+[@jaamd/site](https://docs.jaamd.org/site): the `docs/` folder becomes pages at `/`,
+the `blog/` folder posts at `/blog`. They share the header, the footer, the theme
+and the fonts. There are no page components to write: a markdown file is a page,
+or a post.
 
 ## Development
 
@@ -20,23 +19,21 @@ Build the site with `astro build`.
 
 ## Layout
 
-| Path                    | What it is                                                        |
-| ----------------------- | ----------------------------------------------------------------- |
-| `docs/`                 | The markdown of the documentation                                 |
-| `blog/`                 | The posts, and `index.md` above their list                        |
-| `site.config.ts`        | The options both share: title, navigation, footer, theme, authors |
-| `astro.config.mjs`      | Each package with its own options, and Astro's, as `site`         |
-| `src/content.config.ts` | JAAD's and JAAB's collections together; leave it alone            |
-| `src/jaamd.css`         | Colours, fonts and widths (create it if absent)                   |
+| Path                    | What it is                                      |
+| ----------------------- | ----------------------------------------------- |
+| `docs/`                 | The markdown of the documentation               |
+| `blog/`                 | The posts, and `index.md` above their list      |
+| `astro.config.mjs`      | Every option of the site, and Astro's own       |
+| `src/content.config.ts` | Declares the content; leave it alone            |
+| `src/jaamd.css`         | Colours, fonts and widths (create it if absent) |
 
-The options of one package go in its call in `astro.config.mjs`, after the
-shared ones: `jaad({ ...site, routeBase: "/" })`. The build stops when the two
-set a site option differently, or when a page of one would be served inside
-the other. Search stays on the docs; `/llms.txt` has a section for each.
+The options under `docs` and `blog` are each part's own; the others are of the
+whole site. The build stops when a page of one would be served inside the other.
+Search stays on the docs; `/llms.txt` has a section for each.
 
-The stylesheets are precompiled: installing them does not bring Tailwind into
-this project. `src/pages/` is for pages of your own, which keep their own
-layout.
+The stylesheet is precompiled: it does not bring Tailwind into this project.
+
+`src/pages/` is for pages of your own, which keep their own layout.
 
 ## Writing pages
 
@@ -47,7 +44,7 @@ layout.
 - A folder becomes a chapter. Only one level of nesting is supported,
   per language.
 - Link to another page by its file, relative to the one you are writing:
-  `[Setup](./02-guides/01-setup.md)`. JAAD turns it into the page's URL.
+  `[Setup](./02-guides/01-setup.md)`. It becomes the page's URL.
 - The first `# Heading` is the page title; `##` and `###` build the table of
   contents.
 - The first page in sort order opens at `/`, and its named URL redirects there.
@@ -68,23 +65,30 @@ layout.
 until `site` is set in `astro.config.mjs`, such as `site: "https://example.com"`
 beside `integrations`, the build warns and writes no feed.
 
+## Changing the site
+
+Title, logo, navigation, social links, footer and theme are options of `site()`
+in `astro.config.mjs`. Colours, fonts and layout widths are CSS custom properties
+in `src/jaamd.css`. The structure of the ready-made pages is fixed: when it has to
+change, set `pages: false` under `docs` or `blog` and write the pages with the
+functions of the package.
+
 ## Documentation
 
-The guides are installed with the packages, in `node_modules/@jaamd/jaad/docs/`
-and `node_modules/@jaamd/jaab/docs/`. Read the one for a task before working on
-it:
+The documentation of the package is installed with it, in
+`node_modules/@jaamd/site/docs/`. Read the guide for a task before working on it:
 
-- Pages, links and sections: `node_modules/@jaamd/jaad/docs/01-getting-started/02-pages.md`
-- Frontmatter of a page: `node_modules/@jaamd/jaad/docs/01-getting-started/03-frontmatter.md`
-- Posts and their frontmatter: `node_modules/@jaamd/jaab/docs/01-getting-started/02-posts.md`
-- Docs and a blog together: `node_modules/@jaamd/jaab/docs/01-getting-started/01-installation.md`
+- Pages, links and sections: `node_modules/@jaamd/site/docs/01-getting-started/02-pages.md`
+- Frontmatter of a page: `node_modules/@jaamd/site/docs/01-getting-started/04-frontmatter.md`
+- Posts and their frontmatter: `node_modules/@jaamd/site/docs/01-getting-started/03-posts.md`
 - Markdown syntax: https://docs.jaamd.org/jaamd/getting-started/markdown.md
-- JAAD's options and the shared ones: `node_modules/@jaamd/jaad/docs/03-configuration/01-options.md`
-- JAAB's options: `node_modules/@jaamd/jaab/docs/03-configuration/01-options.md`
-- Feed and metadata: `node_modules/@jaamd/jaab/docs/02-guides/03-feed.md`
-- Search: `node_modules/@jaamd/jaad/docs/02-guides/02-search.md`
-- Colours, fonts and widths: `node_modules/@jaamd/jaad/docs/02-guides/03-styles.md`
-- Themes: `node_modules/@jaamd/jaad/docs/03-configuration/23-theme.md`
-- Deployment: `node_modules/@jaamd/jaad/docs/01-getting-started/04-deployment.md`
+- Languages: `node_modules/@jaamd/site/docs/02-guides/01-languages.md`
+- Search: `node_modules/@jaamd/site/docs/02-guides/02-search.md`
+- Feed and metadata: `node_modules/@jaamd/site/docs/02-guides/03-feed.md`
+- Options, one page each: `node_modules/@jaamd/site/docs/03-configuration/01-options.md`
+- Colours, fonts and widths: `node_modules/@jaamd/site/docs/02-guides/04-styles.md`
+- Themes: `node_modules/@jaamd/site/docs/03-configuration/13-theme.md`
+- Pages of your own, in your layout: `node_modules/@jaamd/site/docs/02-guides/05-own-pages.md`
+- Deployment: `node_modules/@jaamd/site/docs/01-getting-started/05-deployment.md`
 
-The same pages are published at https://docs.jaamd.org.
+The same pages are published at https://docs.jaamd.org/site.

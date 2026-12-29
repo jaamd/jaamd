@@ -2,7 +2,16 @@
 
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs'
+import {
+    existsSync,
+    mkdirSync,
+    readFileSync,
+    readdirSync,
+    renameSync,
+    rmSync,
+    symlinkSync,
+    writeFileSync,
+} from 'node:fs'
 import { dirname, join } from 'node:path'
 import { after, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
@@ -47,7 +56,7 @@ function runScaffolderHere(project, template = 'site') {
 }
 
 test('--here changes nothing when existing configurations need a manual merge', () => {
-    const project = temporaryDirectory('jaad-here-config-conflict-')
+    const project = temporaryDirectory('jaamd-here-config-conflict-')
     mkdirSync(join(project, 'src'), { recursive: true })
     writeFileSync(
         join(project, 'package.json'),
@@ -68,35 +77,32 @@ test('--here changes nothing when existing configurations need a manual merge', 
     assert.match(output, /astro\.config\.mjs/)
     assert.match(output, /src\/content\.config\.ts/)
     assert.match(output, /No files were changed/)
-    assert.match(output, /installation#existing-astro-project/)
+    assert.match(output, /installation#manual-installation/)
     assert.deepEqual(snapshotFiles(project), before)
 })
 
-test('--here refuses the site template over a configuration it cannot read', () => {
-    const project = temporaryDirectory('jaad-here-site-conflict-')
-    writeFileSync(join(project, 'package.json'), JSON.stringify({ name: 'configured', private: true }, null, 2))
-    writeFileSync(join(project, 'jaad.config.ts'), 'export default { title: "Docs at the root" };\n')
+test('--here refuses the site template over docs at the root', () => {
+    const parent = temporaryDirectory('jaamd-here-site-conflict-')
+    run('node', [CLI, 'docs', '--template', 'docs', '--title', 'Docs', '--no-install'], parent)
+    const project = join(parent, 'docs')
 
     const before = snapshotFiles(project)
     const result = runScaffolderHere(project, 'site')
     const output = `${result.stdout}\n${result.stderr}`
 
     assert.equal(result.status, 1, output)
-    assert.match(output, /jaad\.config\.ts already configures JAAD/)
-    assert.match(output, /routeBase/)
+    assert.match(output, /astro\.config\.mjs sets up the docs template, not site/)
     assert.match(output, /No files were changed/)
-    assert.equal(existsSync(join(project, 'src', 'pages', 'index.astro')), false)
     assert.deepEqual(snapshotFiles(project), before)
 })
 
-// Tailwind, among others, is opt-in: a docs project installs Astro and JAAD only.
-test('the docs templates install Astro and JAAD only', () => {
-    const parent = temporaryDirectory('jaad-template-deps-')
-    for (const template of ['docs', 'site']) {
+test('every template installs Astro and the site, nothing else', () => {
+    const parent = temporaryDirectory('jaamd-template-deps-')
+    for (const template of TEMPLATE_NAMES) {
         const dir = join(parent, template)
         run('node', [CLI, dir, '--template', template, '--title', 'T', '--no-install'], parent)
         const { dependencies } = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
-        assert.deepEqual(Object.keys(dependencies).toSorted(), ['@jaamd/jaad', 'astro'], template)
+        assert.deepEqual(Object.keys(dependencies).toSorted(), ['@jaamd/site', 'astro'], template)
     }
 })
 
@@ -117,18 +123,19 @@ test('the published scaffolder carries its templates', () => {
         'templates/_docs/docs/01-introduction.md',
         'templates/_blog/blog/index.md',
         'templates/_blog/blog/hello-world.md',
-        'templates/docs/jaad.config.ts',
+        'templates/_shared/src/content.config.ts',
+        'templates/docs/astro.config.mjs',
         'templates/docs/AGENTS.md',
         'templates/site/AGENTS.md',
-        'templates/site/jaad.config.ts',
+        'templates/site/astro.config.mjs',
         'templates/site/src/layouts/SiteLayout.astro',
         'templates/site/src/pages/index.astro',
         'templates/site/src/styles/site.css',
         'templates/site/src/utils/base.ts',
         'templates/blog/AGENTS.md',
-        'templates/blog/jaab.config.ts',
+        'templates/blog/astro.config.mjs',
         'templates/docs-blog/AGENTS.md',
-        'templates/docs-blog/site.config.ts',
+        'templates/docs-blog/astro.config.mjs',
     ]) {
         assert.ok(packed.includes(file), `${file} is missing from the tarball`)
     }
@@ -145,7 +152,7 @@ test('the published scaffolder carries its templates', () => {
 
 test('a scaffolded project ignores what it should not commit', () => {
     for (const template of TEMPLATE_NAMES) {
-        const parent = temporaryDirectory(`jaad-gitignore-${template}-`)
+        const parent = temporaryDirectory(`jaamd-gitignore-${template}-`)
         const result = spawnSync(
             'node',
             [CLI, 'project', '--template', template, '--title', 'Ignored', '--no-install'],
@@ -167,7 +174,7 @@ test('a scaffolded project ignores what it should not commit', () => {
 // editor loses `import.meta.env`, `astro:*` and the collection types.
 test('a scaffolded project is set up for the editor', () => {
     for (const template of TEMPLATE_NAMES) {
-        const parent = temporaryDirectory(`jaad-tsconfig-${template}-`)
+        const parent = temporaryDirectory(`jaamd-tsconfig-${template}-`)
         const result = spawnSync('node', [CLI, 'project', '--template', template, '--title', 'Typed', '--no-install'], {
             cwd: parent,
             encoding: 'utf8',
@@ -180,9 +187,9 @@ test('a scaffolded project is set up for the editor', () => {
     }
 })
 
-// The packages prefer the .svg, so ours would outrank an icon already there.
+// The site prefers the .svg, so ours would outrank an icon already there.
 test('--here leaves an existing favicon in charge', () => {
-    const project = temporaryDirectory('jaad-favicon-')
+    const project = temporaryDirectory('jaamd-favicon-')
     mkdirSync(join(project, 'public'), { recursive: true })
     writeFileSync(join(project, 'public', 'favicon.ico'), 'not really an icon')
     writeFileSync(join(project, 'package.json'), JSON.stringify({ name: 'mine' }))
@@ -197,44 +204,35 @@ test('--here leaves an existing favicon in charge', () => {
     )
 })
 
-test('--here recognizes canonical JAAD configurations on rerun', () => {
-    const project = temporaryDirectory('jaad-here-rerun-')
-    mkdirSync(join(project, 'src'), { recursive: true })
-    writeFileSync(
-        join(project, 'package.json'),
-        JSON.stringify(
-            {
-                name: 'configured-project',
-                private: true,
-                devDependencies: {
-                    astro: '^7.3.1',
-                    '@jaamd/jaad': '^0.6.1',
-                },
-            },
-            null,
-            2,
-        ),
-    )
-    writeFileSync(join(project, 'astro.config.ts'), 'export { default } from "@jaamd/jaad/site";\r\n')
-    writeFileSync(join(project, 'src', 'content.config.js'), 'export { collections } from "@jaamd/jaad/content";\n')
-    writeFileSync(join(project, 'jaad.config.mjs'), 'export default { title: "Already configured" };\n')
+test('--here recognizes its own configurations on rerun, whatever their extension and title', () => {
+    const parent = temporaryDirectory('jaamd-here-rerun-')
+    run('node', [CLI, 'mine', '--template', 'docs', '--title', 'My "Docs"', '--no-install'], parent)
+    const project = join(parent, 'mine')
 
-    // The site template refuses a configuration it cannot read routeBase from,
-    // so recognition is exercised with the docs template.
+    const astroConfig = readFileSync(join(project, 'astro.config.mjs'), 'utf8')
+    rmSync(join(project, 'astro.config.mjs'))
+    writeFileSync(join(project, 'astro.config.ts'), astroConfig.replaceAll('\n', '\r\n'))
+    renameSync(join(project, 'src', 'content.config.ts'), join(project, 'src', 'content.config.js'))
+    const before = snapshotFiles(project)
+
     const result = runScaffolderHere(project, 'docs')
     const output = `${result.stdout}\n${result.stderr}`
     assert.equal(result.status, 0, output)
     assert.match(output, /kept\s+astro\.config\.ts/)
     assert.match(output, /kept\s+src\/content\.config\.js/)
-    assert.match(output, /kept\s+jaad\.config\.mjs/)
-    assert.equal(existsSync(join(project, 'astro.config.mjs')), false)
-    assert.equal(existsSync(join(project, 'src', 'content.config.ts')), false)
-    assert.equal(existsSync(join(project, 'jaad.config.ts')), false)
+    assert.deepEqual(snapshotFiles(project), before)
+})
 
-    const manifest = JSON.parse(readFileSync(join(project, 'package.json'), 'utf8'))
-    assert.equal(manifest.dependencies, undefined)
-    assert.equal(manifest.devDependencies.astro, '^7.3.1')
-    assert.equal(manifest.devDependencies['@jaamd/jaad'], '^0.6.1')
+// A landing page of the project's own keeps out the template's, not the content config.
+test('--here declares the content beside a root page of the project', () => {
+    const project = temporaryDirectory('jaamd-here-content-')
+    mkdirSync(join(project, 'src', 'pages'), { recursive: true })
+    writeFileSync(join(project, 'src', 'pages', 'index.astro'), '<h1>Landing</h1>\n')
+
+    const result = runScaffolderHere(project, 'site')
+    assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`)
+    assert.equal(existsSync(join(project, 'src', 'content.config.ts')), true)
+    assert.equal(existsSync(join(project, 'src', 'layouts')), false)
 })
 
 test('--here recognizes every supported custom configuration filename', () => {
@@ -250,7 +248,7 @@ test('--here recognizes every supported custom configuration filename', () => {
     ]
 
     for (const candidate of candidates) {
-        const project = temporaryDirectory('jaad-here-config-name-')
+        const project = temporaryDirectory('jaamd-here-config-name-')
         mkdirSync(dirname(join(project, candidate)), { recursive: true })
         writeFileSync(join(project, candidate), 'export default {};\n')
         const before = snapshotFiles(project)
@@ -264,7 +262,7 @@ test('--here recognizes every supported custom configuration filename', () => {
 })
 
 test('--here preserves an invalid package manifest when it stops', () => {
-    const project = temporaryDirectory('jaad-here-invalid-manifest-')
+    const project = temporaryDirectory('jaamd-here-invalid-manifest-')
     writeFileSync(join(project, 'package.json'), '{ not json }\n')
     const before = snapshotFiles(project)
 
@@ -276,17 +274,17 @@ test('--here preserves an invalid package manifest when it stops', () => {
     assert.deepEqual(snapshotFiles(project), before)
 })
 
-test('--here rejects multiple JAAD configuration files without writing', () => {
-    const project = temporaryDirectory('jaad-here-multiple-config-')
-    writeFileSync(join(project, 'jaad.config.ts'), 'export default {};\n')
-    writeFileSync(join(project, 'jaad.config.js'), 'export default {};\n')
+test('--here rejects multiple Astro configuration files without writing', () => {
+    const project = temporaryDirectory('jaamd-here-multiple-config-')
+    writeFileSync(join(project, 'astro.config.ts'), 'export default {};\n')
+    writeFileSync(join(project, 'astro.config.js'), 'export default {};\n')
     const before = snapshotFiles(project)
 
     const result = runScaffolderHere(project)
     const output = `${result.stdout}\n${result.stderr}`
     assert.equal(result.status, 1)
-    assert.match(output, /multiple JAAD configuration files/)
-    assert.match(output, /jaad\.config\.ts, jaad\.config\.js/)
+    assert.match(output, /multiple Astro configuration files/)
+    assert.match(output, /astro\.config\.ts, astro\.config\.js/)
     assert.deepEqual(snapshotFiles(project), before)
 })
 
@@ -319,7 +317,7 @@ test('non-interactive requests are complete before files are written', () => {
     ]
 
     for (const scenario of cases) {
-        const parent = temporaryDirectory(`jaad-invalid-${scenario.name}-`)
+        const parent = temporaryDirectory(`jaamd-invalid-${scenario.name}-`)
         const result = spawnSync('node', [CLI, ...scenario.args], {
             cwd: parent,
             encoding: 'utf8',
@@ -331,12 +329,12 @@ test('non-interactive requests are complete before files are written', () => {
 })
 
 test('--here leaves a package.json that already has everything as it was', () => {
-    const project = temporaryDirectory('jaad-here-manifest-kept-')
+    const project = temporaryDirectory('jaamd-here-manifest-kept-')
     const source = JSON.stringify(
         {
             name: 'ready',
             scripts: { dev: 'astro dev', build: 'astro build', preview: 'astro preview' },
-            dependencies: { astro: '^7.4.2', '@jaamd/jaad': '^1.0.0' },
+            dependencies: { astro: '^7.4.2', '@jaamd/site': '^3.0.0' },
         },
         null,
         4,
@@ -352,7 +350,7 @@ test('--here leaves a package.json that already has everything as it was', () =>
 })
 
 test('--here adds to a package.json in its own indentation and script order', () => {
-    const project = temporaryDirectory('jaad-here-manifest-updated-')
+    const project = temporaryDirectory('jaamd-here-manifest-updated-')
     writeFileSync(
         join(project, 'package.json'),
         JSON.stringify({ name: 'lib', scripts: { test: 'node --test', build: 'tsc' } }, null, 4) + '\n',
@@ -369,7 +367,7 @@ test('--here adds to a package.json in its own indentation and script order', ()
 })
 
 test('--here points at Astro itself when dev runs something else', () => {
-    const project = temporaryDirectory('jaad-here-dev-script-')
+    const project = temporaryDirectory('jaamd-here-dev-script-')
     writeFileSync(join(project, 'package.json'), JSON.stringify({ name: 'app', scripts: { dev: 'vite' } }))
 
     const result = runScaffolderHere(project, 'docs')
@@ -380,8 +378,8 @@ test('--here points at Astro itself when dev runs something else', () => {
 })
 
 test('a file that is a symlink is kept, even one that points nowhere yet', () => {
-    const project = temporaryDirectory('jaad-symlink-')
-    const outside = join(temporaryDirectory('jaad-symlink-target-'), 'planted.md')
+    const project = temporaryDirectory('jaamd-symlink-')
+    const outside = join(temporaryDirectory('jaamd-symlink-target-'), 'planted.md')
     symlinkSync(outside, join(project, 'CLAUDE.md'))
 
     const result = runScaffolderHere(project, 'docs')
@@ -393,8 +391,8 @@ test('a file that is a symlink is kept, even one that points nowhere yet', () =>
 
 // ── The blog templates ───────────────────────────────────────────────────────
 
-test('the blog template installs JAAB alone, with a first post dated today', () => {
-    const parent = temporaryDirectory('jaab-blog-')
+test('the blog template sets up a blog alone, with a first post dated today', () => {
+    const parent = temporaryDirectory('jaamd-blog-')
     // Read on both sides of the run: it may cross midnight.
     const days = [localDay(new Date())]
     const { status, output } = scaffold(
@@ -406,21 +404,16 @@ test('the blog template installs JAAB alone, with a first post dated today', () 
     assert.match(output, /Start writing in blog\/hello-world\.md/)
 
     const project = join(parent, 'notes')
-    const { dependencies } = JSON.parse(readFileSync(join(project, 'package.json'), 'utf8'))
-    assert.deepEqual(Object.keys(dependencies), ['astro', '@jaamd/jaab'])
-    assert.equal(
-        readFileSync(join(project, 'astro.config.mjs'), 'utf8'),
-        'export { default } from "@jaamd/jaab/site";\n',
-    )
-    assert.match(readFileSync(join(project, 'jaab.config.ts'), 'utf8'), /title: "My \\"Notes\\"",/)
+    const astroConfig = readFileSync(join(project, 'astro.config.mjs'), 'utf8')
+    assert.match(astroConfig, /site\(\{\n {6}title: "My \\"Notes\\"",\n {6}blog: \{\},/)
     days.push(localDay(new Date()))
     const date = readFileSync(join(project, 'blog', 'hello-world.md'), 'utf8').match(/^date: (.+)$/m)?.[1]
     assert.ok(days.includes(date), `dated ${date}, not ${days.join(' or ')}`)
     assert.equal(existsSync(join(project, 'docs')), false)
 })
 
-test('the docs-blog template sets up both packages from one site config', () => {
-    const parent = temporaryDirectory('jaab-docs-blog-')
+test('the docs-blog template sets up both in one config', () => {
+    const parent = temporaryDirectory('jaamd-docs-blog-')
     const { status, output } = scaffold(
         CLI,
         ['both', '--template', 'docs-blog', '--title', 'Both', '--no-install'],
@@ -431,16 +424,12 @@ test('the docs-blog template sets up both packages from one site config', () => 
 
     const project = join(parent, 'both')
     const astroConfig = readFileSync(join(project, 'astro.config.mjs'), 'utf8')
-    assert.match(astroConfig, /jaad\(\{ \.\.\.site, routeBase: "\/" \}\)/)
-    assert.match(astroConfig, /jaab\(\{ \.\.\.site, routeBase: "\/blog" \}\)/)
-    assert.match(readFileSync(join(project, 'site.config.ts'), 'utf8'), /defineSiteConfig\(\{\n {2}title: "Both",/)
-    assert.match(readFileSync(join(project, 'src', 'content.config.ts'), 'utf8'), /\{ \.\.\.docs, \.\.\.blog \}/)
-    assert.equal(existsSync(join(project, 'jaad.config.ts')), false)
-    assert.equal(existsSync(join(project, 'jaab.config.ts')), false)
+    assert.match(astroConfig, /title: "Both",/)
+    assert.match(astroConfig, /docs: \{\},\n {6}blog: \{ routeBase: "\/blog" \},/)
 })
 
 test('--here recognizes its own docs-blog configurations on rerun', () => {
-    const parent = temporaryDirectory('jaab-docs-blog-rerun-')
+    const parent = temporaryDirectory('jaamd-docs-blog-rerun-')
     run('node', [CLI, 'both', '--template', 'docs-blog', '--title', 'Both', '--no-install'], parent)
     const project = join(parent, 'both')
     const before = snapshotFiles(project)
@@ -449,15 +438,14 @@ test('--here recognizes its own docs-blog configurations on rerun', () => {
     const output = `${result.stdout}\n${result.stderr}`
     assert.equal(result.status, 0, output)
     assert.match(output, /kept\s+astro\.config\.mjs/)
-    assert.match(output, /kept\s+site\.config\.ts/)
     assert.match(output, /found\s+1 markdown file\(s\) in docs\//)
     assert.match(output, /found\s+2 markdown file\(s\) in blog\//)
     assert.deepEqual(snapshotFiles(project), before)
 })
 
-// Its astro.config.mjs is JAAD's, and the scaffolder never rewrites a file.
-test('--here will not add a blog to a JAAD project, and says where to read how', () => {
-    const parent = temporaryDirectory('jaab-onto-jaad-')
+// The scaffolder never rewrites a file, the configuration included.
+test('--here will not add a blog to a docs project, and says where to read how', () => {
+    const parent = temporaryDirectory('jaamd-onto-jaad-')
     run('node', [CLI, 'docs', '--template', 'docs', '--title', 'Docs', '--no-install'], parent)
     const project = join(parent, 'docs')
     const before = snapshotFiles(project)
@@ -466,13 +454,16 @@ test('--here will not add a blog to a JAAD project, and says where to read how',
     const output = `${result.stdout}\n${result.stderr}`
     assert.equal(result.status, 1, output)
     assert.match(output, /astro\.config\.mjs sets up the docs template, not docs-blog/)
-    assert.match(output, /Integrate JAAD and JAAB manually: \S+\/jaab\/getting-started\/installation#docs-and-a-blog/)
+    assert.match(
+        output,
+        /Add the docs and the blog by hand: \S+\/site\/getting-started\/installation#manual-installation/,
+    )
     assert.deepEqual(snapshotFiles(project), before)
 })
 
-// JAAB serves its index at /, and stops the build over a page of the project there.
+// The blog's index is at /, and stops the build over a page of the project there.
 test('--here will not put a blog at the root over a page of the project', () => {
-    const project = temporaryDirectory('jaab-here-root-page-')
+    const project = temporaryDirectory('jaamd-here-root-page-')
     writeFileSync(join(project, 'package.json'), JSON.stringify({ name: 'landing', private: true }, null, 2))
     mkdirSync(join(project, 'src', 'pages'), { recursive: true })
     writeFileSync(join(project, 'src', 'pages', 'index.astro'), '<h1>Landing</h1>\n')
@@ -488,7 +479,7 @@ test('--here will not put a blog at the root over a page of the project', () => 
 })
 
 test('--here keeps the posts a blog already has', () => {
-    const project = temporaryDirectory('jaab-here-posts-')
+    const project = temporaryDirectory('jaamd-here-posts-')
     mkdirSync(join(project, 'blog'))
     writeFileSync(join(project, 'blog', 'first.md'), '---\ndate: 2026-01-01\n---\n\nMine.\n')
 
