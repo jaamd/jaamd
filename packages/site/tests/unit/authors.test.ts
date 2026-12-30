@@ -1,13 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import {
-    absoluteAuthorUrl,
-    assertDefaultAuthor,
-    authorHref,
-    authorShape,
-    pageAuthors,
-    resolveAuthors,
-} from '../../src/content/authors.ts'
+import { absoluteAuthorUrl, authorHref, authorShape, pageAuthors, resolveAuthors } from '../../src/content/authors.ts'
 
 const PEOPLE = {
     ada: { name: 'Ada Lovelace', url: 'https://ada.example' },
@@ -24,24 +17,13 @@ test('a key is its person, any other string a name, an object as written', () =>
     assert.deepEqual(resolveAuthors(undefined, PEOPLE), [])
 })
 
-test("a page's authors, else the default", () => {
+test("a page's authors, else the default; an empty list names nobody", () => {
     assert.deepEqual(pageAuthors({ authors: ['ada'] }, PEOPLE, 'grace'), [
         { name: 'Ada Lovelace', url: 'https://ada.example' },
     ])
     assert.deepEqual(pageAuthors({}, PEOPLE, 'grace'), [{ name: 'Grace Hopper', url: null }])
     assert.deepEqual(pageAuthors({}, PEOPLE, null), [])
-})
-
-test('an empty list names nobody, even with a default', () => {
     assert.deepEqual(pageAuthors({ authors: [] }, PEOPLE, 'grace'), [])
-})
-
-test('the default author has to be one of the people', () => {
-    assertDefaultAuthor('docs', 'ada', PEOPLE)
-    assertDefaultAuthor('docs', undefined, PEOPLE)
-    assert.throws(() => {
-        assertDefaultAuthor('docs', 'ghost', PEOPLE)
-    }, /jaamd: docs\.author is "ghost", which authors does not list\n {2}Add it to authors/)
 })
 
 test("a root-relative url follows the deployment base; metadata's is absolute", () => {

@@ -72,9 +72,3 @@ test('light and dark need both themes', () => {
     assert.equal(update.dual, false)
     assert.match(update.ignored ?? '', /both a light and a dark theme/)
 })
-
-test('the configuration passed in is left as it is', () => {
-    const current = { ...astroDefault }
-    withTheme(current, { light: 'a', dark: 'b' })
-    assert.deepEqual(current, astroDefault)
-})

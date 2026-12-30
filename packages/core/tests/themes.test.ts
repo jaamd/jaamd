@@ -24,16 +24,6 @@ const REQUIRED_TOKENS: string[] = [
 
 const THEMES = fileURLToPath(new URL('../src/themes', import.meta.url))
 
-/** The light defaults: every variable JAAMD reads, and how it gets its value. */
-const DEFAULTS = (() => {
-    const css = readFileSync(fileURLToPath(new URL('../src/styles/variables.css', import.meta.url)), 'utf8')
-    const light = css.slice(0, css.indexOf('html.dark'))
-    const declarations = [...light.matchAll(/^\s*(--jaamd-[a-z0-9-]+)\s*:\s*([^;]+);/gm)].map((match) => {
-        return [match[1], match[2].trim()] as const
-    })
-    return new Map(declarations)
-})()
-
 /** The custom properties a block declares. */
 const declared = (block: string) => {
     return [...block.matchAll(/^\s*(--[a-z0-9-]+)\s*:/gm)].map((match) => {
@@ -41,13 +31,8 @@ const declared = (block: string) => {
     })
 }
 
-test('the tokens a theme must declare are the seeds the defaults derive from', () => {
-    const notSeeds = REQUIRED_TOKENS.filter((token) => {
-        const value = DEFAULTS.get(token)
-        return value === undefined || /var\(|color-mix\(/.test(value)
-    })
-    assert.deepEqual(notSeeds, [])
-})
+/** Every variable JAAMD reads. */
+const VARIABLES = declared(readFileSync(new URL('../src/styles/variables.css', import.meta.url), 'utf8'))
 
 const directories = readdirSync(THEMES, { withFileTypes: true })
     .filter((entry) => {
@@ -101,7 +86,7 @@ for (const theme of themes) {
             // A misspelt or retired name would build, and change nothing on screen.
             const unknown = blocks.flatMap((block) => {
                 return declared(block).filter((token) => {
-                    return !DEFAULTS.has(token)
+                    return !VARIABLES.includes(token)
                 })
             })
             assert.deepEqual([...new Set(unknown)], [])

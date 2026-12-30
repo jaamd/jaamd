@@ -158,14 +158,6 @@ test('the trigger opens it, each time with an empty field', async () => {
     assert.deepEqual(rows(), ['Guide', 'Install', 'Deploy', 'API', 'Config'])
 })
 
-test('with an empty field it lists the opening pages of each section', async () => {
-    press(document, 'k', { ctrlKey: true })
-    await settle()
-
-    assert.deepEqual(rows(), ['Guide', 'Install', 'Deploy', 'API', 'Config'])
-    assert.equal(selected(), 'Install')
-})
-
 test('a query lists the matching pages and their headings', async () => {
     press(document, 'k', { ctrlKey: true })
     await type('upload')

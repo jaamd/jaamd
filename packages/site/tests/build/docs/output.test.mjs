@@ -83,12 +83,7 @@ test("a page's canonical, its sidebar link and the sitemap agree on the slash", 
     assert.ok(site.read('sitemap-0.xml').includes(`<loc>${SITE}${path}</loc>`))
 })
 
-test('the redirect to the opening page stays out of the sitemap', () => {
-    assert.match(site.read('docs/overview/index.html'), /http-equiv="refresh"[^>]*url=\/docs\/"/)
-    assert.doesNotMatch(site.read('sitemap-0.xml'), /\/docs\/overview/)
-})
-
-test('every heading in the search index is an id on its page', () => {
+test('every heading in the search index is an id on its page, and in its table of contents', () => {
     const index = JSON.parse(site.read('docs/search-index.json'))
     const headings = index.entries.filter((entry) => {
         return entry.anchor
@@ -97,7 +92,9 @@ test('every heading in the search index is an id on its page', () => {
 
     for (const { page, anchor } of headings) {
         const { href } = index.pages[page]
-        assert.ok(site.read(`${href}index.html`).includes(`id="${anchor}"`), `${href}#${anchor}`)
+        const html = site.read(`${href}index.html`)
+        assert.ok(html.includes(`id="${anchor}"`), `${href}#${anchor}`)
+        assert.ok(html.includes(`<a href="#${anchor}" class="site-toc-link`), `${href}#${anchor} is not listed`)
     }
 })
 

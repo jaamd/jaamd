@@ -131,7 +131,15 @@ test('--here adds what a project lacks, and changes nothing it has', () => {
     ])
     assert.match(files['astro.config.mjs'], /title: "Lib",/)
     assert.match(files['package.json'], /^ {4}"name": "@acme\/lib",$/m)
-    assert.deepEqual(Object.keys(JSON.parse(files['package.json']).scripts), ['test', 'dev', 'build', 'preview'])
+
+    const { type, scripts } = JSON.parse(files['package.json'])
+    assert.equal(type, undefined)
+    assert.deepEqual(Object.entries(scripts), [
+        ['test', 'node --test'],
+        ['dev', 'vite'],
+        ['build', 'astro build'],
+        ['preview', 'astro preview'],
+    ])
 })
 
 test('--here takes only a page for a home page', () => {

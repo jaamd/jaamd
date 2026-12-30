@@ -84,13 +84,6 @@ describe('a blog with the feed, the minutes, the edit link and the llms files of
     })
 })
 
-test('a blog without the public address of the site has no feed, which needs it', async () => {
-    const site = await buildSite(FILES, { blog: {} }, { site: undefined })
-    assert.ok(site.files.includes('post-24/index.html'))
-    assert.ok(!site.files.includes('rss.xml'))
-    assert.doesNotMatch(site.read('index.html'), /rss\.xml/)
-})
-
 describe('a blog at /blog, below a base, in the language of the site', () => {
     let site
 

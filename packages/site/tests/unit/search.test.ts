@@ -151,68 +151,36 @@ test('results are capped at eight pages', () => {
     assert.equal(search(index, 'match').length, 8)
 })
 
-test('an empty query shows the first pages of each section', () => {
+test('an empty query shows the pages outside the sections, then the first of each section', () => {
     const index = indexOf(
-        ...['guide', 'guide', 'api'].map((section, at) => {
-            return {
-                page: { title: `P${at}`, section },
-                entries: [] as [undefined, string][],
-            }
-        }),
+        { page: { title: 'Client', section: 'api' }, entries: [] },
+        { page: { title: 'Intro', section: 'guide' }, entries: [] },
+        { page: { title: 'Setup', section: 'guide' }, entries: [] },
+        { page: { title: 'Welcome' }, entries: [] },
     )
     index.sections = [
         { key: 'guide', label: 'Guide' },
         { key: 'api', label: 'API' },
     ]
-    assert.deepEqual(search(index, '  '), [])
-    assert.deepEqual(
-        openingPages(index).map((group) => {
+    /** Each group as its label and the titles of its pages. */
+    const openingOf = (section?: string) => {
+        return openingPages(index, section).map(({ label, pages }) => {
             return [
-                group.label,
-                group.pages.map((page) => {
+                label,
+                pages.map((page) => {
                     return page.title
                 }),
             ]
-        }),
-        [
-            ['Guide', ['P0', 'P1']],
-            ['API', ['P2']],
-        ],
-    )
-    assert.deepEqual(
-        openingPages(index, 'api').map((group) => {
-            return group.label
-        }),
-        ['API'],
-    )
-})
+        })
+    }
 
-test('an empty query starts with the pages outside the sections', () => {
-    const index = indexOf(
-        { page: { title: 'Welcome' }, entries: [] },
-        { page: { title: 'Intro', section: 'guide' }, entries: [] },
-    )
-    index.sections = [{ key: 'guide', label: 'Guide' }]
-    assert.deepEqual(
-        openingPages(index).map((group) => {
-            return [
-                group.label,
-                group.pages.map((page) => {
-                    return page.title
-                }),
-            ]
-        }),
-        [
-            [undefined, ['Welcome']],
-            ['Guide', ['Intro']],
-        ],
-    )
-    assert.deepEqual(
-        openingPages(index, 'guide').map((group) => {
-            return group.label
-        }),
-        ['Guide'],
-    )
+    assert.deepEqual(search(index, '  '), [])
+    assert.deepEqual(openingOf(), [
+        [undefined, ['Welcome']],
+        ['Guide', ['Intro', 'Setup']],
+        ['API', ['Client']],
+    ])
+    assert.deepEqual(openingOf('api'), [['API', ['Client']]])
 })
 
 // ── Snippets and marks ───────────────────────────────────────────────────────

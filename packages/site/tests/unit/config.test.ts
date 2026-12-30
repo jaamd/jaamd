@@ -78,7 +78,10 @@ test('a link is a path or an address a browser opens, never a script', () => {
 
 test('the default author of the docs, or of the blog, is one of authors', () => {
     const blog = { author: 'ada' }
-    assert.match(refusalOf({ blog }), /jaamd: blog\.author is "ada", which authors does not list/)
+    assert.match(
+        refusalOf({ blog }),
+        /jaamd: blog\.author is "ada", which authors does not list\n {2}Add it to authors/,
+    )
     assert.match(refusalOf({ docs: { author: 'ada' } }), /jaamd: docs\.author is "ada"/)
     assert.equal(refusalOf({ blog, authors: { ada: { name: 'Ada' } } }), 'accepted')
 })

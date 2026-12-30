@@ -36,12 +36,6 @@ test('a blank title is none, so it is asked for or taken from the project', () =
     assert.equal(parseArgs(['--title', ' ']).title, undefined)
 })
 
-test('an unknown template names the ones that exist', () => {
-    assert.throws(() => {
-        return parseArgs(['--template', 'wiki'])
-    }, /unknown template wiki; available: docs, site, blog, docs-blog\./)
-})
-
 test('the help lists every template', () => {
     for (const [name, { hint }] of Object.entries(TEMPLATES)) {
         assert.match(HELP, new RegExp(`^ +${name} +${hint}$`, 'm'))
@@ -124,38 +118,15 @@ test('Astro starts with the dev script, unless that starts something else', () =
 
 // ── The manifest ────────────────────────────────────────────────────────────
 
-const DEPENDENCIES = { dependencies: { astro: '^7', '@jaamd/site': '^1' } }
-
 test('a new manifest is a private ES module with the scripts and dependencies', () => {
-    assert.deepEqual(completeManifest(null, { name: 'my-docs', ...DEPENDENCIES }), {
+    const dependencies = { astro: '^7', '@jaamd/site': '^1' }
+    assert.deepEqual(completeManifest(null, { name: 'my-docs', dependencies }), {
         name: 'my-docs',
         private: true,
         type: 'module',
         scripts: { dev: 'astro dev', build: 'astro build', preview: 'astro preview' },
-        dependencies: { astro: '^7', '@jaamd/site': '^1' },
+        dependencies,
     })
-})
-
-test('an existing manifest keeps its scripts in place and gains the missing ones after them', () => {
-    const existing = { name: 'lib', scripts: { test: 'node --test', build: 'tsc' } }
-    const manifest = completeManifest(existing, DEPENDENCIES)
-
-    assert.deepEqual(Object.entries(manifest.scripts), [
-        ['test', 'node --test'],
-        ['build', 'tsc'],
-        ['dev', 'astro dev'],
-        ['preview', 'astro preview'],
-    ])
-    assert.equal(manifest.type, undefined)
-    assert.deepEqual(existing.scripts, { test: 'node --test', build: 'tsc' }, 'the input was changed')
-})
-
-test('a dependency declared anywhere is not added again', () => {
-    const existing = {
-        scripts: { dev: 'astro dev', build: 'astro build', preview: 'astro preview' },
-        devDependencies: { astro: '^7.3.1', '@jaamd/site': '^0.6.1' },
-    }
-    assert.deepEqual(completeManifest(existing, DEPENDENCIES), existing)
 })
 
 test('the manifest keeps the indentation of the file it replaces', () => {

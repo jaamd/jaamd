@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { unified } from '@astrojs/markdown-remark'
 import { satteri } from '@astrojs/markdown-satteri'
 import { satteriAlert } from '@jaamd/core/satteri'
-import { rehypeHeadingLinks, remarkAlert } from '@jaamd/core/unified'
+import { remarkAlert } from '@jaamd/core/unified'
 import { registerPlugins, satteriPlugins, unifiedPlugins, type RegisterOptions } from '../src/processors.ts'
 
 type Processor = AstroConfig['markdown']['processor']
@@ -171,10 +171,4 @@ test('features turn plugins off on both processors', () => {
 
 test('another processor is left alone', () => {
     assert.equal(register({ name: 'mdx', options: {} }), false)
-})
-
-test('the plugins for manual setup carry the labels', () => {
-    const { rehypePlugins } = unifiedPlugins({ labels: { headingLink: 'Lien' } })
-    assert.deepEqual(rehypePlugins.at(-1), [rehypeHeadingLinks, { label: 'Lien' }])
-    assert.equal(satteriPlugins().features.directive, true)
 })

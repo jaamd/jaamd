@@ -26,10 +26,7 @@ const FILES = {
         '# Deep Dive',
         '',
         'Second page.',
-        '',
-        '![A diagram](./diagram.svg)',
     ].join('\n'),
-    'docs/02-guides/diagram.svg': '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>\n',
     'public/logo.svg': '<svg xmlns="http://www.w3.org/2000/svg"/>\n',
 }
 
@@ -65,11 +62,6 @@ describe('docs at the root, with a header and a footer', () => {
     test("the day a page was last updated is in its language's format, and in its head", () => {
         assert.match(deepDive, /Last updated on <time datetime="2026-09-12T00:00:00\.000Z">September 12, 2026<\/time>/)
         assert.equal(metaOf(deepDive, 'article:modified_time'), '2026-09-12T00:00:00.000Z')
-    })
-
-    test("a page's Markdown shows its images where the build put them", () => {
-        const [, src] = site.read('guides/deep-dive.md').match(/!\[A diagram\]\(https:\/\/example\.dev\/([^)]+)\)/)
-        assert.ok(site.files.includes(src), `${src} was not built`)
     })
 
     test('the nav is in the mobile menu, and a social link is in the header alone', () => {

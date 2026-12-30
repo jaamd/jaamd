@@ -1,7 +1,7 @@
 /** The client script on a DOM, with no framework around it. */
 
 import assert from 'node:assert/strict'
-import { beforeEach, test } from 'node:test'
+import { afterEach, beforeEach, test } from 'node:test'
 import { Window } from 'happy-dom'
 import rehypeStringify from 'rehype-stringify'
 import remarkParse from 'remark-parse'
@@ -98,10 +98,21 @@ const click = (el: Element | null) => {
     return el?.dispatchEvent(new window.MouseEvent('click', { bubbles: true }) as unknown as Event)
 }
 
+const press = (el: Element | null, key: string) => {
+    return el?.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true }) as unknown as Event)
+}
+
 const selected = (root: HTMLElement) => {
     return [...root.querySelectorAll('.jaamd-code-tab-btn')].map((btn) => {
         return btn.getAttribute('aria-selected')
     })
+}
+
+/** What releases the calls of a test, run after it: a test that fails leaves nothing to the next. */
+let releases: (() => void)[] = []
+
+const enhanced = (...options: Parameters<typeof enhance>) => {
+    releases.push(enhance(...options))
 }
 
 beforeEach(() => {
@@ -109,12 +120,21 @@ beforeEach(() => {
     FakeObserver.created = []
 })
 
+afterEach(() => {
+    for (const release of releases) {
+        release()
+    }
+    releases = []
+})
+
 test('an element is enhanced: links, buttons, wrappers and roles', () => {
     const root = mount()
-    const dispose = enhance(root)
+    enhanced(root)
 
     assert.equal(root.querySelector('h2')?.id, 'setup')
-    assert.equal(root.querySelector('h2 > a.jaamd-heading-link')?.getAttribute('aria-label'), 'Link to section: Setup')
+    const link = root.querySelector('h2 > a.jaamd-heading-link')
+    assert.equal(link?.getAttribute('href'), '#setup')
+    assert.equal(link?.getAttribute('aria-label'), 'Link to section: Setup')
     assert.equal(root.querySelectorAll('pre > button.jaamd-copy-btn').length, 3)
     assert.ok(root.querySelector('.jaamd-table-wrapper > table'))
     assert.equal(
@@ -124,71 +144,59 @@ test('an element is enhanced: links, buttons, wrappers and roles', () => {
     assert.equal(root.querySelector('.jaamd-spoiler')?.getAttribute('role'), 'button')
     assert.ok(root.querySelector('.jaamd-code-tabs[data-tabs-init]'))
     assert.ok(document.querySelector('dialog#jaamd-lightbox'))
-
-    dispose()
 })
 
 test('only the given root is touched, and a second call adds nothing', () => {
     const first = mount()
     const second = mount()
 
-    const dispose = enhance(first)
+    enhanced(first)
     assert.equal(second.querySelectorAll('.jaamd-copy-btn').length, 0)
 
-    const again = enhance(first)
+    enhanced(first)
     assert.equal(first.querySelectorAll('.jaamd-copy-btn').length, 3)
     assert.equal(first.querySelectorAll('.jaamd-heading-link').length, 1)
-
-    dispose()
-    again()
 })
 
 test('a selector enhances every wrapper it matches', () => {
     const roots = [mount(), mount()]
-    const dispose = enhance('.jaamd-content')
+    enhanced('.jaamd-content')
     for (const root of roots) {
         assert.equal(root.querySelectorAll('.jaamd-copy-btn').length, 3)
     }
-    dispose()
 })
 
 test('the frames of Expressive Code keep the copy button they come with', () => {
     const frame =
         '<figure class="frame"><pre><code>a</code></pre><div class="copy"><button>Copy</button></div></figure>'
     const root = mount(`<div class="expressive-code">${frame}</div><pre><code>b</code></pre>`)
-    const dispose = enhance(root)
+    enhanced(root)
 
     assert.equal(root.querySelectorAll('.expressive-code .jaamd-copy-btn').length, 0)
     assert.equal(root.querySelectorAll('.jaamd-copy-btn').length, 1)
-
-    dispose()
 })
 
 test('a feature turned off is left out', () => {
     const root = mount()
-    const dispose = enhance(root, { features: { copyButtons: false, lightbox: false, headingLinks: false } })
+    enhanced(root, { features: { copyButtons: false, lightbox: false, headingLinks: false } })
 
     assert.equal(root.querySelectorAll('.jaamd-copy-btn').length, 0)
     assert.equal(root.querySelectorAll('.jaamd-lightbox-trigger').length, 0)
     assert.equal(root.querySelectorAll('.jaamd-heading-link').length, 0)
     assert.ok(root.querySelector('.jaamd-table-wrapper'))
-
-    dispose()
 })
 
 test('labels replace the English ones', () => {
     const root = mount()
-    const dispose = enhance(root, { labels: { copy: 'Copia il codice', headingLink: 'Vai alla sezione' } })
+    enhanced(root, { labels: { copy: 'Copia il codice', headingLink: 'Vai alla sezione' } })
 
     assert.equal(root.querySelector('.jaamd-copy-btn')?.getAttribute('aria-label'), 'Copia il codice')
     assert.equal(root.querySelector('.jaamd-heading-link')?.getAttribute('aria-label'), 'Vai alla sezione: Setup')
-
-    dispose()
 })
 
 test('a click selects a tab', () => {
     const root = mount()
-    const dispose = enhance(root)
+    enhanced(root)
 
     click(root.querySelectorAll('.jaamd-code-tab-btn')[1])
     assert.deepEqual(selected(root), ['false', 'true'])
@@ -198,44 +206,37 @@ test('a click selects a tab', () => {
         }),
         [false, true],
     )
-
-    dispose()
 })
 
 test('the first tab opens when the open one is taken away', () => {
     const root = mount()
-    const dispose = enhance(root)
+    enhanced(root)
     click(root.querySelectorAll('.jaamd-code-tab-btn')[1])
 
     root.querySelectorAll('.jaamd-code-tab-btn')[1].remove()
     root.querySelectorAll('.jaamd-code-tab-panel')[1].remove()
-    const again = enhance(root)
+    enhanced(root)
     assert.deepEqual(selected(root), ['true'])
     assert.ok(root.querySelector('.jaamd-code-tab-panel')?.hasAttribute('data-active'))
-
-    dispose()
-    again()
 })
 
-test('a spoiler written by hand keeps its attributes, and opens', () => {
+test('a spoiler written by hand keeps its attributes, and opens from the keyboard', () => {
     const root = mount('<p class="jaamd-spoiler" role="note" aria-label="The ending" tabindex="5">Hidden</p>')
-    const dispose = enhance(root)
+    enhanced(root)
 
     const spoiler = root.querySelector('.jaamd-spoiler')!
     assert.equal(spoiler.getAttribute('role'), 'note')
     assert.equal(spoiler.getAttribute('aria-label'), 'The ending')
     assert.equal(spoiler.getAttribute('tabindex'), '5')
 
-    click(spoiler)
+    press(spoiler, 'Enter')
     assert.ok(spoiler.hasAttribute('data-revealed'))
-
-    dispose()
 })
 
 test('a revealed spoiler is plain content again, and a click inside keeps it so', () => {
     const root = mount()
     root.insertAdjacentHTML('beforeend', '<div class="jaamd-spoiler"><p>See <a href="#x">this</a>.</p></div>')
-    const dispose = enhance(root)
+    enhanced(root)
 
     const spoiler = root.querySelector('div.jaamd-spoiler')!
     assert.equal(spoiler.getAttribute('role'), 'button')
@@ -249,8 +250,6 @@ test('a revealed spoiler is plain content again, and a click inside keeps it so'
 
     click(spoiler.querySelector('a'))
     assert.ok(spoiler.hasAttribute('data-revealed'), 'a click on a link hid the spoiler again')
-
-    dispose()
 })
 
 test('a picture is wrapped whole, so its sources still apply', () => {
@@ -259,14 +258,18 @@ test('a picture is wrapped whole, so its sources still apply', () => {
         'beforeend',
         '<picture><source srcset="/a.avif" type="image/avif"><img src="/a.png" alt="Photo"></picture>',
     )
-    const dispose = enhance(root)
+    enhanced(root)
 
     const picture = root.querySelector('picture')!
     assert.equal(picture.parentElement?.className, 'jaamd-lightbox-trigger')
     assert.equal(picture.querySelector('img')?.parentElement, picture, 'the image left its picture')
     assert.equal(picture.querySelector('img')?.title, '', 'the image got a title it did not have')
+})
 
-    dispose()
+test('a linked image and one that opts out get no button', () => {
+    const root = mount('<a href="/"><img src="/a.png" alt=""></a><img data-no-lightbox src="/b.png" alt="">')
+    enhanced(root)
+    assert.equal(root.querySelectorAll('button').length, 0)
 })
 
 const TRIGGER = '<button type="button" class="jaamd-lightbox-trigger"><img src="/b.png" alt="B"></button>'
@@ -278,10 +281,9 @@ test('without invoker commands, images are left as they are', () => {
     const written = mount(TRIGGER)
 
     try {
-        const dispose = enhance('.jaamd-content')
+        enhanced('.jaamd-content')
         assert.equal(root.querySelectorAll('.jaamd-lightbox-trigger').length, 0)
         assert.equal(written.querySelector('button')?.disabled, true, 'a button that opens nothing takes the focus')
-        dispose()
     } finally {
         Object.defineProperty(window.HTMLButtonElement.prototype, 'command', descriptor)
     }
@@ -290,7 +292,7 @@ test('without invoker commands, images are left as they are', () => {
 test('with `wrap: false` no node changes place, and the buttons already there open the lightbox', () => {
     const root = mount(MARKDOWN + TRIGGER)
     const [table, image] = [root.querySelector('table')!, root.querySelector('img')!]
-    const dispose = enhance(root, { wrap: false })
+    enhanced(root, { wrap: false })
 
     assert.equal(table.parentElement, root)
     assert.equal(image.parentElement, root)
@@ -301,23 +303,19 @@ test('with `wrap: false` no node changes place, and the buttons already there op
     assert.equal(triggers[0].getAttribute('commandfor'), 'jaamd-lightbox')
     assert.equal(triggers[0].getAttribute('command'), 'show-modal')
     assert.ok(document.querySelector('dialog#jaamd-lightbox'))
-
-    dispose()
 })
-
-const press = (el: Element | null, key: string) => {
-    return el?.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true }) as unknown as Event)
-}
 
 test('arrow keys, Home and End move between tabs, wrapping at the ends', () => {
     const root = mount()
-    const dispose = enhance(root)
+    enhanced(root)
     const buttons = () => {
         return root.querySelectorAll('.jaamd-code-tab-btn')
     }
 
     press(buttons()[0], 'ArrowRight')
     assert.deepEqual(selected(root), ['false', 'true'])
+    assert.equal(document.activeElement, buttons()[1], 'the focus stayed on the tab that closed')
+    assert.equal(buttons()[0].getAttribute('tabindex'), '-1')
     press(buttons()[1], 'ArrowRight')
     assert.deepEqual(selected(root), ['true', 'false'], 'the last tab does not wrap to the first')
     press(buttons()[0], 'ArrowLeft')
@@ -326,8 +324,6 @@ test('arrow keys, Home and End move between tabs, wrapping at the ends', () => {
     assert.deepEqual(selected(root), ['true', 'false'])
     press(buttons()[0], 'End')
     assert.deepEqual(selected(root), ['false', 'true'])
-
-    dispose()
 })
 
 /** Replaces the clipboard for one test; `undefined` leaves none. */
@@ -346,16 +342,18 @@ function withClipboard(writeText: ((text: string) => Promise<void>) | undefined)
     }
 }
 
-/** Lets the click handler's awaited clipboard write settle. */
+/** Lets the awaited clipboard write settle, then the frame that announces it. */
 const settle = () => {
     return new Promise((resolve) => {
-        return setTimeout(resolve, 0)
+        setTimeout(() => {
+            requestAnimationFrame(resolve)
+        }, 0)
     })
 }
 
 test('the copy button writes the code, and selects it when there is no clipboard', async () => {
     const root = mount()
-    const dispose = enhance(root)
+    enhanced(root)
     const button = root.querySelector('pre')!.querySelector<HTMLElement>('.jaamd-copy-btn')!
 
     const written: string[] = []
@@ -367,6 +365,7 @@ test('the copy button writes the code, and selects it when there is no clipboard
         await settle()
         assert.deepEqual(written, ['npm install'])
         assert.equal(button.dataset.copied, 'true')
+        assert.equal(document.querySelector('[role="status"]')?.textContent, 'Code copied to clipboard')
     } finally {
         restore()
     }
@@ -380,13 +379,11 @@ test('the copy button writes the code, and selects it when there is no clipboard
     } finally {
         restore()
     }
-
-    dispose()
 })
 
 test('the lightbox shows the image of the button that opened it', () => {
     const root = mount()
-    const dispose = enhance(root)
+    enhanced(root)
     const trigger = root.querySelector('.jaamd-lightbox-trigger')!
     const dialog = document.getElementById('jaamd-lightbox')!
 
@@ -397,13 +394,11 @@ test('the lightbox shows the image of the button that opened it', () => {
     const preview = dialog.querySelector('img')!
     assert.match(preview.src, /\/a\.png$/)
     assert.equal(preview.alt, 'A diagram')
-
-    dispose()
 })
 
 test('headings with the same text get numbered ids, as GitHub gives them', () => {
     const root = mount('<h2>Setup</h2><h2>Setup</h2><h3>Setup</h3>')
-    const dispose = enhance(root)
+    enhanced(root)
 
     assert.deepEqual(
         [...root.querySelectorAll('h2, h3')].map((heading) => {
@@ -411,8 +406,6 @@ test('headings with the same text get numbered ids, as GitHub gives them', () =>
         }),
         ['setup', 'setup-1', 'setup-2'],
     )
-
-    dispose()
 })
 
 test('the cleanup releases the listeners once no call is left', () => {

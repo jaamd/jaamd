@@ -162,7 +162,7 @@ describe('a blog at /blog, its languages pinned', () => {
 })
 
 // Astro's base, no trailing slash, and pages built as files.
-describe('a blog at the root beside docs in one language, below a base', () => {
+describe('a blog at the root beside docs in other languages, below a base', () => {
     let site
 
     before(async () => {
@@ -170,8 +170,8 @@ describe('a blog at the root beside docs in one language, below a base', () => {
             'blog/en/2026-11-20-hello.md': post('Hello', '2026-11-20', 'aliases: [old]\n'),
             'blog/en/2026-11-19-other.md': '---\ndate: 2026-11-19\n---\n\nSee [hello](2026-11-20-hello.md).\n',
             'blog/it/2026-11-20-hello.md': post('Ciao', '2026-11-20', 'aliases: [vecchio]\n'),
-            'docs/01-intro.md': '# Intro\n\nThe docs open here.\n',
-            'docs/02-guide.md': '# Guide\n\nThe docs.\n',
+            'docs/en/01-intro.md': '# Intro\n\nThe docs.\n',
+            'docs/fr/01-intro.md': '# Intro\n\nLes docs.\n',
         }
         site = await buildSite(
             files,
@@ -180,11 +180,12 @@ describe('a blog at the root beside docs in one language, below a base', () => {
         )
     })
 
-    test('every page is a file, the redirects included, and the docs have their one language', () => {
+    test('every page is a file, the redirects included', () => {
         assert.deepEqual(site.pages.toSorted(), [
             '404.html',
             'docs.html',
-            'docs/guide.html',
+            'docs/fr.html',
+            'docs/fr/intro.html',
             'docs/intro.html',
             'hello.html',
             'index.html',
@@ -194,7 +195,12 @@ describe('a blog at the root beside docs in one language, below a base', () => {
             'old.html',
             'other.html',
         ])
-        assert.doesNotMatch(site.read('docs/guide.html'), /site-locale-menu/)
+    })
+
+    test('the docs and the blog have each their languages, and a page in one the blog lacks the default feed', () => {
+        assert.deepEqual(switcher(site.read('docs/fr.html')), { en: '/sub/docs', fr: '/sub/docs/fr' })
+        assert.deepEqual(Object.keys(switcher(site.read('it/hello.html'))), ['en', 'it'])
+        assert.match(site.read('docs/fr.html'), /type="application\/rss\+xml" title="Site" href="\/sub\/rss\.xml"/)
     })
 
     test('the links have the base and no trailing slash, but for the root', () => {
@@ -217,32 +223,5 @@ describe('a blog at the root beside docs in one language, below a base', () => {
             site.read('llms.txt'),
             /## Docs\n[\s\S]*## Blog\n[\s\S]*### Other languages\n\n- \[Italiano\]\(https:\/\/example\.dev\/sub\/it\/llms\.txt\)/,
         )
-    })
-})
-
-describe('docs in English and French, a blog in English and German', () => {
-    let site
-
-    before(async () => {
-        const files = {
-            'blog/en/2026-11-20-hello.md': post('Hello', '2026-11-20'),
-            'blog/de/2026-11-20-hello.md': post('Hallo', '2026-11-20'),
-            'docs/en/01-intro.md': '# Intro\n\nThe docs.\n',
-            'docs/fr/01-intro.md': '# Intro\n\nLes docs.\n',
-        }
-        site = await buildSite(files, { docs: { routeBase: '/docs' }, blog: {} })
-    })
-
-    test('the switcher of each has its own languages', () => {
-        assert.deepEqual(Object.keys(switcher(site.read('docs/fr/index.html'))), ['en', 'fr'])
-        assert.deepEqual(Object.keys(switcher(site.read('de/hello/index.html'))), ['de', 'en'])
-    })
-
-    test("a page in a language the blog lacks links the default language's feed", () => {
-        const feedOf = (page) => {
-            return site.read(page).match(/type="application\/rss\+xml" title="Site" href="([^"]+)"/)[1]
-        }
-        assert.equal(feedOf('docs/fr/index.html'), '/rss.xml')
-        assert.equal(feedOf('de/hello/index.html'), '/de/rss.xml')
     })
 })

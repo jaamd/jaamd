@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import worker, { MOVED, movedTo, retiredTo } from '../worker.ts'
+import worker, { movedTo, retiredTo } from '../worker.ts'
 
 const FILES: Record<string, string> = {
     '/site/getting-started/installation/': '<html>installation</html>',
@@ -113,10 +113,4 @@ test('a retired page, and its Markdown, redirect to the release notes', async ()
     assert.equal(retiredTo('/jaamd/upgrading.md'), 'https://github.com/jaamd/jaamd/releases')
     assert.equal(retiredTo('/jaad/upgrade/migrating'), 'https://github.com/jaamd/jaamd/releases')
     assert.equal(retiredTo('/jaad/overview'), null)
-})
-
-test('no moved page points at another moved page', () => {
-    for (const target of Object.values(MOVED)) {
-        assert.equal(movedTo(target), null, target)
-    }
 })

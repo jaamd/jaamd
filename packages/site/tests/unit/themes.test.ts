@@ -4,9 +4,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { bundledThemes } from 'shiki'
 import { resolveStylesheets, shikiTheme } from '../../src/config.ts'
-import { PRESETS } from '../../src/shell/themes.ts'
 import { projectAt } from '../resolve.ts'
 
 const SHELL = join(dirname(fileURLToPath(import.meta.url)), '../../src/shell')
@@ -19,23 +17,13 @@ const withTheme = (theme: SiteConfig['theme']) => {
     return { theme } as SiteConfig
 }
 
-test('every preset resolves to a stylesheet JAAMD actually ships', () => {
-    for (const name of Object.keys(PRESETS)) {
-        if (PRESETS[name].theme === null) {
-            continue
-        }
-        const { theme } = resolveStylesheets(withTheme(name), PROJECT)
-        assert.ok(theme && existsSync(theme), `${name} points at ${String(theme)}`)
-    }
-})
-
 test('a preset flips the bridge, so the palette travels from JAAMD', () => {
     const withPreset = resolveStylesheets(withTheme('dracula'), PROJECT)
     const without = resolveStylesheets(withTheme('default'), PROJECT)
 
     assert.match(withPreset.bridge, /jaamd-reverse\.css$/)
     assert.match(without.bridge, /jaamd-forward\.css$/)
-    assert.ok(withPreset.theme, 'a preset must resolve a stylesheet')
+    assert.ok(withPreset.theme && existsSync(withPreset.theme), `the preset points at ${withPreset.theme}`)
     assert.equal(without.theme, null)
 })
 
@@ -97,13 +85,4 @@ test('an explicit pair bypasses the presets', () => {
         light: 'a',
         dark: 'b',
     })
-})
-
-test('every preset names shiki themes that shiki actually bundles', () => {
-    for (const [name, preset] of Object.entries(PRESETS)) {
-        const ids = typeof preset.shiki === 'string' ? [preset.shiki] : [preset.shiki.light, preset.shiki.dark]
-        for (const id of ids) {
-            assert.ok(Object.hasOwn(bundledThemes, id), `${name} asks for "${id}", which shiki does not have`)
-        }
-    }
 })

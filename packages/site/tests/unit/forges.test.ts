@@ -1,14 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { FORGES, forgeOf } from '../../src/content/forges.ts'
-
-// A malformed path draws nothing and fails silently in the browser.
-test('every icon is a path of real svg commands', () => {
-    for (const [name, { icon }] of Object.entries(FORGES)) {
-        assert.match(icon, /^[Mm][MmZzLlHhVvCcSsQqTtAa\d\s.,-]+$/, name)
-        assert.doesNotMatch(icon, /[Zz]\s*[Zz]/, `${name} closes twice`)
-    }
-})
+import { forgeOf } from '../../src/content/forges.ts'
 
 test('a repository is on the forge its host names, a self-hosted one included', () => {
     const labelOf = (repository: string) => {

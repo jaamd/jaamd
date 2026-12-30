@@ -4,29 +4,15 @@ import { test } from 'node:test'
 import { UI_CATALOGS, UI_DEFAULTS, UI_KEYS, uiString } from '../../src/content/ui.ts'
 import { ITALIAN_UI } from '../../src/content/ui/it.ts'
 
-test("a locale's override wins over its bundled catalogue", () => {
-    const overrides = { it: { 'page.copy': 'Copia la pagina' } }
-    assert.equal(uiString(overrides, 'it', 'page.copy'), 'Copia la pagina')
-})
-
-// Overriding one string must not replace the rest of the bundled catalogue.
-test('what a locale leaves out uses its bundled translation, key by key', () => {
-    const overrides = { it: { 'page.copy': 'Copia la pagina' } }
-    assert.equal(uiString(overrides, 'it', 'page.edit'), ITALIAN_UI['page.edit'])
-})
-
-test('a supported locale needs no overrides', () => {
-    assert.equal(uiString({}, 'it', 'search.trigger'), ITALIAN_UI['search.trigger'])
-})
-
 test('an unsupported locale falls back to the english default', () => {
     assert.equal(uiString({}, 'fr', 'search.trigger'), UI_DEFAULTS['search.trigger'])
     assert.equal(uiString({ it: { home: 'Inizio' } }, 'en', 'home'), UI_DEFAULTS.home)
 })
 
-test('regional locales fall back to their base language, case-insensitively', () => {
-    assert.equal(uiString({}, 'it-IT', 'page.copy'), ITALIAN_UI['page.copy'])
-    assert.equal(uiString({}, 'IT-ch', 'page.copy'), ITALIAN_UI['page.copy'])
+test('a language has its catalogue, and lends it to its regions, whatever their case', () => {
+    for (const locale of ['it', 'it-IT', 'IT-ch']) {
+        assert.equal(uiString({}, locale, 'page.copy'), ITALIAN_UI['page.copy'], locale)
+    }
 })
 
 test('exact and base overrides precede bundled catalogues', () => {

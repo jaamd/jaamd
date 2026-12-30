@@ -63,8 +63,7 @@
     "devDependencies": {
         "@astrojs/check": "^0.9.12",
         "@astrojs/markdown-remark": "^7.3.5",
-        "happy-dom": "^21.0.4",
-        "shiki": "^4.5.0"
+        "happy-dom": "^21.0.4"
     },
     "peerDependencies": {
         "astro": "^7.3.1"

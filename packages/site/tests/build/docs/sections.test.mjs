@@ -104,29 +104,46 @@ describe('docs in sections', () => {
     })
 })
 
-describe('sections in two languages, on unified', () => {
+describe('folding sections after a page outside them, in two languages, on unified', () => {
     let site
 
     before(async () => {
         const files = {}
         for (const locale of ['en', 'it']) {
-            files[`guide/${locale}/01-intro.md`] = `# Intro ${locale}\n\n[Next](./02-next.md)\n`
-            files[`guide/${locale}/02-next.md`] = `# Next ${locale}\n`
+            files[`docs/${locale}/01-welcome.md`] =
+                `# Welcome ${locale}\n\n[Next](../../guide/${locale}/01-setup/01-next.md)\n`
+            files[`guide/${locale}/01-setup/01-next.md`] = `# Next ${locale}\n`
             files[`../shared/api/${locale}/01-client.md`] = `# Client ${locale}\n`
         }
         const { guide, api } = SECTIONS
-        const astro = { markdown: { processor: unified() } }
-        site = await buildSite(files, { docs: { sections: { guide, api } } }, astro)
+        const docs = { dir: './docs', sections: { guide, api }, collapsibleSidebar: true }
+        site = await buildSite(files, { docs }, { markdown: { processor: unified() } })
     })
 
     test('each language opens on its own first page', () => {
-        assert.match(site.read('index.html'), /<h1[^>]*>Intro en/)
-        assert.match(site.read('it/index.html'), /<h1[^>]*>Intro it/)
+        assert.match(site.read('index.html'), /<h1[^>]*>Welcome en/)
+        assert.match(site.read('it/index.html'), /<h1[^>]*>Welcome it/)
         assert.match(site.read('it/api/index.html'), /<h1[^>]*>Client it/)
     })
 
     test('a link to a Markdown file stays in its language', () => {
-        assert.match(site.read('index.html'), /<a href="\/guide\/next\/">Next<\/a>/)
-        assert.match(site.read('it/index.html'), /<a href="\/it\/guide\/next\/">Next<\/a>/)
+        assert.match(site.read('index.html'), /<a href="\/guide\/">Next<\/a>/)
+        assert.match(site.read('it/index.html'), /<a href="\/it\/guide\/">Next<\/a>/)
+    })
+
+    test('a section folds by its title, open on its own pages alone, and its chapters do not', () => {
+        /** The sections of a page's mobile menu, then those of its sidebar. */
+        const groupsOf = (page) => {
+            return site.read(page).match(/data-group="\w+"( open)?/g)
+        }
+        const onGuide = ['data-group="guide" open', 'data-group="api"']
+        assert.deepEqual(groupsOf('guide/index.html'), [...onGuide, ...onGuide])
+
+        const outside = ['data-group="guide"', 'data-group="api"']
+        assert.deepEqual(groupsOf('index.html'), [...outside, ...outside])
+
+        const [sidebar] = site.read('index.html').match(/<aside class="docs-sidebar-left[\s\S]*?<\/aside>/)
+        assert.match(sidebar, /aria-current="page">Welcome en<\/a>[\s\S]*<summary [^>]*>\s*The Guide/)
+        assert.match(sidebar, /<p class="docs-sidebar-chapter-title">Setup<\/p>/)
     })
 })

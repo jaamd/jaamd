@@ -63,7 +63,9 @@ describe('docs at the root and a blog at /blog', () => {
             assert.match(html, /aria-label="RSS feed"/)
         }
         assert.match(guide, /<site-search/)
-        assert.doesNotMatch(post, /<site-search/)
+        for (const html of [post, site.read('blog/index.html')]) {
+            assert.doesNotMatch(html, /<site-search/)
+        }
     })
 
     test('both name the same people, and the footer credits both', () => {

@@ -93,14 +93,6 @@ test('without a description, a post has the text before <!-- more -->', () => {
     assert.equal(metaOf(jaab, 'description'), 'JAAB is a blog for Astro, on the same shell as JAAD.')
 })
 
-test('an alias redirects to its post, and stays out of the sitemap', () => {
-    assert.match(site.read('posts/introducing-jaab/index.html'), /url=\/introducing-jaab\/"/)
-
-    const sitemap = site.read('sitemap-0.xml')
-    assert.match(sitemap, /<loc>https:\/\/blog\.example\.com\/introducing-jaab\/<\/loc>/)
-    assert.doesNotMatch(sitemap, /posts\/introducing-jaab/)
-})
-
 test('the feed carries every post in full, with absolute urls, its tags and its authors', () => {
     assert.equal(feed.match(/<item>/g).length, 4)
     assert.match(feed, /<link>https:\/\/blog\.example\.com\/introducing-jaab\/<\/link>/)
@@ -126,11 +118,6 @@ test('every page links the feed: in the head, in the header and in the footer', 
             /Built with <a href="https:\/\/docs\.jaamd\.org\/site">JAAB<\/a> · <a href="\/rss\.xml">RSS feed<\/a>/,
         )
     }
-})
-
-test('the blog has no search', () => {
-    assert.doesNotMatch(index, /<site-search/)
-    assert.ok(!site.files.includes('search-index.json'))
 })
 
 test('each post has its Markdown, its images where the build put them, and llms.txt lists it', () => {

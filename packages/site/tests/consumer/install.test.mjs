@@ -10,9 +10,10 @@ const FIXTURE = fileURLToPath(new URL('./fixture', import.meta.url))
 /**
  * What only an install can break: transitive resolution, the closed list of
  * exports, sources shipped as they are. What the site does with the docs and
- * the posts is tested on the fixtures, in tests/build.
+ * the posts is tested on the fixtures, in tests/build. With pnpm, whose strict
+ * layout hides what a package uses without depending on it.
  */
-describe('a project that installed the packed tarball', () => {
+describe('a pnpm project that installed the packed tarball', () => {
     let project
     let site
     let home
@@ -21,6 +22,7 @@ describe('a project that installed the packed tarball', () => {
         project = installedProject('site', {
             fixture: FIXTURE,
             dependencies: { astro: lowestAstro('site'), typescript: '^6.0.0' },
+            manager: 'pnpm',
         })
         run('npx', ['astro', 'build'], project)
         site = openBuild(join(project, 'dist'))
