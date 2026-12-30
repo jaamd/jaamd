@@ -1,128 +1,98 @@
+/** Docs split into sections, each with a directory of its own. */
+
 import assert from 'node:assert/strict'
-import { after, before, describe, test } from 'node:test'
+import { before, describe, test } from 'node:test'
 import { unified } from '@astrojs/markdown-remark'
-import { build } from 'astro'
-import jaamdSite from '../../../src/index.ts'
-import { built, inline, project, removeProjects } from '../projects.mjs'
-
-const SITE = 'https://example.dev'
-
-after(removeProjects)
+import { buildSite, jsonLdOf } from '../helpers.mjs'
 
 // Two sections, one directory in the project and one beside it, after one with
-// no markdown in it yet.
-describe('a project whose docs are split into sections', () => {
-    let guide
+// no Markdown in it yet.
+const FILES = {
+    'guide/01-intro.md':
+        '# Intro\n\n[Install](./02-setup/01-install.md#steps), [Client](../../shared/api/01-client.md), [Astro](https://astro.build).\n',
+    'guide/02-setup/01-install.md': '# Install\n\n## Steps\n\n[Back](../01-intro.md)\n',
+    '../shared/api/01-client.md': '# Client\n\nThe client.\n',
+    '../shared/api/02-server.md': '# Server\n\nThe server.\n',
+    'later/notes.txt': 'Pages to come.\n',
+}
+
+const SECTIONS = {
+    later: { dir: './later' },
+    guide: { dir: './guide', label: 'The Guide' },
+    api: { dir: '../shared/api' },
+}
+
+describe('docs in sections', () => {
+    let site
+    let home
+    let install
 
     before(async () => {
-        const root = project({
-            'guide/01-intro.md':
-                '# Intro\n\n[Install](./02-setup/01-install.md#steps), [Client](../../shared/api/01-client.md), [Astro](https://astro.build).\n',
-            'guide/02-setup/01-install.md': '# Install\n\n## Steps\n\n[Back](../01-intro.md)\n',
-            '../shared/api/01-client.md': '# Client\n\nThe client.\n',
-            '../shared/api/02-server.md': '# Server\n\nThe server.\n',
-            'later/notes.txt': 'Pages to come.\n',
-        })
-        const sections = {
-            later: { dir: './later' },
-            guide: { dir: './guide', label: 'The Guide' },
-            api: { dir: '../shared/api' },
+        site = await buildSite(FILES, { docs: { sections: SECTIONS } })
+        home = site.read('index.html')
+        install = site.read('guide/setup/install/index.html')
+    })
+
+    test('the first page opens the docs, and the first of each other section its address', () => {
+        assert.match(home, /<h1[^>]*>Intro/)
+        assert.match(site.read('api/index.html'), /<h1[^>]*>Client/)
+
+        const redirects = { 'guide/index.html': '/', 'guide/intro/index.html': '/', 'api/client/index.html': '/api/' }
+        for (const [page, target] of Object.entries(redirects)) {
+            assert.ok(site.read(page).includes(`url=${target}"`), page)
         }
-        await build(inline(root, [jaamdSite({ title: 'Sections Test', docs: { sections } })], { site: SITE }))
-        guide = built(root)
     })
 
-    test('the first page of the first section opens the docs', () => {
-        assert.match(guide.read('index.html'), /<h1[^>]*>Intro/)
-        assert.match(guide.read('guide/intro/index.html'), /http-equiv="refresh"[^>]*url=\/"/)
-        assert.match(guide.read('guide/index.html'), /http-equiv="refresh"[^>]*url=\/"/)
-    })
-
-    test('a section with nothing to serve is not linked', () => {
-        assert.doesNotMatch(guide.read('index.html'), /Later/)
-        assert.ok(
-            !guide.files.some((file) => {
-                return file.startsWith('/later')
+    test('the sidebar has each section with its pages, and none for one without', () => {
+        const [sidebar] = install.match(/<aside class="docs-sidebar-left[\s\S]*?<\/aside>/)
+        const labels = [
+            ...sidebar.matchAll(/class="docs-sidebar-section-title">([^<]*)<\/p>|<a [^>]*>([^<]*)<\/a>/g),
+        ].map(([, section, page]) => {
+            return section ?? page
+        })
+        assert.deepEqual(labels, ['The Guide', 'Intro', 'Install', 'Api', 'Client', 'Server'])
+        assert.match(sidebar, /<a href="\/guide\/setup\/install\/"[^>]*aria-current="page">/)
+        assert.doesNotMatch(sidebar, /<details/)
+        assert.deepEqual(
+            site.files.filter((file) => {
+                return file.startsWith('later')
             }),
+            [],
         )
     })
 
-    test('the first page of a later section owns the section url', () => {
-        assert.match(guide.read('api/index.html'), /<h1[^>]*>Client/)
-        assert.match(guide.read('api/client/index.html'), /http-equiv="refresh"[^>]*url=\/api\/"/)
-        assert.match(guide.read('api/server/index.html'), /<h1[^>]*>Server/)
-    })
+    test('a page is followed by the next section, and has its own in the breadcrumbs', () => {
+        assert.match(install, /<a href="\/api\/" rel="next"/)
 
-    test("the structured breadcrumb names the page's section, as the visible one does", () => {
-        const html = guide.read('guide/setup/install/index.html')
-        const block = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)
-        const crumbs = JSON.parse(block[1]).breadcrumb.itemListElement.map((crumb) => {
-            return crumb.name
+        const [breadcrumbs] = install.match(/<nav [^>]*class="docs-breadcrumbs"[\s\S]*?<\/nav>/)
+        assert.match(breadcrumbs, /The Guide[\s\S]*Setup/)
+        const steps = jsonLdOf(install).breadcrumb.itemListElement.map((step) => {
+            return step.name
         })
-        assert.deepEqual(crumbs, ['Sections Test', 'The Guide', 'Setup', 'Install'])
+        assert.deepEqual(steps, ['Site', 'The Guide', 'Setup', 'Install'])
     })
 
-    // collapsibleSidebar is not set: no group folds, in the sidebar or the mobile menu.
-    test('without collapsibleSidebar, no group folds', () => {
-        assert.doesNotMatch(guide.read('guide/setup/install/index.html'), /class="[^"]*docs-sidebar-group/)
-    })
-
-    test('the sidebar lists every section, each with its own pages', () => {
-        const sidebar = (html) => {
-            return html.slice(html.indexOf('docs-sidebar-left'), html.indexOf('</aside>'))
-        }
-        const home = sidebar(guide.read('index.html'))
-        assert.match(
-            home,
-            /docs-sidebar-section-title">The Guide<[\s\S]*Install[\s\S]*docs-sidebar-section-title">Api<[\s\S]*Server/,
-        )
-        assert.match(
-            sidebar(guide.read('api/server/index.html')),
-            /Intro[\s\S]*href="\/api\/server\/"[^>]*aria-current="page"/,
-        )
-
-        const header = guide.read('index.html').match(/<header[\s\S]*?<\/header>/)[0]
-        assert.doesNotMatch(header, /The Guide|Api/, 'the sections are in the header')
-    })
-
-    test('the page navigation runs on into the next section', () => {
-        assert.match(
-            guide.read('guide/setup/install/index.html'),
-            /href="\/api\/"[^>]*rel="next"|rel="next"[^>]*href="\/api\/"/,
-        )
-    })
-
-    test('the breadcrumbs name the section', () => {
-        const install = guide.read('guide/setup/install/index.html')
-        const crumbs = install.slice(
-            install.indexOf('docs-breadcrumbs'),
-            install.indexOf('</nav>', install.indexOf('docs-breadcrumbs')),
-        )
-        assert.match(crumbs, /The Guide/)
-        assert.match(crumbs, /Setup/)
-    })
-
-    test('a relative link to a markdown file becomes the page url', () => {
-        const home = guide.read('index.html')
+    test('a link to a Markdown file leads to its page', () => {
         assert.match(home, /<a href="\/guide\/setup\/install\/#steps">Install<\/a>/)
-        assert.match(home, /<a href="\/api\/client\/">Client<\/a>/)
+        assert.match(home, /<a href="\/api\/">Client<\/a>/)
         assert.match(home, /<a href="https:\/\/astro\.build"/)
-        assert.match(guide.read('guide/setup/install/index.html'), /<a href="\/guide\/intro\/">Back<\/a>/)
+        assert.match(install, /<a href="\/">Back<\/a>/)
     })
 
-    test('llms.txt groups the pages by section', () => {
-        const llms = guide.read('llms.txt')
+    test('llms.txt and the search index have the pages by section', () => {
+        const llms = site.read('llms.txt')
         assert.match(llms, /## The Guide\n\n- \[Intro\]\(https:\/\/example\.dev\/guide\/intro\.md\)/)
         assert.match(llms, /### Setup\n\n- \[Install\]/)
         assert.match(llms, /## Api\n\n- \[Client\]\(https:\/\/example\.dev\/api\/client\.md\)/)
-    })
 
-    test('the raw markdown and the search index use the section urls', () => {
-        assert.ok(guide.files.includes('/api/server.md'))
-        const index = JSON.parse(guide.read('search-index.json'))
+        const index = JSON.parse(site.read('search-index.json'))
+        assert.deepEqual(index.sections, [
+            { key: 'guide', label: 'The Guide' },
+            { key: 'api', label: 'Api' },
+        ])
         assert.deepEqual(
-            index.pages.map((entry) => {
-                return [entry.href, entry.section]
+            index.pages.map(({ href, section }) => {
+                return [href, section]
             }),
             [
                 ['/', 'guide'],
@@ -131,17 +101,11 @@ describe('a project whose docs are split into sections', () => {
                 ['/api/server/', 'api'],
             ],
         )
-        assert.deepEqual(
-            index.sections.map((section) => {
-                return section.label
-            }),
-            ['The Guide', 'Api'],
-        )
     })
 })
 
 describe('sections in two languages, on unified', () => {
-    let localised
+    let site
 
     before(async () => {
         const files = {}
@@ -150,28 +114,19 @@ describe('sections in two languages, on unified', () => {
             files[`guide/${locale}/02-next.md`] = `# Next ${locale}\n`
             files[`../shared/api/${locale}/01-client.md`] = `# Client ${locale}\n`
         }
-        const root = project(files)
-        const sections = {
-            guide: { dir: './guide' },
-            api: { dir: '../shared/api' },
-        }
-        await build(
-            inline(root, [jaamdSite({ title: 'Sections Test', docs: { sections } })], {
-                site: SITE,
-                markdown: { processor: unified() },
-            }),
-        )
-        localised = built(root)
+        const { guide, api } = SECTIONS
+        const astro = { markdown: { processor: unified() } }
+        site = await buildSite(files, { docs: { sections: { guide, api } } }, astro)
     })
 
     test('each language opens on its own first page', () => {
-        assert.match(localised.read('index.html'), /<h1[^>]*>Intro en/)
-        assert.match(localised.read('it/index.html'), /<h1[^>]*>Intro it/)
-        assert.match(localised.read('it/api/index.html'), /<h1[^>]*>Client it/)
+        assert.match(site.read('index.html'), /<h1[^>]*>Intro en/)
+        assert.match(site.read('it/index.html'), /<h1[^>]*>Intro it/)
+        assert.match(site.read('it/api/index.html'), /<h1[^>]*>Client it/)
     })
 
-    test('the rehype plugin keeps a relative link in its language', () => {
-        assert.match(localised.read('index.html'), /<a href="\/guide\/next\/">Next<\/a>/)
-        assert.match(localised.read('it/index.html'), /<a href="\/it\/guide\/next\/">Next<\/a>/)
+    test('a link to a Markdown file stays in its language', () => {
+        assert.match(site.read('index.html'), /<a href="\/guide\/next\/">Next<\/a>/)
+        assert.match(site.read('it/index.html'), /<a href="\/it\/guide\/next\/">Next<\/a>/)
     })
 })

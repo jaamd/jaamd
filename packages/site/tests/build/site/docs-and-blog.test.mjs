@@ -1,170 +1,156 @@
-/** Docs and a blog on one site: each on its pages, the site's parts once. */
+/** Docs and a blog on one site: each on its pages, what surrounds them once. */
 
 import assert from 'node:assert/strict'
-import { after, before, describe, test } from 'node:test'
+import { readFileSync, renameSync } from 'node:fs'
+import { join } from 'node:path'
+import { before, describe, test } from 'node:test'
 import jaamd from '@jaamd/astro'
 import { build, sync } from 'astro'
-import jaamdSite from '../../../src/index.ts'
-import { built, inline, project, removeProjects } from '../projects.mjs'
+import { buildSite, configOf, metaOf, project } from '../helpers.mjs'
 
-const URL_OF_SITE = 'https://example.dev'
-
-/** A site with docs and a blog, each at the base given. */
-const siteWith = ({ docsBase = '/', blogBase = '/blog', ...options } = {}) => {
-    return jaamdSite({
-        title: 'Both',
-        description: 'Docs and a blog.',
-        authors: { ada: { name: 'Ada Lovelace', url: 'https://ada.example' } },
-        docs: { routeBase: docsBase },
-        blog: { routeBase: blogBase },
-        ...options,
-    })
+const FILES = {
+    'docs/01-intro.md': '# Intro\n\nThe docs open here.\n',
+    'docs/02-guide.md': '---\nauthors: ada\n---\n\n# Guide\n\nThe docs.\n',
+    'blog/2026-11-22-first.md': '---\ntitle: First post\ndate: 2026-11-22\nauthors: ada\n---\n\nThe blog.\n',
 }
 
-/** Docs and a blog, with a page or two each and `files` on top. */
-function both(files = {}) {
-    return project({
-        'docs/01-intro.md': '# Intro\n\nThe docs open here.\n',
-        'docs/02-guide.md': '---\nauthors: ada\n---\n\n# Guide\n\nThe docs.\n',
-        'blog/2026-11-22-first.md': '---\ntitle: First post\ndate: 2026-11-22\nauthors: ada\n---\n\nThe blog.\n',
-        ...files,
-    })
+const OPTIONS = {
+    description: 'Docs and a blog.',
+    authors: { ada: { name: 'Ada Lovelace', url: 'https://ada.example' } },
+    docs: {},
+    blog: { routeBase: '/blog' },
 }
-
-const buildBoth = (root, options) => {
-    return build(inline(root, [siteWith(options)], { site: URL_OF_SITE }))
-}
-
-/** What setting the site up throws: the checks run before any page is built. */
-const setUp = (root, integrations) => {
-    return sync(inline(root, integrations, { site: URL_OF_SITE }))
-}
-
-after(() => {
-    removeProjects()
-})
 
 describe('docs at the root and a blog at /blog', () => {
-    let read
+    let site
+    let guide
+    let post
 
     before(async () => {
-        const root = both()
-        await buildBoth(root)
-        read = built(root).read
+        site = await buildSite(FILES, OPTIONS)
+        guide = site.read('guide/index.html')
+        post = site.read('blog/first/index.html')
     })
 
-    test('each serves its pages', () => {
-        assert.match(read('guide/index.html'), /The docs\./)
-        assert.match(read('blog/first/index.html'), /The blog\./)
-        assert.match(read('blog/index.html'), /class="blog-list-title" href="\/blog\/first\/"/)
-    })
-
-    test('one sitemap lists both, and one 404 is served', () => {
-        const sitemap = read('sitemap-0.xml')
+    test('one sitemap lists both', () => {
+        const sitemap = site.read('sitemap-0.xml')
         assert.match(sitemap, /<loc>https:\/\/example\.dev\/guide\/<\/loc>/)
         assert.match(sitemap, /<loc>https:\/\/example\.dev\/blog\/first\/<\/loc>/)
-        assert.match(read('404.html'), /class="site-not-found/)
     })
 
-    test('the root llms.txt has a section for each', () => {
-        const llms = read('llms.txt')
-        assert.match(llms, /^# Both\n/)
-        assert.match(llms, /## Docs\n[\s\S]*## Blog\n\n- \[First post\]\(https:\/\/example\.dev\/blog\/first\.md\)/)
-        assert.match(read('blog/llms.txt'), /- \[First post\]/)
+    test('the llms.txt at the root has a heading for each, the one of the blog none', () => {
+        assert.equal(
+            site.read('llms.txt'),
+            [
+                '# Site',
+                '> Docs and a blog.',
+                '## Docs',
+                '- [Intro](https://example.dev/intro.md): The docs open here.\n' +
+                    '- [Guide](https://example.dev/guide.md): The docs.',
+                '## Blog',
+                '- [First post](https://example.dev/blog/first.md): The blog.\n',
+            ].join('\n\n'),
+        )
+        assert.doesNotMatch(site.read('blog/llms.txt'), /##/)
     })
 
-    test('the feed is linked from the docs too, the search only there', () => {
-        const docs = read('guide/index.html')
-        const post = read('blog/first/index.html')
-
-        for (const html of [docs, post]) {
+    test('the feed is linked from the docs too, the search is there alone', () => {
+        for (const html of [guide, post]) {
             assert.match(
                 html,
-                /<link rel="alternate" type="application\/rss\+xml" title="Both" href="\/blog\/rss\.xml">/,
+                /<link rel="alternate" type="application\/rss\+xml" title="Site" href="\/blog\/rss\.xml">/,
             )
             assert.match(html, /aria-label="RSS feed"/)
         }
-        assert.match(docs, /<site-search/)
+        assert.match(guide, /<site-search/)
         assert.doesNotMatch(post, /<site-search/)
     })
 
-    test('the docs and the blog name the same people', () => {
-        const author = /<a href="https:\/\/ada\.example" rel="author">Ada Lovelace<\/a>/
-        assert.match(read('guide/index.html'), author)
-        assert.match(read('blog/first/index.html'), author)
+    test('both name the same people, and the footer credits both', () => {
+        for (const html of [guide, post]) {
+            assert.match(html, /<a href="https:\/\/ada\.example" rel="author">Ada Lovelace<\/a>/)
+            assert.match(html, /Built with <a [^>]*>JAAD<\/a> and <a [^>]*>JAAB<\/a> · <a href="\/blog\/rss\.xml">/)
+        }
     })
 
-    test('the footer credits both', () => {
-        assert.match(
-            read('blog/first/index.html'),
-            /Built with <a href="https:\/\/docs\.jaamd\.org\/site">JAAD<\/a> and <a href="https:\/\/docs\.jaamd\.org\/site">JAAB<\/a> · <a href="\/blog\/rss\.xml">RSS feed<\/a>/,
+    test('the 404 is kept out of search results, with no address of its own', () => {
+        const html = site.read('404.html')
+        assert.equal(metaOf(html, 'robots'), 'noindex')
+        assert.doesNotMatch(html, /rel="canonical"|property="og:url"/)
+        assert.equal(metaOf(guide, 'robots'), null)
+    })
+})
+
+// Astro keeps the HTML of a file from one build to the next, until the file or the config changes.
+test('a build after another follows an address that changed, and stops at a file that moved', async () => {
+    const files = {
+        'docs/01-intro.md': '# Intro\n',
+        'docs/02-guide.md': '[Intro](01-intro.md) and [more](03-more.md).\n',
+    }
+    const root = project({ ...files, 'docs/03-more.md': '# More\n' })
+
+    await build(configOf(root, { docs: {} }))
+    await build(configOf(root, { docs: { routeBase: '/docs' } }))
+    const guide = readFileSync(join(root, 'dist/docs/guide/index.html'), 'utf8')
+    assert.match(guide, /<a href="\/docs\/">Intro<\/a> and <a href="\/docs\/more\/">more<\/a>/)
+
+    renameSync(join(root, 'docs/03-more.md'), join(root, 'docs/03-other.md'))
+    await assert.rejects(
+        build(configOf(root, { docs: { routeBase: '/docs' } })),
+        /docs\/02-guide\.md links to 03-more\.md, which does not exist/,
+    )
+})
+
+describe('a site that cannot be', () => {
+    /** Sets up the project alone: these stop before any page is built. */
+    const setUp = (options, integrations) => {
+        const config = configOf(project(FILES), options)
+        return sync({ ...config, integrations: integrations ?? config.integrations })
+    }
+
+    test('has its docs and its blog at one address', async () => {
+        await assert.rejects(
+            setUp({ docs: { routeBase: '/notes' }, blog: { routeBase: 'notes' } }),
+            /jaamd: the docs and the blog are both at "\/notes"/,
         )
     })
-})
 
-describe('docs and a blog both below the root', () => {
-    let site
-
-    before(async () => {
-        const root = both()
-        await buildBoth(root, { docsBase: '/docs' })
-        site = built(root)
+    test('adds site() twice, or jaamd() beside it', async () => {
+        const [site] = configOf('', OPTIONS).integrations
+        await assert.rejects(setUp(OPTIONS, [site, site]), /jaamd: site\(\) is in the integrations twice/)
+        await assert.rejects(setUp(OPTIONS, [jaamd(), site]), /jaamd: the project adds jaamd\(\) to its integrations/)
     })
 
-    test('each keeps its llms files, and the site indexes both at the root', () => {
-        const llms = site.read('llms.txt')
-        assert.match(llms, /## Docs\n\n- \[Intro\]\(https:\/\/example\.dev\/docs\/intro\.md\)/)
-        assert.match(llms, /## Blog\n\n- \[First post\]/)
-        assert.ok(site.files.includes('/docs/llms.txt'))
-        assert.match(site.read('llms-full.txt'), /Source: https:\/\/example\.dev\/blog\/first\.md/)
+    test('has a post without a date', async () => {
+        await assert.rejects(
+            buildSite({ ...FILES, 'blog/undated.md': '# Undated\n' }, OPTIONS),
+            /jaamd: blog\/undated\.md has no date/,
+        )
     })
 
-    test('the site has a 404 all the same', () => {
-        assert.match(site.read('404.html'), /site-not-found/)
+    test('has a chapter in a chapter', async () => {
+        await assert.rejects(
+            buildSite({ ...FILES, 'docs/03-more/01-deep/01-page.md': '# Page\n' }, OPTIONS),
+            /jaamd: docs\/03-more\/01-deep\/01-page\.md is two directories deep/,
+        )
     })
-})
 
-test('docs and blog at one address stop the build', async () => {
-    await assert.rejects(
-        setUp(both(), [siteWith({ docsBase: '/notes', blogBase: '/notes' })]),
-        /jaamd: the docs and the blog are both at "\/notes"/,
-    )
-})
+    test('has a page where an old address redirects', async () => {
+        const post = '---\ndate: 2026-11-22\naliases: [docs/guide]\n---\n\n# Moved\n'
+        await assert.rejects(
+            buildSite({ ...FILES, 'blog/moved.md': post }, { docs: { routeBase: '/docs' }, blog: {} }),
+            /jaamd: docs\/guide\/index\.html is a page, and the old address of another/,
+        )
 
-test('a second site(), or a jaamd() of its own, stops the build', async () => {
-    const root = both()
-    await assert.rejects(setUp(root, [siteWith(), siteWith()]), /jaamd: site\(\) is in the integrations twice/)
-    await assert.rejects(
-        setUp(root, [jaamd(), siteWith()]),
-        /jaamd: the project adds jaamd\(\) to its integrations[\s\S]*give its theme to site\(\)/,
-    )
-})
+        // The first page opens the docs, and its own name leads there.
+        await assert.rejects(
+            buildSite({ ...FILES, 'docs/00-blog.md': '# Blog\n' }, OPTIONS),
+            /jaamd: blog\/index\.html is a page, and the old address of another/,
+        )
+    })
 
-test('a docs page inside the blog stops the build', async () => {
-    const root = both({ 'docs/blog/notes.md': '# Notes\n' })
-    await assert.rejects(
-        setUp(root, [siteWith()]),
-        /jaamd: docs pages inside the blog\n {2}docs\/blog\/notes\.md would be served at \/blog\/notes/,
-    )
-})
-
-test('a post inside the docs stops the build', async () => {
-    const root = both({ 'blog/docs.md': '---\ndate: 2026-11-22\n---\n\n# Docs\n' })
-    await assert.rejects(
-        setUp(root, [siteWith({ docsBase: '/docs', blogBase: '/' })]),
-        /jaamd: posts inside the docs\n {2}blog\/docs\.md would be served at \/docs/,
-    )
-})
-
-test('a post without a date stops the build, naming the file', async () => {
-    const root = both({ 'blog/undated.md': '# Undated\n' })
-    await assert.rejects(setUp(root, [siteWith()]), /jaamd: the posts need fixing\n {2}blog\/undated\.md has no date/)
-})
-
-test('a page of the project on the address of a ready-made one stops the build', async () => {
-    const root = both({ 'src/pages/blog/index.astro': '<p>Mine</p>\n' })
-    await assert.rejects(
-        buildBoth(root),
-        /src\/pages\/blog\/index\.astro takes \/blog, a page of the blog[\s\S]*set pages: false/,
-    )
+    test('has a page of its own where a ready-made one is', async () => {
+        const root = project({ ...FILES, 'src/pages/blog/index.astro': '<p>Mine</p>\n' })
+        await assert.rejects(build(configOf(root, OPTIONS)), /conflicts with higher priority route/)
+    })
 })

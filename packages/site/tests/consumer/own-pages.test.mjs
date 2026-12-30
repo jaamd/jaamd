@@ -1,11 +1,8 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { after, before, describe, test } from 'node:test'
-import { fileURLToPath } from 'node:url'
-import { ASTRO, cleanupTemporaryDirectories, jaamdOverride, packPackage, run, temporaryDirectory } from './helpers.mjs'
-
-const PKG = fileURLToPath(new URL('../..', import.meta.url))
+import { join } from 'node:path'
+import { test } from 'node:test'
+import { installedProject, lowestAstro, run } from '../../../../tests/consumer.mjs'
+import { openBuild } from '../../../../tests/dist.mjs'
 
 const FILES = {
     'astro.config.mjs': `import site from '@jaamd/site'
@@ -26,9 +23,9 @@ export const getStaticPaths = postPaths
 const { Content, meta } = await getPost(Astro.props.post)
 ---
 
-<html lang={meta.head.language}>
+<html lang={meta.language}>
     <head>
-        <title>{meta.head.title}</title>
+        <title>{meta.title}</title>
         <Meta {...meta} />
     </head>
     <body><Content /></body>
@@ -38,43 +35,16 @@ const { Content, meta } = await getPost(Astro.props.post)
 }
 
 // pnpm: its strict layout hides what a package uses without depending on it.
-describe('a blog on its own pages in a pnpm project', () => {
-    let project
-
-    before(() => {
-        project = temporaryDirectory('jaamd-own-pages-')
-        for (const [path, content] of Object.entries(FILES)) {
-            const file = join(project, path)
-            mkdirSync(dirname(file), { recursive: true })
-            writeFileSync(file, content)
-        }
-
-        const manifest = {
-            name: 'own-pages-test',
-            private: true,
-            type: 'module',
-            dependencies: { astro: ASTRO, '@jaamd/site': packPackage(PKG) },
-        }
-        writeFileSync(join(project, 'package.json'), JSON.stringify(manifest))
-
-        const overrides = Object.entries(jaamdOverride()).map(([name, spec]) => {
-            return `  '${name}': '${spec}'\n`
-        })
-        writeFileSync(
-            join(project, 'pnpm-workspace.yaml'),
-            `allowBuilds:\n  esbuild: true\noverrides:\n${overrides.join('')}`,
-        )
-
-        run('pnpm', ['install', '--config.minimum-release-age=0'], project)
-        run('pnpm', ['exec', 'astro', 'build'], project)
+test('a blog on its own pages builds in a pnpm project', () => {
+    const project = installedProject('site', {
+        files: FILES,
+        dependencies: { astro: lowestAstro('site') },
+        manager: 'pnpm',
     })
+    run('npx', ['astro', 'build'], project)
 
-    after(cleanupTemporaryDirectories)
-
-    test('the methods and Meta build its pages', () => {
-        const post = readFileSync(join(project, 'dist/hello/index.html'), 'utf8')
-        assert.match(post, /<title>Hello \| Own pages<\/title>/)
-        assert.match(post, /<link rel="canonical" href="https:\/\/example\.dev\/hello\/">/)
-        assert.match(post, /From a project of its own\./)
-    })
+    const post = openBuild(join(project, 'dist')).read('hello/index.html')
+    assert.match(post, /<title>Hello \| Own pages<\/title>/)
+    assert.match(post, /<link rel="canonical" href="https:\/\/example\.dev\/hello\/">/)
+    assert.match(post, /From a project of its own\./)
 })

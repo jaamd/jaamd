@@ -1,55 +1,45 @@
 ---
 import type { LocaleAlternate } from '../../content/locales.ts'
 import { ui } from '../../content/runtime.ts'
+import Icon from './Icon.astro'
 
 interface Props {
+    /** The page in every language. */
     alternates: LocaleAlternate[]
+    /** The code of the language it is in. */
     current: string
 }
 
 const { alternates, current } = Astro.props
-const active = alternates.find((entry) => {
-    return entry.locale.code === current
-})
-const t = ui(current)
+const label = ui(current)('locale.change')
+const flag = alternates.find(({ locale }) => {
+    return locale.code === current
+})?.locale.flag
 ---
 
 <button
     type="button"
     popovertarget="site-locale-menu"
-    aria-label={t('locale.change')}
-    title={t('locale.change')}
+    aria-label={label}
+    title={label}
     class="site-icon-button site-locale-trigger"
 >
-    {active?.locale.flag && <span aria-hidden="true">{active.locale.flag}</span>}
+    {flag && <span aria-hidden="true">{flag}</span>}
     <span class="site-locale-code">{current}</span>
-    <svg class="site-locale-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-    </svg>
+    <Icon name="chevronDown" class="site-locale-chevron" />
 </button>
 
 <div id="site-locale-menu" popover class="site-menu site-locale-menu">
-    {alternates.map((entry) => (
+    {alternates.map(({ locale, href }) => (
         <a
-            href={entry.href}
-            hreflang={entry.locale.tag}
-            lang={entry.locale.tag}
-            aria-current={entry.locale.code === current ? 'true' : undefined}
+            {href}
+            hreflang={locale.tag}
+            lang={locale.tag}
+            aria-current={locale.code === current ? 'true' : undefined}
             class="site-menu-item site-locale-item"
         >
-            {entry.locale.flag && <span aria-hidden="true">{entry.locale.flag}</span>}
-            <span>{entry.locale.name}</span>
+            {locale.flag && <span aria-hidden="true">{locale.flag}</span>}
+            <span>{locale.name}</span>
         </a>
     ))}
 </div>
-
-<script>
-    // The header outlives a navigation; the links to the translations of its page must not.
-    document.addEventListener('astro:before-swap', ({ newDocument }) => {
-        const menu = document.getElementById('site-locale-menu')
-        const incoming = newDocument.getElementById('site-locale-menu')
-        if (menu && incoming) {
-            menu.innerHTML = incoming.innerHTML
-        }
-    })
-</script>

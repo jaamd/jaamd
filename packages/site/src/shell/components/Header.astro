@@ -12,37 +12,31 @@ import SocialLinks from './SocialLinks.astro'
 import ThemeSwitcher from './ThemeSwitcher.astro'
 
 interface Props {
+    /** The code of the page's language; the site's when unset. */
     locale?: string | undefined
-    /** The page in every locale, for the switcher. */
-    alternates: LocaleAlternate[]
+    /** The page in every language, for the switcher. */
+    alternates?: LocaleAlternate[] | undefined
     /** Left out on pages no search index covers. */
-    search?: {
-        /** `search-index.json` of the reader's locale. */
-        indexUrl: string
-        /** The full search field on wide screens, not just its icon. */
-        prominent?: boolean
-    }
+    search?: { indexUrl: string; prominent?: boolean } | undefined
 }
 
-const { locale = DEFAULT_LOCALE, alternates, search } = Astro.props
+const { locale = DEFAULT_LOCALE, alternates = [], search } = Astro.props
 const t = ui(locale)
 const homeHref = withDeploymentBase(config.homeLink, import.meta.env.BASE_URL)
 const logoSrc = config.logo ? withDeploymentBase(config.logo, import.meta.env.BASE_URL) : null
 ---
 
-{/* Persisted between pages of one language: a switch to another brings the
-     header of that language, its labels translated. */}
-<header class="site-header" transition:persist={`site-header-${locale}`}>
+<header class="site-header">
     <div class="site-header-inner">
         <div class="site-header-row">
-            <span class="site-brand font-brand">
+            <span class="site-brand">
                 <a href={homeHref} title={t('home')} class="site-brand-link">
                     {logoSrc ? <img src={logoSrc} alt={config.title} class="site-logo" /> : config.title}
                 </a>
             </span>
 
             <div class="site-header-actions">
-                {search && <SearchPalette indexUrl={search.indexUrl} prominent={search.prominent} {locale} />}
+                {search && <SearchPalette {...search} {locale} />}
                 <Nav />
                 <SocialLinks />
                 <FeedLink {locale} />
@@ -55,7 +49,7 @@ const logoSrc = config.logo ? withDeploymentBase(config.logo, import.meta.env.BA
 </header>
 
 <script>
-    // The header outlives a navigation, and so would the menu whose link started it.
+    // A chosen link closes its menu: the page may stay, or come back as it was left.
     document.addEventListener('click', (event) => {
         const link = (event.target as Element).closest('.site-menu a')
         link?.closest<HTMLElement>('.site-menu')?.hidePopover()

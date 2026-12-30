@@ -1,19 +1,11 @@
-import type { BlogPost } from '../posts.ts'
-import type { APIRoute, GetStaticPaths } from 'astro'
-import { postMarkdown } from '../endpoints.ts'
-import { getAllPosts } from '../posts.ts'
+import type { ContentPage } from '../../pages.ts'
+import type { APIRoute } from 'astro'
+import { markdownResponse } from '../../llms-files.ts'
+import { postPaths } from '../index.ts'
 
-/** The post as Markdown at its own url plus `.md`, for readers and for LLMs. */
-export const getStaticPaths: GetStaticPaths = async () => {
-    const posts = await getAllPosts()
-    return posts.map((post) => {
-        return { params: { slug: post.path }, props: { post } }
-    })
-}
+/** Each post as Markdown at its own url plus `.md`, for readers and for LLMs. */
+export const getStaticPaths = postPaths
 
-export const GET: APIRoute = async ({ props, site }) => {
-    const { post } = props as { post: BlogPost }
-    return new Response(await postMarkdown(post, site), {
-        headers: { 'Content-Type': 'text/markdown; charset=utf-8' },
-    })
+export const GET: APIRoute = ({ props, site }) => {
+    return markdownResponse(props.post as ContentPage, site)
 }

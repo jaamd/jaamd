@@ -1,11 +1,11 @@
 ---
-import type { DocsNavGroup } from '../../../content/docs/navigation.ts'
+import type { DocsNavGroup } from '../../../content/docs/index.ts'
 import { ui } from '../../../content/runtime.ts'
 import DocsNavTree from './DocsNavTree.astro'
 
 interface Props {
     groups: DocsNavGroup[]
-    locale?: string | undefined
+    locale: string
 }
 
 const { groups, locale } = Astro.props
@@ -18,73 +18,45 @@ const t = ui(locale)
     </nav>
 </aside>
 
-<script>
-    const SELECTOR = '.docs-sidebar-left'
-    const GROUPS = 'details[data-group]'
-    let scrollTop = 0
-    // The groups the reader left open, by key: only for this visit, like the scroll position.
-    let openGroups = new Set<string>()
+{/* Inline, so the sidebar is in place before the page is painted. */}
+<script is:inline>
+    ;(() => {
+        const KEY = 'jaamd-sidebar'
+        const sidebar = document.querySelector('.docs-sidebar-left')
+        const groups = [...sidebar.querySelectorAll('details[data-group]')]
 
-    const sidebar = () => {
-        return document.querySelector<HTMLElement>(SELECTOR)
-    }
+        // Where the reader left it, for this visit; storage throws when the browser blocks it.
+        let left = {}
+        try {
+            left = JSON.parse(sessionStorage.getItem(KEY)) ?? {}
+        } catch {}
 
-    /** Scrolls the sidebar only, never the document, and only when needed. */
-    function revealCurrent() {
-        const el = sidebar()
-        const current = el?.querySelector('[aria-current="page"]')
-        if (!el || !current) {
-            return
+        for (const group of groups) {
+            group.open ||= Boolean(left.open?.includes(group.dataset.group))
         }
+        sidebar.scrollTop = left.scrollTop ?? 0
 
-        const box = el.getBoundingClientRect()
-        const item = current.getBoundingClientRect()
-        if (item.top >= box.top && item.bottom <= box.bottom) {
-            return
-        }
-
-        el.scrollTop += item.top - box.top - (box.height - item.height) / 2
-    }
-
-    /** The keys of the folding groups open in `el`. */
-    function openKeys(el: HTMLElement): Set<string> {
-        const open = [...el.querySelectorAll<HTMLDetailsElement>(GROUPS)].filter((group) => {
-            return group.open
-        })
-
-        return new Set(
-            open.map((group) => {
-                return group.dataset.group ?? ''
-            }),
-        )
-    }
-
-    /** Opens the groups of `keys` in `el`; the one the server opened stays open. */
-    function reopen(el: HTMLElement, keys: Set<string>) {
-        for (const group of el.querySelectorAll<HTMLDetailsElement>(GROUPS)) {
-            if (keys.has(group.dataset.group ?? '')) {
-                group.open = true
+        // Brought to the middle only when the entry of the page is out of sight.
+        const current = sidebar.querySelector('[aria-current="page"]')
+        if (current) {
+            const box = sidebar.getBoundingClientRect()
+            const item = current.getBoundingClientRect()
+            if (item.top < box.top || item.bottom > box.bottom) {
+                sidebar.scrollTop += item.top - box.top - (box.height - item.height) / 2
             }
         }
-    }
 
-    document.addEventListener('astro:before-swap', () => {
-        const el = sidebar()
-        scrollTop = el?.scrollTop ?? 0
-        openGroups = el ? openKeys(el) : new Set()
-    })
-
-    document.addEventListener('astro:after-swap', () => {
-        const el = sidebar()
-        if (!el) {
-            return
-        }
-        // Before the scroll, which needs the open groups' height.
-        reopen(el, openGroups)
-        el.scrollTop = scrollTop
-        // A deep link, or a page whose entry sits outside the restored window.
-        revealCurrent()
-    })
-
-    revealCurrent()
+        addEventListener('pagehide', () => {
+            const open = groups
+                .filter((group) => {
+                    return group.open
+                })
+                .map((group) => {
+                    return group.dataset.group
+                })
+            try {
+                sessionStorage.setItem(KEY, JSON.stringify({ scrollTop: sidebar.scrollTop, open }))
+            } catch {}
+        })
+    })()
 </script>

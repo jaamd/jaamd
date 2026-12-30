@@ -1,47 +1,29 @@
 ---
 import config from 'virtual:jaamd/site'
 import { ui } from '../../content/runtime.ts'
-import { withDeploymentBase } from '../../content/urls.ts'
+import Icon from './Icon.astro'
+import NavLink from './NavLink.astro'
 
-const links = config.nav
+interface Props {
+    locale: string
+}
+
 const t = ui(Astro.props.locale)
 ---
 
-{links.length > 0 && (
+{config.nav.length > 0 && (
     <div class="site-nav-mobile">
         <button type="button" popovertarget="site-nav-menu" class="site-icon-button" aria-label={t('nav.mobile')}>
-            <svg class="site-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                    data-icon-open
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M4 6h16M4 12h16M4 18h16"
-                />
-                <path
-                    data-icon-close
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M6 18L18 6M6 6l12 12"
-                />
-            </svg>
+            <Icon name="menu" class="site-icon site-nav-mobile-open" />
+            <Icon name="close" class="site-icon site-nav-mobile-close" />
         </button>
 
         <div id="site-nav-menu" popover class="site-menu">
             <nav class="site-nav-mobile-links">
                 <ul class="site-nav-mobile-list">
-                    {links.map((link) => (
+                    {config.nav.map((link) => (
                         <li>
-                            <a
-                                href={withDeploymentBase(link.href, import.meta.env.BASE_URL)}
-                                class="site-menu-item"
-                                {...(link.href.startsWith('http')
-                                    ? { target: '_blank', rel: 'noopener noreferrer' }
-                                    : {})}
-                            >
-                                {link.label}
-                            </a>
+                            <NavLink {link} class="site-menu-item" />
                         </li>
                     ))}
                 </ul>

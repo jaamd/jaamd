@@ -1,19 +1,26 @@
 import type { BlogResolvedConfig } from '../src/content/blog/config.ts'
 import type { DocsResolvedConfig } from '../src/content/docs/config.ts'
-import type { ProjectPaths } from '../src/content/paths.ts'
+import type { Project } from '../src/content/project.ts'
 import { join } from 'node:path'
 import { parseConfig, resolveConfig, type SiteResolvedConfig, type SiteUserConfig } from '../src/config.ts'
 import { inferRepo } from '../src/content/infer.ts'
 
-/** A project with Astro's default directories below `root`. */
-export function projectAt(root: string): ProjectPaths {
-    return { root, publicDir: join(root, 'public'), srcDir: join(root, 'src') }
+/** A project with Astro's default directories and settings below `root`. */
+export function projectAt(root: string, settings: Partial<Project> = {}): Project {
+    return {
+        root,
+        publicDir: join(root, 'public'),
+        srcDir: join(root, 'src'),
+        repo: inferRepo(root),
+        trailingSlash: true,
+        hasSite: true,
+        ...settings,
+    }
 }
 
-/** `options` as a site with `site` set resolves them in the project at `paths`. */
-export function resolveIn(paths: ProjectPaths, options: SiteUserConfig, hasSite = true): SiteResolvedConfig {
-    const facts = { root: paths.root, repo: inferRepo(paths.root), trailingSlash: true, hasSite }
-    return resolveConfig(parseConfig(options), paths, facts)
+/** `options` as a site resolves them in `project`. */
+export function resolveIn(project: Project, options: SiteUserConfig): SiteResolvedConfig {
+    return resolveConfig(parseConfig(options), project)
 }
 
 /** The docs of a site with `options` in the project at `root`, and its defaults. */

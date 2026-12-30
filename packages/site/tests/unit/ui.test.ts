@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { UI_CATALOGS, UI_DEFAULTS, UI_KEYS, uiString } from '../../src/content/ui.ts'
 import { ITALIAN_UI } from '../../src/content/ui/it.ts'
@@ -48,4 +49,13 @@ test('every bundled catalogue is complete and non-empty', () => {
             assert.ok(catalogue[key].length > 0, `${code}.${key}`)
         }
     }
+})
+
+test('the ui page lists every string of the site, with its English text', () => {
+    const page = readFileSync(new URL('../../docs/03-configuration/06-ui.md', import.meta.url), 'utf8')
+    const strings = page.slice(page.indexOf('## The strings'))
+    const listed = [...strings.matchAll(/^ {8}'?([\w.]+)'?: (['"])(.*)\2,$/gm)].map(([, key, , text]) => {
+        return [key, text]
+    })
+    assert.deepEqual(listed, Object.entries(UI_DEFAULTS))
 })

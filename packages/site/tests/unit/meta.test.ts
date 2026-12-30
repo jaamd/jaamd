@@ -20,11 +20,6 @@ test('without either, a page links the first feed', () => {
     assert.equal(feedFor([ITALIAN, BRAZILIAN], 'fr', 'en'), ITALIAN)
 })
 
-test('a feed without a language serves every page', () => {
-    const only = { title: 'Blog', path: '/blog/rss.xml' }
-    assert.equal(feedFor([only], 'it', 'en'), only)
-})
-
 test('languages match whatever their case', () => {
     assert.equal(feedFor([ENGLISH, BRAZILIAN], 'pt-br', 'en'), BRAZILIAN)
     assert.equal(feedFor([ENGLISH, BRAZILIAN], 'PT-BR', 'en'), BRAZILIAN)

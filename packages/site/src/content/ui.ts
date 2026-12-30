@@ -1,7 +1,7 @@
 import { ENGLISH_UI } from './ui/en.ts'
 import { ITALIAN_UI } from './ui/it.ts'
 
-/** Every string the site's packages put on a page themselves. */
+/** Every string the ready-made pages write themselves. */
 export const UI_DEFAULTS = ENGLISH_UI
 
 export type UiKey = keyof typeof UI_DEFAULTS

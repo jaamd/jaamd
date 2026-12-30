@@ -5,7 +5,7 @@ export interface PageHeading {
     text: string
 }
 
-/** What Astro's renderer leaves on a markdown entry. */
+/** What Astro's renderer leaves on a Markdown entry. */
 export interface RenderedMarkdown {
     html: string
     metadata?: {
@@ -261,36 +261,35 @@ export function pageChunks(rendered: RenderedMarkdown | undefined): PageChunk[] 
 
 const PARAGRAPH = new RegExp(`<p\\b(${ATTRIBUTES})>([\\s\\S]*?)</p>`, 'gi')
 
-/** The first paragraph that is not the title, cut to `maxLength` at a word,
- *  for `<meta name="description">`. */
-export function pageDescription(
-    rendered: RenderedMarkdown | undefined,
-    title: string,
-    maxLength: number = 155,
-): string | null {
+/** As much of a description as search results show. */
+const DESCRIPTION_LENGTH = 155
+
+/** `text` cut to `length`, at a word. */
+function truncate(text: string, length: number): string {
+    if (text.length <= length) {
+        return text
+    }
+    const cut = text.slice(0, length)
+    const lastSpace = cut.lastIndexOf(' ')
+    return `${lastSpace > 0 ? cut.slice(0, lastSpace) : cut}…`
+}
+
+/** The first paragraph that is not the title, for `<meta name="description">`. */
+export function pageDescription(rendered: RenderedMarkdown | undefined, title: string): string | null {
     if (!rendered) {
         return null
     }
+
     const prose = rendered.html.replace(DROPPED, ' ')
-    const paragraphs = [...prose.matchAll(PARAGRAPH)]
-        .filter(([, attrs = '']) => {
-            return !/markdown-alert-title/.test(attrs)
-        })
-        .map(([, , inner = '']) => {
-            return htmlText(inner)
-        })
+    for (const [, attrs = '', inner = ''] of prose.matchAll(PARAGRAPH)) {
+        if (attrs.includes('markdown-alert-title')) {
+            continue
+        }
 
-    const first = paragraphs.find((text) => {
-        return text && text.toLowerCase() !== title.trim().toLowerCase()
-    })
-    if (!first) {
-        return null
+        const text = htmlText(inner)
+        if (text && text.toLowerCase() !== title.trim().toLowerCase()) {
+            return truncate(text, DESCRIPTION_LENGTH)
+        }
     }
-
-    if (first.length <= maxLength) {
-        return first
-    }
-    const truncated = first.slice(0, maxLength)
-    const lastSpace = truncated.lastIndexOf(' ')
-    return `${truncated.slice(0, lastSpace > 0 ? lastSpace : maxLength)}…`
+    return null
 }

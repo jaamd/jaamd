@@ -1,8 +1,8 @@
 ---
-import type { DocsNavEntry, DocsNavGroup } from '../../../content/docs/navigation.ts'
+import type { DocsNavEntry, DocsNavGroup } from '../../../content/docs/index.ts'
 import { holdsCurrentPage } from '../../../content/docs/navigation.ts'
 import { DOCS } from '../../../content/docs/runtime.ts'
-import DocsNavChevron from './DocsNavChevron.astro'
+import Icon from '../../components/Icon.astro'
 import DocsNavEntries from './DocsNavEntries.astro'
 
 interface Props {
@@ -19,10 +19,9 @@ const sections = groups.filter((group): group is Extract<DocsNavGroup, { type: '
     return group.type === 'section'
 })
 
-const collapsible = DOCS.collapsibleSidebar
 // The top level folds: the sections, or the chapters when there are none.
-const foldSections = collapsible && sections.length > 0
-const foldChapters = collapsible && sections.length === 0
+const foldSections = DOCS.collapsibleSidebar
+const foldChapters = DOCS.collapsibleSidebar && sections.length === 0
 ---
 
 {loose.length > 0 && (
@@ -39,7 +38,7 @@ const foldChapters = collapsible && sections.length === 0
         >
             <summary class="docs-sidebar-section-title docs-sidebar-summary">
                 {section.label}
-                <DocsNavChevron />
+                <Icon name="chevronDown" class="docs-sidebar-chevron" />
             </summary>
             <DocsNavEntries entries={section.entries} />
         </details>

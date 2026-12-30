@@ -1,0 +1,6 @@
+.docs-updated {
+    margin-top: 2rem;
+    color: var(--color-foreground-muted);
+    font-size: 0.75rem;
+    line-height: 1rem;
+}

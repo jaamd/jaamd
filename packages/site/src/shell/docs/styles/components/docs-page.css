@@ -1,5 +1,0 @@
-@layer components {
-    .docs-updated {
-        @apply text-foreground-muted mt-8 text-xs;
-    }
-}

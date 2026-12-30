@@ -5,23 +5,16 @@ import { buildSocialLinks } from '../social.ts'
 const links = buildSocialLinks(config)
 ---
 
-{links.map((link) => (
-    <a
-        href={link.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        title={link.label}
-        aria-label={link.label}
-        class="site-icon-button"
-    >
-        {link.svg ? (
-            <span class="site-social-icon" set:html={link.svg} />
-        ) : link.path ? (
+{links.map(({ href, label, icon, svg }) => (
+    <a {href} target="_blank" rel="noopener noreferrer" title={label} aria-label={label} class="site-icon-button">
+        {svg ? (
+            <span class="site-social-icon" set:html={svg} />
+        ) : icon ? (
             <svg class="site-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d={link.path} />
+                <path d={icon}></path>
             </svg>
         ) : (
-            <span class="site-social-label">{link.label}</span>
+            <span class="site-social-label">{label}</span>
         )}
     </a>
 ))}

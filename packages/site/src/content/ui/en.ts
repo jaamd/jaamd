@@ -35,7 +35,7 @@ export const ENGLISH_UI = {
     'search.results': 'Search results',
     'search.sections': 'Search in',
     'search.trigger': 'Search docs...',
-    'theme.toggle': 'Toggle color theme',
+    'theme.toggle': 'Toggle colour theme',
     'toc.label': 'Table of contents',
     'toc.title': 'On this page',
 } as const

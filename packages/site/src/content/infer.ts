@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
-import { forgeForUrl } from './forges.ts'
+import { forgeOf } from './forges.ts'
 
 const git = (args: string[], cwd: string): string | null => {
     try {
@@ -87,62 +87,18 @@ export function inferRepo(cwd: string, env: NodeJS.ProcessEnv = process.env): Re
     }
 }
 
-type EditPattern = (url: string, branch: string, path: string) => string
-
-/** How each forge spells the editor of a file; `path` is the directory, with no slashes around it. */
-const EDIT_PATTERNS: Record<string, EditPattern> = {
-    github: (url, branch, path) => {
-        return `${url}/edit/${branch}/${path}/`
-    },
-    gitlab: (url, branch, path) => {
-        return `${url}/-/edit/${branch}/${path}/`
-    },
-    gitea: (url, branch, path) => {
-        return `${url}/_edit/${branch}/${path}/`
-    },
-    bitbucket: (url, branch, path) => {
-        return `${url}/src/${branch}/${path}/:path?mode=edit`
-    },
-}
-
-/** Forges that share another's editor urls. SourceHut has no web editor. */
-const EDIT_PATTERN_OF: Record<string, string> = {
-    github: 'github',
-    gitlab: 'gitlab',
-    gitea: 'gitea',
-    codeberg: 'gitea',
-    forgejo: 'gitea',
-    bitbucket: 'bitbucket',
-}
-
-/** The forge whose editor urls a repository uses: its known host, or a
- *  self-hosted one named after it, as gitlab.example.dev. */
-function editForge(url: string): string | null {
-    const known = forgeForUrl(url)
-    if (known) {
-        return EDIT_PATTERN_OF[known] ?? null
-    }
-
-    const host = url.match(/^https?:\/\/([^/]+)/)?.[1] ?? ''
-    const named = Object.keys(EDIT_PATTERN_OF).find((forge) => {
-        return host.startsWith(`${forge}.`)
-    })
-    return named ? (EDIT_PATTERN_OF[named] ?? null) : null
-}
-
-/** Ends in a slash, or holds `:path`. `docsDir` resolves against the repository
- *  root, not the Astro project, so a site in a subdirectory still links
- *  correctly. Null when the forge or the branch is unknown. */
-export function editBaseFrom(repo: RepoInfo, docsDir: string): string | null {
-    const forge = editForge(repo.url)
-    const pattern = forge ? EDIT_PATTERNS[forge] : undefined
-    if (!pattern || !repo.branch) {
+/** Where the files of `dir` are edited on the web. `dir` resolves against the
+ *  repository root, not the Astro project, so a site in a subdirectory still
+ *  links correctly. Null when the forge or the branch is unknown. */
+function editBaseFrom({ url, branch, prefix }: RepoInfo, dir: string): string | null {
+    const editor = forgeOf(url)?.editor
+    if (!editor || !branch) {
         return null
     }
 
     // Normalised: a section can sit outside the project, as `../packages/x/docs`.
-    const path = posix.normalize(`${repo.prefix}${docsDir}`).replace(/^\/+|\/+$/g, '')
-    return pattern(repo.url, repo.branch, path)
+    const path = posix.normalize(`${prefix}${dir}`).replace(/^\/+|\/+$/g, '')
+    return editor(url, branch, path)
 }
 
 /** Where the files of `dir` are edited: the `editLink` given as a URL, or
@@ -155,11 +111,6 @@ export function resolveEditBase(editLink: boolean | string, repo: RepoInfo | nul
         return null
     }
     return editBaseFrom(repo, dir)
-}
-
-/** `:path` is substituted when present, otherwise the file is appended. */
-export function editUrl(base: string, filePath: string): string {
-    return base.includes(':path') ? base.replace(':path', filePath) : base.replace(/\/?$/, '/') + filePath
 }
 
 /** The description in the project's `package.json`, if any. */

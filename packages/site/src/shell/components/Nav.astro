@@ -1,6 +1,6 @@
 ---
 import config from 'virtual:jaamd/site'
-import { withDeploymentBase } from '../../content/urls.ts'
+import NavLink from './NavLink.astro'
 ---
 
 {config.nav.length > 0 && (
@@ -8,13 +8,7 @@ import { withDeploymentBase } from '../../content/urls.ts'
         <ul class="site-nav-list">
             {config.nav.map((link) => (
                 <li>
-                    <a
-                        href={withDeploymentBase(link.href, import.meta.env.BASE_URL)}
-                        class="site-nav-link"
-                        {...(link.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                    >
-                        {link.label}
-                    </a>
+                    <NavLink {link} class="site-nav-link" />
                 </li>
             ))}
         </ul>

@@ -1,7 +1,4 @@
 export function ucfirst(str: string): string {
-    if (str.length === 0) {
-        return str
-    }
     return str.charAt(0).toUpperCase() + str.slice(1)
 }
 
@@ -25,4 +22,10 @@ export function fill(template: string, values: Record<string, string | number>):
     return template.replace(/\{(\w+)\}/g, (placeholder, name: string) => {
         return name in values ? String(values[name]) : placeholder
     })
+}
+
+/** The day of `date` as a reader of `language` writes it. In UTC: a day with no
+ *  time is midnight there, whatever the build machine's zone. */
+export function formatDay(date: Date, language: string, dateStyle: 'medium' | 'long'): string {
+    return new Intl.DateTimeFormat(language, { dateStyle, timeZone: 'UTC' }).format(date)
 }

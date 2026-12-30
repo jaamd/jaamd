@@ -1,8 +1,60 @@
 ---
-import { getBlogIndex } from '../../../content/blog/index.ts'
-import IndexPage from '../components/IndexPage.astro'
+import MarkdownContent from '@jaamd/astro/components'
+import { getBlogIndex, indexPagePaths } from '../../../content/blog/index.ts'
+import { fill, formatDay } from '../../../content/helpers.ts'
+import { languageOf, ui } from '../../../content/runtime.ts'
+import Footer from '../../components/Footer.astro'
+import Icon from '../../components/Icon.astro'
+import Shell from '../../layouts/Shell.astro'
 
-const index = await getBlogIndex()
+export const getStaticPaths = indexPagePaths
+
+const index = await getBlogIndex(Astro.props)
+const { locale, heading, ownHeading, Content, page, pages, newerHref, olderHref } = index
+const t = ui(locale)
+const language = languageOf(locale)
 ---
 
-<IndexPage {index} />
+<Shell meta={index.meta} {locale} alternates={index.alternates}>
+    <div class="site-page">
+        <main class="site-page-main">
+            <MarkdownContent id="content">
+                {!ownHeading && <h1>{heading}</h1>}
+                {Content && <Content />}
+            </MarkdownContent>
+
+            <ol class="blog-list">
+                {index.posts.map((post) => (
+                    <li class="blog-list-item">
+                        <time class="blog-list-date" datetime={post.date.toISOString()}>
+                            {formatDay(post.date, language, 'medium')}
+                        </time>
+                        <a class="blog-list-title" href={post.href}>
+                            {post.title}
+                        </a>
+                        {post.description && <p class="blog-list-description">{post.description}</p>}
+                    </li>
+                ))}
+            </ol>
+
+            {pages > 1 && (
+                <nav class="site-page-nav blog-pager" aria-label={t('blog.pages')}>
+                    {newerHref && (
+                        <a class="site-page-nav-link" href={newerHref} rel="prev">
+                            <Icon name="chevronLeft" class="site-page-nav-icon" />
+                            {t('blog.newer')}
+                        </a>
+                    )}
+                    <span class="blog-pager-label">{fill(t('blog.page'), { page, pages })}</span>
+                    {olderHref && (
+                        <a class="site-page-nav-link" href={olderHref} rel="next">
+                            {t('blog.older')}
+                            <Icon name="chevronRight" class="site-page-nav-icon" />
+                        </a>
+                    )}
+                </nav>
+            )}
+        </main>
+        <Footer {locale} />
+    </div>
+</Shell>

@@ -1,15 +1,14 @@
 ---
+import type { ContentPage } from '../../content/pages.ts'
 import { ui } from '../../content/runtime.ts'
+import Icon from './Icon.astro'
 
+/** "Copy page", for a page that is also served as Markdown, and the link to edit its source. */
 interface Props {
-    /** The page's own Markdown, fetched by "Copy page"; without one, the button is left out. */
-    markdownHref?: string | undefined
-    /** Where the page's source is edited, or null to leave the link out. */
-    editHref: string | null
-    locale?: string | undefined
+    page: ContentPage
 }
 
-const { markdownHref, editHref, locale } = Astro.props
+const { markdownHref, editHref, locale } = Astro.props.page
 const t = ui(locale)
 ---
 
@@ -23,28 +22,14 @@ const t = ui(locale)
             data-copied={t('page.copied')}
             class="site-page-action"
         >
-            <svg class="site-page-action-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M16 1H4a2 2 0 00-2 2v14h2V3h12V1zm3 4H8a2 2 0 00-2 2v14a2 2 0 002 2h11a2 2 0 002-2V7a2 2 0 00-2-2z"
-                ></path>
-            </svg>
+            <Icon name="copy" class="site-page-action-icon" />
             <span data-copy-label>{t('page.copy')}</span>
         </button>
     )}
 
     {editHref && (
         <a href={editHref} target="_blank" rel="noopener noreferrer" class="site-page-action">
-            <svg class="site-page-action-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                />
-            </svg>
+            <Icon name="edit" class="site-page-action-icon" />
             <span>{t('page.edit')}</span>
         </a>
     )}

@@ -1,15 +1,20 @@
-@layer components {
+@media (min-width: 48rem) {
     .site-nav-mobile {
-        @apply md:hidden;
+        display: none;
     }
-    .site-nav-mobile:has(:popover-open) [data-icon-open],
-    .site-nav-mobile:not(:has(:popover-open)) [data-icon-close] {
-        @apply hidden;
-    }
-    .site-nav-mobile-links {
-        @apply p-2;
-    }
-    .site-nav-mobile-list {
-        @apply flex flex-col gap-1;
-    }
+}
+
+.site-nav-mobile:has(:popover-open) .site-nav-mobile-open,
+.site-nav-mobile:not(:has(:popover-open)) .site-nav-mobile-close {
+    display: none;
+}
+
+.site-nav-mobile-links {
+    padding: 0.5rem;
+}
+
+.site-nav-mobile-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
 }

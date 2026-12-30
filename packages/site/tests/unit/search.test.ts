@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { pageChunks } from '../../src/content/rendered.ts'
 import {
     getSnippet,
     markWords,
@@ -38,32 +37,6 @@ const titles = (index: SearchIndex, query: string, section?: string) => {
         return group.page.title
     })
 }
-
-// ── Splitting a page at its headings ─────────────────────────────────────────
-
-test('a page is cut at its h2 and h3, the title left out', () => {
-    const chunks = pageChunks({
-        html: '<h1 id="title">Title</h1><p>Intro.</p><h2 id="one">One</h2><p>First.</p><h3 id="two">Two</h3><p>Second.</p><h4 id="deep">Deep</h4><p>Still second.</p>',
-    })
-    assert.deepEqual(
-        chunks.map((chunk) => {
-            return [chunk.heading?.slug ?? null, chunk.text]
-        }),
-        [
-            [null, 'Intro.'],
-            ['one', 'First.'],
-            ['two', 'Second. Deep Still second.'],
-        ],
-    )
-})
-
-test('a heading takes the text and the id the renderer gave it', () => {
-    const [, chunk] = pageChunks({
-        html: '<h2 id="install-it">Install <code>it</code><a class="jaamd-heading-link" href="#install-it"><svg></svg></a></h2>',
-        metadata: { headings: [{ depth: 2, slug: 'install-it', text: 'Install it' }] },
-    })
-    assert.deepEqual(chunk.heading, { depth: 2, slug: 'install-it', text: 'Install it' })
-})
 
 // ── Matching ─────────────────────────────────────────────────────────────────
 
@@ -283,22 +256,12 @@ test('marks cover the matched start of each word, accents included', () => {
 
 // ── Code, other scripts and typos ────────────────────────────────────────────
 
-test('a stretch of a page keeps the text of its code blocks, apart from its prose', () => {
-    const [intro, setup] = pageChunks({
-        html: '<p>Intro.</p><h2 id="setup">Setup</h2><p>Write it.</p><pre><code><span>defineJaadConfig</span>({ title })</code></pre>',
-        metadata: { headings: [{ depth: 2, slug: 'setup', text: 'Setup' }] },
-    })
-    assert.equal(intro.code, '')
-    assert.equal(setup.text, 'Write it.')
-    assert.equal(setup.code, 'defineJaadConfig({ title })')
-})
-
 test('a name written only in code finds its page, below one in the prose', () => {
     const index = indexOf(
-        { page: { title: 'Prose' }, entries: [[undefined, 'Call defineJaadConfig to type the file.']] },
-        { page: { title: 'Code' }, entries: [[undefined, 'The config file.', 'export default defineJaadConfig({})']] },
+        { page: { title: 'Prose' }, entries: [[undefined, 'Call defineConfig to type the file.']] },
+        { page: { title: 'Code' }, entries: [[undefined, 'The config file.', 'export default defineConfig({})']] },
     )
-    assert.deepEqual(titles(index, 'definejaadconfig'), ['Prose', 'Code'])
+    assert.deepEqual(titles(index, 'defineconfig'), ['Prose', 'Code'])
 })
 
 test('Chinese text, written without spaces, is found by one of its words', () => {

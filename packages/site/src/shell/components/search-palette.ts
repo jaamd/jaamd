@@ -23,16 +23,9 @@ class SiteSearch extends HTMLElement {
     #selected = 0
     /** The section key results are limited to; empty for all. */
     #section = ''
-    /** The persisted header is moved on every navigation, which disconnects
-     *  and reconnects it: the children's listeners are bound once. */
-    #bound = false
 
     connectedCallback() {
         document.addEventListener('keydown', this.#onGlobalKey)
-        if (this.#bound) {
-            return
-        }
-        this.#bound = true
 
         this.#dialog = this.querySelector('dialog')!
         this.#input = this.querySelector('[data-input]')!
@@ -86,10 +79,6 @@ class SiteSearch extends HTMLElement {
         this.#input.addEventListener('keydown', (event) => {
             this.#onInputKey(event)
         })
-    }
-
-    disconnectedCallback() {
-        document.removeEventListener('keydown', this.#onGlobalKey)
     }
 
     #onGlobalKey = (event: KeyboardEvent) => {

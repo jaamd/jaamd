@@ -1,77 +1,38 @@
-import type { DocsSource } from '../../../src/content/docs/model/tree.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { buildDocsTree } from '../../../src/content/docs/model/tree.ts'
 import { buildSearchIndex } from '../../../src/content/docs/search-index.ts'
+import { pagesOf, sectionRoot, source } from './sources.ts'
 
-const page = (id: string, html: string, more: Partial<DocsSource> = {}): DocsSource => {
-    return {
-        id,
-        path: id,
-        data: {},
-        rendered: {
-            html,
-            metadata: {
-                headings: [...html.matchAll(/<h([1-6]) id="([^"]*)">([^<]*)/g)].map(([, depth, slug, text]) => {
-                    return {
-                        depth: Number(depth),
-                        slug,
-                        text,
-                    }
-                }),
-            },
-        },
-        ...more,
-    }
-}
+test('the index has one entry per heading, each with its anchor and its text', () => {
+    const html =
+        '<h1 id="setup">Setup</h1><p>Read <strong>this</strong> first.</p><h2 id="install-it">Install it</h2>' +
+        '<table><tr><th>a</th><th>b</th></tr><tr><td>c</td><td>d</td></tr></table>'
+    const pages = pagesOf([source('02-guides/01-setup', { html, data: { keywords: ['start'] } })])
 
-test('the index has one entry per heading, each with its anchor and text', () => {
-    const tree = buildDocsTree(
-        [
-            page(
-                '02-guides/01-setup',
-                '<h1 id="setup">Setup</h1><p>Read <strong>this</strong> first.</p><h2 id="install-it">Install it</h2><table><tr><th>a</th><th>b</th></tr><tr><td>c</td><td>d</td></tr></table>',
-                { data: { keywords: ['start'] } },
-            ),
-        ],
-        { urls: { docsBase: '/docs' } },
-    )
-    const index = buildSearchIndex(tree, [])
-    assert.deepEqual(index.pages, [{ title: 'Setup', href: '/docs', chapter: 'Guides', keywords: ['start'] }])
+    const index = buildSearchIndex(pages, [])
+    assert.deepEqual(index.pages, [
+        { title: 'Setup', href: '/', markdown: '/guides/setup.md', chapter: 'Guides', keywords: ['start'] },
+    ])
     assert.deepEqual(index.entries, [
         { page: 0, text: 'Read this first.' },
         { page: 0, heading: 'Install it', anchor: 'install-it', text: 'a b c d' },
     ])
 })
 
-test('the index lists only the sections with pages, at the pages own urls', () => {
-    const tree = buildDocsTree(
-        [
-            page('guide/01-intro', '<h1 id="intro">Intro</h1>', { path: '01-intro', section: 'guide' }),
-            page('guide/02-next', '<h1 id="next">Next</h1>', { path: '02-next', section: 'guide' }),
-        ],
-        { sections: ['guide', 'api'], urls: { docsBase: '' } },
-    )
-    const index = buildSearchIndex(tree, [
-        { key: 'guide', label: 'Guide' },
-        { key: 'api', label: 'API' },
-    ])
-    assert.deepEqual(index.sections, [{ key: 'guide', label: 'Guide' }])
+test('the index lists only the sections with pages', () => {
+    const root = sectionRoot('guide', 'Guide')
+    const pages = pagesOf([source('01-intro', { root }), source('02-next', { root })], { roots: [root] })
+
+    const guide = { key: 'guide', label: 'Guide' }
+    const index = buildSearchIndex(pages, [guide, { key: 'api', label: 'API' }])
+    assert.deepEqual(index.sections, [guide])
     assert.deepEqual(
-        index.pages.map((page) => {
-            return [page.href, page.section]
+        index.pages.map(({ href, section }) => {
+            return [href, section]
         }),
         [
             ['/', 'guide'],
             ['/guide/next', 'guide'],
         ],
     )
-})
-
-test('the index names the Markdown of each page', () => {
-    const tree = buildDocsTree([{ id: 'guide', path: 'guide', data: {} } as DocsSource], { urls: { docsBase: '' } })
-    const index = buildSearchIndex(tree, [], (page) => {
-        return `/${page.slug}.md`
-    })
-    assert.equal(index.pages[0].markdown, '/guide.md')
 })

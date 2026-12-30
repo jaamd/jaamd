@@ -1,4 +1,4 @@
-/** Rewrites of a post's rendered HTML, for the summary and the feed. Pure, so it is tested alone. */
+/** Rewrites of a post's rendered HTML, for the summary and the feed. */
 
 /** A post's HTML without the title it may open with, which its page and the
  *  feed already show apart. */

@@ -1,11 +1,25 @@
-@layer components {
+.site-nav {
+    display: none;
+}
+
+@media (min-width: 48rem) {
     .site-nav {
-        @apply hidden md:block;
+        display: block;
     }
-    .site-nav-list {
-        @apply flex space-x-4;
-    }
-    .site-nav-link {
-        @apply text-foreground-secondary hover:text-foreground-bright no-underline hover:underline;
+}
+
+.site-nav-list {
+    display: flex;
+    gap: 1rem;
+}
+.site-nav-link {
+    color: var(--color-foreground-secondary);
+    text-decoration: none;
+}
+
+@media (hover: hover) {
+    .site-nav-link:hover {
+        color: var(--color-foreground-bright);
+        text-decoration: underline;
     }
 }

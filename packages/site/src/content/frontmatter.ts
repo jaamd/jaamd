@@ -1,20 +1,51 @@
-import { parse as parseYaml } from 'yaml'
+import { z } from 'astro/zod'
+import { authorsField } from './authors.ts'
+import { publicUrl } from './schema.ts'
 
-/** A file's frontmatter as YAML reads it, for what a package checks before the
- *  content collection exists. Empty when the file has none, or when it does
- *  not parse: the collection reports that error when it loads the file. Dates
- *  stay as written, since YAML's core schema has no timestamps. */
-export function readFrontmatter(source: string): Record<string, unknown> {
-    const yaml = /^﻿?---\r?\n([\s\S]*?)\r?\n---/.exec(source)?.[1]
-    if (yaml === undefined) {
-        return {}
-    }
+/** YAML gives a day as a `Date`, or as text when quoted. Without its offset, a
+ *  time as text would be read in the time zone of whoever builds. */
+const dateField = z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })], {
+        error: 'not a date: write a day, as 2026-11-22, or a time with its offset, as 2026-11-22T09:30:00+01:00',
+    })
+    .pipe(z.coerce.date())
 
-    let data: unknown
-    try {
-        data = parseYaml(yaml)
-    } catch {
-        return {}
-    }
-    return data && typeof data === 'object' ? (data as Record<string, unknown>) : {}
+/** What a page of the docs and a post both take. Every field is optional:
+ *  Markdown without frontmatter works as it is. */
+const sharedFields = {
+    title: z.string().optional(),
+    description: z.string().optional(),
+    /** For the site's metadata and search; never rendered. */
+    keywords: z.array(z.string()).default([]),
+    /** Who wrote it: keys of the site's `authors`, names, or names with a url. */
+    authors: authorsField,
+    /** Public path or URL; false drops the site's. */
+    ogImage: z.union([publicUrl('ogImage', '/og/page.png'), z.literal(false)]).optional(),
+    lastUpdated: dateField.optional(),
+    /** Pairs it with its translations when the names of the files differ. */
+    translationKey: z.string().min(1).optional(),
 }
+
+/** The frontmatter of a page of the docs. */
+export const docsPageSchema = z.object({
+    ...sharedFields,
+    /** Shorter label, in navigation only. */
+    label: z.string().optional(),
+    /** Replaces the filename prefix number. */
+    order: z.number().int().optional(),
+})
+
+export type DocsPageData = z.output<typeof docsPageSchema>
+
+/** The frontmatter of a post, and of the `index.md` that introduces the blog. */
+export const postSchema = z.object({
+    ...sharedFields,
+    /** Every post has one; an `index.md` needs none. */
+    date: dateField.optional(),
+    /** For the metadata and the feed; never shown. */
+    tags: z.array(z.string()).default([]),
+    /** Old addresses, redirected to the post. */
+    aliases: z.array(z.string()).default([]),
+})
+
+export type PostData = z.output<typeof postSchema>

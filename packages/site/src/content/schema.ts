@@ -26,3 +26,12 @@ export function linkHref(field: string) {
         },
     )
 }
+
+/** The options of a record that refuses a key with `message`: zod's own says only that the key is invalid. */
+export function invalidKey(message: string) {
+    return {
+        error: (issue: { code?: string }) => {
+            return issue.code === 'invalid_key' ? message : undefined
+        },
+    }
+}

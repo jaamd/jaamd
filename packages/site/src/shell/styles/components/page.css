@@ -1,0 +1,66 @@
+/* The header's column, and the page inside it. */
+.site-page {
+    width: 100%;
+    max-width: var(--site-chrome-width);
+    margin-inline: auto;
+    padding-inline: 1rem;
+}
+
+.site-page-main,
+.site-page > .site-footer {
+    width: 100%;
+    min-width: 0;
+    max-width: var(--site-content-width);
+    margin-inline: auto;
+}
+
+.site-page-main {
+    padding-top: 2rem;
+}
+
+/* Page, page actions and footer share the inset. */
+@media (48rem <= width < 64rem) {
+    .site-page {
+        padding-inline: 3rem;
+    }
+}
+
+/* Narrow, only the page actions are left of the sidebars: they follow the page. */
+@media (width < 64rem) {
+    .site-page-aside {
+        width: 100%;
+        max-width: var(--site-content-width);
+        margin-inline: auto;
+        overflow: visible;
+    }
+
+    .site-page-aside .site-toc {
+        display: none;
+    }
+}
+
+/* Wide, an article sits between two sidebars fixed to the window: only the page scrolls. */
+@media (min-width: 64rem) {
+    .site-page-main {
+        padding-top: 2.5rem;
+    }
+
+    .site-page-columns {
+        display: grid;
+        grid-template-columns: var(--site-sidebar-width) minmax(0, 1fr) var(--site-sidebar-width);
+        column-gap: 3rem;
+    }
+
+    .site-page-columns > .site-page-main,
+    .site-page-columns > .site-footer {
+        grid-column: 2;
+    }
+
+    .site-page-aside {
+        position: fixed;
+        top: var(--site-header-height);
+        right: max(1rem, calc(50% - var(--site-chrome-width) / 2 + 1rem));
+        bottom: 0;
+        padding-block: 2rem;
+    }
+}

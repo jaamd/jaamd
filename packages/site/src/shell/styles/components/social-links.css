@@ -1,8 +1,11 @@
-@layer components {
-    .site-social-icon {
-        @apply flex h-5 w-5 items-center justify-center;
-    }
-    .site-social-label {
-        @apply text-xs;
-    }
+.site-social-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+}
+.site-social-label {
+    font-size: 0.75rem;
+    line-height: 1rem;
 }

@@ -1,145 +1,58 @@
 /// <reference path="../../env.d.ts" />
 
-import type { LocaleAlternate } from '../locales.ts'
-import type { DocsPage, DocsSource, DocsTree } from './model/tree.ts'
-import type { DocsEntry } from './types.ts'
+import type { DocsRoot } from './config.ts'
 import { getCollection } from 'astro:content'
-import { splitLocale } from '../locales.ts'
-import { DEFAULT_LOCALE, localePrefix } from '../runtime.ts'
-import { collectionName } from './model/ids.ts'
-import { buildDocsTree } from './model/tree.ts'
-import { validateDocsStructure } from './model/validate.ts'
-import { DOCS, SECTIONS, docsBuildLocales, docsPrefixedCodes, docsUrls } from './runtime.ts'
-import { docsPageHref } from './urls.ts'
+import config from 'virtual:jaamd/site'
+import { builtLocales, splitLocale } from '../locales.ts'
+import { assertDistinct, pagesIn } from '../pages.ts'
+import { oncePerBuild } from '../runtime.ts'
+import { collectionName, slugPath } from './model/ids.ts'
+import { buildPages, type DocsEntry, type DocsPage, type DocsSource } from './model/pages.ts'
+import { DOCS, docsUrls } from './runtime.ts'
 
-/** A collection entry, placed in its locale and section. */
-export type DocsSourceEntry = DocsEntry & DocsSource
+/** The files of `root`, each placed in its language. */
+async function readSources(root: DocsRoot): Promise<DocsSource[]> {
+    const name = collectionName(root.section?.key)
+    const entries = (await getCollection(name as never)) as unknown as DocsEntry[]
 
-const cached = new Map<string, DocsTree<DocsSourceEntry>>()
-
-const CODES = DOCS.locales.map((locale) => {
-    return locale.code
-})
-
-const KEYS = SECTIONS.map((section) => {
-    return section.key
-})
-
-/** Attaches the locale, the section and the path, leaving `id` the collection id. */
-function place(entry: DocsEntry, section?: string): DocsSourceEntry {
-    const { locale, path } = splitLocale(entry.id, CODES)
-    return {
-        ...entry,
-        locale,
-        section,
-        path: section ? path.slice(section.length + 1) : path,
-    }
-}
-
-/** The pages of one locale, or every page when the docs are not localised.
- *  Cached in production only: in dev the module would go stale on edit. */
-export async function getDocsTree(locale: string = DEFAULT_LOCALE): Promise<DocsTree<DocsSourceEntry>> {
-    const key = CODES.length > 0 ? locale : ''
-    const hit = cached.get(key)
-    if (import.meta.env.PROD && hit) {
-        return hit
-    }
-
-    // `dir` when in use, then one collection per section.
-    const sections = [...(DOCS.dirInUse ? [undefined] : []), ...KEYS]
-    const collections = await Promise.all(
-        sections.map(async (section) => {
-            const entries = await getCollection(collectionName(section) as 'docsPages')
-            return (entries as unknown as DocsEntry[]).map((entry) => {
-                return place(entry, section)
-            })
-        }),
-    )
-    const sources = collections.flat().filter((source) => {
-        return key === '' || source.locale === key
-    })
-
-    validateDocsStructure(sources, key || undefined)
-    const tree = buildDocsTree(sources, {
-        sections: KEYS,
-        urls: docsUrls(locale),
-    })
-    if (import.meta.env.PROD) {
-        cached.set(key, tree)
-    }
-    return tree
-}
-
-/** The label of a page's section and the url of its first page, when it has one. */
-export async function getSectionLink(
-    key: string | undefined,
-    locale?: string,
-): Promise<{ label: string; href: string } | undefined> {
-    const section = SECTIONS.find((candidate) => {
-        return candidate.key === key
-    })
-    if (!section) {
-        return undefined
-    }
-
-    const { pages } = await getDocsTree(locale)
-    const first = pages.find((page) => {
-        return page.section === key
-    })
-    return first && { label: section.label, href: first.href }
-}
-
-/** Every page of the languages the docs build, at its slug below the docs' base:
- *  the paths of the files beside each page, as its Markdown. */
-export async function docsFilePaths() {
-    const paths: { params: { slug: string }; props: { page: DocsPage<DocsSourceEntry> } }[] = []
-
-    for (const locale of docsBuildLocales()) {
-        const { pages } = await getDocsTree(locale)
-        const prefix = localePrefix(locale)
-
-        for (const page of pages) {
-            paths.push({ params: { slug: `${prefix}${page.slug}` }, props: { page } })
+    return entries.flatMap((entry) => {
+        const placed = splitLocale(slugPath(entry.id), DOCS)
+        if (!placed) {
+            return []
         }
-    }
-
-    return paths
+        if (placed.path.split('/').length > 2) {
+            throw new Error(
+                `jaamd: ${entry.filePath} is two directories deep. A chapter holds pages, not other chapters.`,
+            )
+        }
+        return { entry, root, ...placed }
+    })
 }
 
-/** Where a page lives in every locale, paired by `translationKey` or by slug.
- *  An untranslated page falls back to that locale's opening page. Empty asks
- *  for the opening pages themselves. */
-export async function getLocaleAlternates(key: string): Promise<LocaleAlternate[]> {
-    const alternates: LocaleAlternate[] = []
+/** Each language's pages, in reading order. */
+async function readPages(): Promise<DocsPage[]> {
+    const perRoot = await Promise.all(DOCS.roots.map(readSources))
+    const sources = perRoot.flat()
 
-    for (const locale of DOCS.locales) {
-        const tree = await getDocsTree(locale.code)
-        // A locale without pages has nothing to link to.
-        if (tree.pages.length === 0) {
-            continue
-        }
-
-        const match = key ? tree.byKey.get(key) : tree.pages[0]
-        alternates.push({
-            locale,
-            translated: Boolean(match),
-            href: match ? match.href : docsPageHref('', docsUrls(locale.code)),
+    const pages = builtLocales(DOCS).flatMap((locale) => {
+        const own = sources.filter((source) => {
+            return source.locale === locale
         })
-    }
-
-    return alternates
+        return buildPages(own, {
+            roots: DOCS.roots,
+            urls: docsUrls(locale),
+            people: config.authors,
+            author: DOCS.author,
+        })
+    })
+    assertDistinct(pages)
+    return pages
 }
 
-/** The prefixed locales that have something to serve. */
-export async function getServedLocales(): Promise<string[]> {
-    const served: string[] = []
+/** Every page of every language. */
+export const getAllPages = oncePerBuild(readPages)
 
-    for (const code of docsPrefixedCodes()) {
-        const { pages } = await getDocsTree(code)
-        if (pages.length > 0) {
-            served.push(code)
-        }
-    }
-
-    return served
+/** The pages of `locale`, in reading order. */
+export async function getPages(locale: string = DOCS.defaultLocale): Promise<DocsPage[]> {
+    return pagesIn(await getAllPages(), locale)
 }

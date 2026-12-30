@@ -7,11 +7,12 @@ import { fileURLToPath } from 'node:url'
 import { bundledThemes } from 'shiki'
 import { resolveStylesheets, shikiTheme } from '../../src/config.ts'
 import { PRESETS } from '../../src/shell/themes.ts'
+import { projectAt } from '../resolve.ts'
 
 const SHELL = join(dirname(fileURLToPath(import.meta.url)), '../../src/shell')
 
 /** A project with no stylesheet of its own. */
-const PROJECT = { root: '/', publicDir: '/public', srcDir: '/src' }
+const PROJECT = projectAt('/project')
 
 /** Only the theme matters to the stylesheets and to Shiki. */
 const withTheme = (theme: SiteConfig['theme']) => {

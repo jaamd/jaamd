@@ -29,7 +29,7 @@ export interface SearchEntry {
     heading?: string
     anchor?: string
     text: string
-    /** The text of its code blocks, cut to a few thousand characters. */
+    /** The text of its code blocks, up to 2,000 characters. */
     code?: string
 }
 
@@ -303,9 +303,12 @@ export function openingPages(index: SearchIndex, section?: string): { label?: st
     })
 }
 
+/** How much of a text a result shows, around its first matching word. */
+const SNIPPET = { before: 40, after: 100 }
+
 /** The text around the first matching word, or its start when none matches,
  *  ellipsised where cut. */
-export function getSnippet(text: string, terms: string[], before = 40, after = 100): string {
+export function getSnippet(text: string, terms: string[]): string {
     const parts = markWords(text, terms)
     const first = parts.findIndex((part) => {
         return part.match
@@ -313,8 +316,9 @@ export function getSnippet(text: string, terms: string[], before = 40, after = 1
     const start = parts.slice(0, Math.max(first, 0)).reduce((length, part) => {
         return length + part.text.length
     }, 0)
-    const from = Math.max(0, start - before)
-    const to = Math.min(text.length, start + after)
+
+    const from = Math.max(0, start - SNIPPET.before)
+    const to = Math.min(text.length, start + SNIPPET.after)
     return (from > 0 ? '…' : '') + text.slice(from, to).trim() + (to < text.length ? '…' : '')
 }
 

@@ -1,6 +1,5 @@
 import type { Author } from './authors.ts'
 import type { HreflangLink } from './locales.ts'
-import type { StructuredDataProps } from './structured-data.ts'
 import { withDeploymentBase } from './urls.ts'
 
 /** A feed of the site, linked from every page. */
@@ -8,27 +7,25 @@ export interface SiteFeed {
     title: string
     /** Below the deployment base, such as `/blog/rss.xml`. */
     path: string
-    /** BCP-47 tag of its posts' language, for a blog with one feed per
-     *  language; none for a feed of a single language. */
-    language?: string | undefined
+    /** BCP-47 tag of its posts' language. */
+    language: string
 }
 
-/** What `Meta.astro` writes in a page's `<head>`. */
+/** A step to a page: a section leads to its first page, a chapter to none. */
+export interface Breadcrumb {
+    label: string
+    href: string | null
+}
+
+/** The props of `Meta.astro`: what it writes in a page's `<head>`. */
 export interface PageMeta {
-    /** For `<meta>`, `<link>` and Open Graph; `title` is the whole page title. */
-    head: MetaProps
-    /** JSON-LD, for a page that is one of schema.org's types. */
-    structuredData?: StructuredDataProps | undefined
-}
-
-/** The props of `HeadTags.astro`. */
-export interface MetaProps {
+    /** The page's whole title, as its `<title>` has it. */
     title: string
     description: string
-    /** Page frontmatter; each field overrides the site's. */
     keywords?: string[] | undefined
     /** Each a `<meta name="author">`, and a `<link rel="author">` when it has a url. */
     authors?: Author[] | undefined
+    /** In place of the site's `ogImage`; `false` for none. */
     image?: string | false | undefined
     /** What the image shows, for those who cannot see it; the title otherwise. */
     imageAlt?: string | undefined
@@ -45,6 +42,9 @@ export interface MetaProps {
     markdown?: string | undefined
     /** A dated piece, such as a post: the page is an Open Graph article. */
     article?: { published: Date; tags: string[] } | undefined
+    /** For a page that is one of schema.org's types: its JSON-LD, with the title
+     *  it has without the site's and the way to it from the site's home. */
+    structuredData?: { type: string; headline: string; breadcrumbs: Breadcrumb[] } | undefined
     /** Kept out of search results, as a 404. */
     noindex?: boolean | undefined
 }
@@ -56,7 +56,7 @@ export function feedFor(feeds: SiteFeed[], language: string, defaultLanguage: st
     const feedIn = (tag: string): SiteFeed | undefined => {
         const wanted = tag.toLowerCase()
         return feeds.find((feed) => {
-            return feed.language?.toLowerCase() === wanted
+            return feed.language.toLowerCase() === wanted
         })
     }
 

@@ -1,95 +1,41 @@
 import type { SiteResolvedConfig } from '../../src/config.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { FORGES } from '../../src/content/forges.ts'
 import { buildSocialLinks } from '../../src/shell/social.ts'
 
-const config = (over: Partial<SiteResolvedConfig>) => {
-    return { social: {}, repoUrl: null, ...over } as SiteResolvedConfig
+const linksOf = (social: SiteResolvedConfig['social'], repoUrl: string | null = null) => {
+    return buildSocialLinks({ social, repoUrl } as SiteResolvedConfig)
 }
 
-test('a known key gets the forge label and icon', () => {
-    const [link] = buildSocialLinks(config({ social: { github: 'https://github.com/o/r' } }))
-    assert.equal(link.label, 'GitHub')
-    assert.ok(link.path)
+/** The labels of the links. */
+const labelsOf = (social: SiteResolvedConfig['social'], repoUrl: string | null = null) => {
+    return linksOf(social, repoUrl).map(({ label }) => {
+        return label
+    })
+}
+
+test('a forge brings its name and its icon, any other key itself', () => {
+    const href = 'https://github.com/o/r'
+    const [github, discord] = linksOf({ github: href, discord: { href: 'https://discord.gg/x', svg: '<svg/>' } })
+
+    assert.deepEqual(github, { href, label: 'GitHub', icon: FORGES.github?.icon, svg: undefined })
+    assert.deepEqual(discord, { href: 'https://discord.gg/x', label: 'discord', icon: undefined, svg: '<svg/>' })
 })
 
-test('an unknown key falls back to itself, with the supplied svg', () => {
-    const [link] = buildSocialLinks(
-        config({
-            social: { discord: { href: 'https://discord.gg/x', svg: '<svg/>' } },
-        }),
-    )
-    assert.equal(link.label, 'discord')
-    assert.equal(link.svg, '<svg/>')
-    assert.equal(link.path, undefined)
+test('a label of its own wins over the name of the forge', () => {
+    assert.deepEqual(labelsOf({ github: { href: 'https://github.com/o/r', label: 'Source' } }), ['Source'])
 })
 
-test('an explicit label wins over the forge name', () => {
-    const [link] = buildSocialLinks(
-        config({
-            social: { github: { href: 'https://github.com/o/r', label: 'Source' } },
-        }),
-    )
-    assert.equal(link.label, 'Source')
+test('the repository comes last, with a name even on a host that is no known forge', () => {
+    const social = { discord: 'https://discord.gg/x' }
+    assert.deepEqual(labelsOf(social, 'https://github.com/o/r'), ['discord', 'GitHub'])
+    assert.deepEqual(labelsOf(social, 'https://git.example.dev/o/r'), ['discord', 'Repository'])
 })
 
-test('the inferred repository is appended alongside links that are not forges', () => {
-    const links = buildSocialLinks(
-        config({
-            social: { discord: 'https://discord.gg/x' },
-            repoUrl: 'https://github.com/o/r',
-        }),
-    )
-    assert.deepEqual(
-        links.map((l) => {
-            return l.label
-        }),
-        ['discord', 'GitHub'],
-    )
-})
-
-test('the inferred repository is not repeated when the user listed it', () => {
-    const links = buildSocialLinks(
-        config({
-            social: { github: 'https://github.com/o/r' },
-            repoUrl: 'https://github.com/o/r',
-        }),
-    )
-    assert.equal(links.length, 1)
-})
-
-test('naming a forge stops the inference, even at another url', () => {
-    const links = buildSocialLinks(
-        config({
-            social: { github: 'https://github.com/o/product' },
-            repoUrl: 'https://github.com/o/product.website',
-        }),
-    )
-    assert.deepEqual(
-        links.map((l) => {
-            return l.href
-        }),
-        ['https://github.com/o/product'],
-    )
-})
-
-test('naming one forge stops the inference of another', () => {
-    const links = buildSocialLinks(
-        config({
-            social: { gitlab: 'https://gitlab.com/o/r' },
-            repoUrl: 'https://github.com/o/r',
-        }),
-    )
-    assert.deepEqual(
-        links.map((l) => {
-            return l.label
-        }),
-        ['GitLab'],
-    )
-})
-
-test('an unrecognised remote still gets a link, without an icon', () => {
-    const [link] = buildSocialLinks(config({ repoUrl: 'https://git.example.dev/o/r' }))
-    assert.equal(link.label, 'Repository')
-    assert.equal(link.path, undefined)
+test('a link to a forge, or to the repository under any name, stands for it', () => {
+    const repository = 'https://github.com/o/product.website'
+    assert.deepEqual(labelsOf({ github: 'https://github.com/o/product' }, repository), ['GitHub'])
+    assert.deepEqual(labelsOf({ gitlab: 'https://gitlab.com/o/r' }, repository), ['GitLab'])
+    assert.deepEqual(labelsOf({ source: repository }, repository), ['source'])
 })

@@ -11,5 +11,5 @@
         "types": ["node"]
     },
     "include": ["**/*.ts", "../contributing/**/*.ts"],
-    "exclude": ["consumer/docs/fixture", "fixture-blog", "fixture-docs"]
+    "exclude": ["consumer/fixture", "fixture-blog", "fixture-docs"]
 }

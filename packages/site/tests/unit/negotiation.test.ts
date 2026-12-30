@@ -1,23 +1,22 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { markdownPathFor, prefersMarkdown, quality } from '../../src/content/negotiation.ts'
+import { markdownPathFor, prefersMarkdown } from '../../src/content/negotiation.ts'
 
-test('quality reads q values, in any case and with spaces, and defaults to 1', () => {
-    assert.equal(quality('text/markdown, text/html;q=0.9', 'text/markdown'), 1)
-    assert.equal(quality('text/markdown, text/html;q=0.9', 'text/html'), 0.9)
-    assert.equal(quality('text/html', 'text/markdown'), 0)
-    assert.equal(quality('text/markdown;Q=0.2', 'text/markdown'), 0.2)
-    assert.equal(quality('text/markdown; q = 0.3', 'text/markdown'), 0.3)
-    assert.equal(quality('text/markdown;q=nope', 'text/markdown'), 0)
-})
+const asks = (accept: string) => {
+    return prefersMarkdown(new Request('https://d.dev/', { headers: { Accept: accept } }))
+}
 
 test('Markdown is preferred only when asked for above HTML', () => {
-    const ask = (accept: string) => {
-        return prefersMarkdown(new Request('https://d.dev/', { headers: { Accept: accept } }))
-    }
-    assert.equal(ask('text/markdown, text/html;q=0.5'), true)
-    assert.equal(ask('text/html,application/xhtml+xml,*/*;q=0.8'), false)
-    assert.equal(ask('*/*'), false)
+    assert.equal(asks('text/markdown, text/html;q=0.5'), true)
+    assert.equal(asks('text/markdown;q=0.5, text/html'), false)
+    assert.equal(asks('text/html,application/xhtml+xml,*/*;q=0.8'), false)
+    assert.equal(asks('*/*'), false)
+})
+
+test('a quality is read in any case and with spaces, one that is no number is none', () => {
+    assert.equal(asks('text/markdown;Q=0.2, text/html;q=0.1'), true)
+    assert.equal(asks('Text/Markdown; q = 0.3, text/html;q=0.1'), true)
+    assert.equal(asks('text/markdown;q=nope, text/html;q=0.1'), false)
 })
 
 test('a page path gets its Markdown path, a file and an opener their own', () => {

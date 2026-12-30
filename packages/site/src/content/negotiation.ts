@@ -3,7 +3,7 @@
  *  function, a middleware. */
 
 /** The quality of `type` in an Accept header, 0 when absent. */
-export function quality(accept: string, type: string): number {
+function quality(accept: string, type: string): number {
     for (const part of accept.split(',')) {
         const [media = '', ...params] = part.split(';').map((piece) => {
             return piece.trim()

@@ -1,45 +1,44 @@
-@theme static {
-    /* Seeds */
+@layer theme {
+    :root {
+        /* Seeds */
 
-    --color-background: #faf8f5;
-    --color-surface: #ffffff;
-    --color-foreground: #3a3a3a;
-    --color-foreground-bright: #1a1a1a;
-    --color-primary: #2d2d2d;
+        --color-background: #faf8f5;
+        --color-surface: #ffffff;
+        --color-foreground: #3a3a3a;
+        --color-foreground-bright: #1a1a1a;
+        --color-primary: #2d2d2d;
 
-    --color-error: #c45959;
-    --color-warning: #d4a259;
-    --color-info: #5988c4;
-    --color-success: #5a9c7e;
+        --color-error: #c45959;
+        --color-warning: #d4a259;
+        --color-info: #5988c4;
+        --color-success: #5a9c7e;
 
-    /* Derived */
+        /* Derived */
 
-    --color-background-secondary: color-mix(in oklab, var(--color-foreground) 2%, var(--color-background));
-    --color-background-tertiary: color-mix(in oklab, var(--color-foreground) 6%, var(--color-background));
-    --color-surface-hover: color-mix(in oklab, var(--color-foreground) 5%, var(--color-background));
+        --color-background-secondary: color-mix(in oklab, var(--color-foreground) 2%, var(--color-background));
+        --color-surface-hover: color-mix(in oklab, var(--color-foreground) 5%, var(--color-background));
 
-    --color-border-light: color-mix(in oklab, var(--color-foreground) 11%, var(--color-background));
-    --color-border: color-mix(in oklab, var(--color-foreground) 17%, var(--color-background));
-    --color-border-dark: color-mix(in oklab, var(--color-foreground) 25%, var(--color-background));
+        --color-border-light: color-mix(in oklab, var(--color-foreground) 11%, var(--color-background));
+        --color-border: color-mix(in oklab, var(--color-foreground) 17%, var(--color-background));
+        --color-border-dark: color-mix(in oklab, var(--color-foreground) 25%, var(--color-background));
 
-    --color-foreground-muted: color-mix(in oklab, var(--color-foreground) 69%, var(--color-background));
-    --color-foreground-secondary: color-mix(in oklab, var(--color-foreground) 72%, var(--color-background));
+        --color-foreground-muted: color-mix(in oklab, var(--color-foreground) 69%, var(--color-background));
+        --color-foreground-secondary: color-mix(in oklab, var(--color-foreground) 72%, var(--color-background));
 
-    --color-primary-dark: var(--color-foreground-bright);
-    --color-primary-light: color-mix(in oklab, var(--color-primary) 83%, var(--color-background));
+        --color-primary-dark: var(--color-foreground-bright);
 
-    /* Fonts */
-    --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --font-serif: var(--font-merriweather), Georgia, serif;
-    --font-mono: 'SF Mono', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+        /* Fonts */
+        --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        --font-serif: var(--font-merriweather), Georgia, serif;
+        --font-mono: 'SF Mono', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
 
-    /* Layout */
-    --site-content-width: 56rem;
-    /* Sidebar, page and table of contents, with their gaps and the gutters. */
-    --site-chrome-width: calc(var(--site-content-width) + 2 * var(--site-sidebar-width) + 6rem);
-    --site-sidebar-width: 16rem;
-    --site-header-height: 4.25rem;
-    --site-page-padding: 2rem;
+        /* Layout */
+        --site-content-width: 56rem;
+        /* Sidebar, page and table of contents, with their gaps and the gutters. */
+        --site-chrome-width: calc(var(--site-content-width) + 2 * var(--site-sidebar-width) + 6rem);
+        --site-sidebar-width: 16rem;
+        --site-header-height: 4.25rem;
+    }
 }
 
 @layer base {
@@ -72,22 +71,21 @@
     }
 
     a {
-        @apply text-primary hover:text-primary-dark underline decoration-1 underline-offset-2 transition duration-200 ease-in-out;
+        color: var(--color-primary);
+        text-decoration: underline 1px;
+        text-underline-offset: 2px;
+        transition: color 200ms;
+    }
+
+    @media (hover: hover) {
+        a:hover {
+            color: var(--color-primary-dark);
+        }
     }
 
     i {
-        @apply text-primary italic;
-    }
-}
-
-/* Utilities layer: wins over .site-brand's line-height. */
-@layer utilities {
-    .font-brand {
-        font-family: var(--font-serif);
-        font-weight: 300;
+        color: var(--color-primary);
         font-style: italic;
-        letter-spacing: -0.01em;
-        line-height: 1;
     }
 }
 
@@ -108,7 +106,6 @@ html.dark {
     --color-success: #3fb950;
 
     --color-background-secondary: color-mix(in oklab, var(--color-foreground) 7%, var(--color-background));
-    --color-background-tertiary: color-mix(in oklab, var(--color-foreground) 10%, var(--color-background));
     --color-surface-hover: color-mix(in oklab, var(--color-foreground) 22%, var(--color-background));
 
     --color-border-light: color-mix(in oklab, var(--color-foreground) 13%, var(--color-background));
@@ -117,8 +114,14 @@ html.dark {
 
     --color-foreground-muted: color-mix(in oklab, var(--color-foreground) 68%, var(--color-background));
     --color-foreground-secondary: color-mix(in oklab, var(--color-foreground) 71%, var(--color-background));
+}
 
-    --color-primary-light: color-mix(in oklab, var(--color-primary) 71%, var(--color-background));
+/* From page to page, the browser fades the change itself. */
+
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
 }
 
 /* Reduced motion */

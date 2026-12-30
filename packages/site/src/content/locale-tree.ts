@@ -1,7 +1,7 @@
+import type { Dirent } from 'node:fs'
 import { existsSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, relative, resolve, sep } from 'node:path'
 import { z } from 'astro/zod'
-import { isHidden } from './disk.mjs'
 import { isLocale } from './locales.ts'
 
 /** The `locales` option of the docs and of the blog: only when
@@ -10,119 +10,112 @@ export const localesOption = z
     .union([z.array(z.string().refine(isLocale, { message: 'not a locale code' })), z.literal(false)])
     .optional()
 
+/** The entries of `dir` the collections read: hidden ones, such as `.DS_Store`
+ *  or a `.drafts` directory, are no part of the tree. */
+function visibleEntries(dir: string): Dirent[] {
+    return readdirSync(dir, { withFileTypes: true }).filter((entry) => {
+        return !entry.name.startsWith('.')
+    })
+}
+
 function hasMarkdown(dir: string): boolean {
-    return readdirSync(dir, { withFileTypes: true }).some((entry) => {
-        if (isHidden(entry.name)) {
-            return false
-        }
+    return visibleEntries(dir).some((entry) => {
         return entry.isDirectory() ? hasMarkdown(join(dir, entry.name)) : entry.name.endsWith('.md')
     })
 }
 
-/** Locale directories under `dir`, or none. Two mean the tree is organised by
- *  language; one counts only when `lang` names it. */
-export function detectLocales(dir: string, lang: string): string[] {
-    if (!existsSync(dir)) {
-        return []
-    }
+/** A directory named after a language. */
+interface LocaleDirectory {
+    /** As written, for the disk. */
+    name: string
+    /** In lower case, as the resolved `locales` hold it. */
+    code: string
+}
 
-    // The directory as written, for the disk; the code in lower case, as collection ids spell it.
-    const candidates = readdirSync(dir, { withFileTypes: true })
+function localeDirectories(dir: string): LocaleDirectory[] {
+    return visibleEntries(dir)
         .filter((entry) => {
             return entry.isDirectory() && isLocale(entry.name)
         })
-        .map((entry) => {
-            return { directory: entry.name, code: entry.name.toLowerCase() }
-        })
-        .toSorted((a, b) => {
-            return a.code.localeCompare(b.code)
-        })
-
-    const localised = candidates.length >= 2 || (candidates.length === 1 && candidates[0]?.code === lang.toLowerCase())
-    if (!localised) {
-        return []
-    }
-
-    // An empty directory would reach the switcher and answer 404.
-    return candidates
-        .filter((candidate) => {
-            return hasMarkdown(join(dir, candidate.directory))
-        })
-        .map((candidate) => {
-            return candidate.code
+        .map(({ name }) => {
+            return { name, code: name.toLowerCase() }
         })
 }
 
-/** How the errors of a localised tree name it. */
-export interface LocaleTreeNames {
-    /** What the tree holds: `documentation`. */
-    content: string
-    /** The directory, as the lines name its entries: `docs`. */
+/** Whether the tree is organised by language: it is with two language
+ *  directories, while a single one counts only when `lang` names it, since a
+ *  chapter can be called `it`. */
+function isLocalised(directories: LocaleDirectory[], lang: string): boolean {
+    const [first, second] = directories
+    return second !== undefined || first?.code === lang.toLowerCase()
+}
+
+/** A directory of the docs, or the blog's, and how it is to be read. */
+interface LocaleTree {
+    /** The project's root, absolute. */
+    root: string
+    /** Relative to it, as configured. */
     dir: string
-    /** The remedy, the last line of the error. */
+    /** The `locales` option: false leaves the directories as they are. */
+    pinned: string[] | false | undefined
+    lang: string
+    /** What the tree holds and what to do about a mixed one, for the error. */
+    content: string
     remedy: string
 }
 
-/** Once localised, every top-level entry of `dir` is a locale and `lang` names
- *  one. Hidden entries, such as `.DS_Store`, are no part of the tree. */
-export function validateLocaleTree(dir: string, locales: string[], lang: string, names: LocaleTreeNames): void {
-    const issues: string[] = []
+/** Once localised, every top-level entry of the tree is a locale, and `lang` names one. */
+function validateLocaleTree({ root, dir, lang, content, remedy }: LocaleTree, locales: string[]): void {
+    const path = resolve(root, dir)
+    const shown = relative(root, path).split(sep).join('/')
+    const found = locales.join(', ')
 
-    const strays = readdirSync(dir, { withFileTypes: true })
+    const issues = visibleEntries(path)
         .filter((entry) => {
-            const localeDirectory = entry.isDirectory() && isLocale(entry.name)
-            return !isHidden(entry.name) && !localeDirectory
+            return !entry.isDirectory() || !isLocale(entry.name)
         })
         .map((entry) => {
-            return entry.name
+            return `${shown}/${entry.name} is not a locale, but ${found} are`
         })
         .toSorted()
-
-    for (const stray of strays) {
-        issues.push(`${names.dir}/${stray} is not a locale, but ${locales.join(', ')} are`)
-    }
-
-    const codes = locales.map((locale) => {
-        return locale.toLowerCase()
-    })
-    if (!codes.includes(lang.toLowerCase())) {
-        issues.push(`lang is "${lang}", which has no directory; found ${locales.join(', ')}`)
+    if (!locales.includes(lang.toLowerCase())) {
+        issues.push(`lang is "${lang}", which has no directory; found ${found}`)
     }
 
     if (issues.length > 0) {
-        const list = issues
-            .map((issue) => {
-                return `  ${issue}`
-            })
-            .join('\n')
-        throw new Error(`jaamd: mixed ${names.content} tree\n${list}\n${names.remedy}`)
+        throw new Error(`jaamd: mixed ${content} tree\n  ${issues.join('\n  ')}\n${remedy}`)
     }
 }
 
-/** The locale codes of the tree under `dir`, lower case and sorted: `pinned`
- *  when set, else detected, none when false. Once localised, the tree is
- *  checked, and its errors named by `names`. */
-export function resolveLocaleTree(
-    dir: string,
-    pinned: string[] | false | undefined,
-    lang: string,
-    names: LocaleTreeNames,
-): string[] {
-    if (pinned === false) {
+/** The locale codes of a tree, lower case and sorted: those pinned, else the
+ *  ones detected. None for a tree in one language. */
+export function resolveLocaleTree(tree: LocaleTree): string[] {
+    const { root, dir, pinned, lang } = tree
+    const path = resolve(root, dir)
+    if (pinned === false || !existsSync(path)) {
         return []
     }
 
-    const locales = pinned ?? detectLocales(dir, lang)
-    // A pinned list skips detection, and with it the missing-directory guard;
-    // the integration warns about that case with better words than readdir does.
-    if (locales.length === 0 || !existsSync(dir)) {
+    const directories = localeDirectories(path)
+    if (!pinned && !isLocalised(directories, lang)) {
         return []
     }
 
-    validateLocaleTree(dir, locales, lang, names)
-    return locales
-        .map((locale) => {
-            return locale.toLowerCase()
+    const wanted = pinned?.map((code) => {
+        return code.toLowerCase()
+    })
+    const locales = directories
+        .filter(({ name, code }) => {
+            const isListed = wanted?.includes(code) ?? true
+            // An empty directory would reach the switcher and answer 404.
+            return isListed && hasMarkdown(join(path, name))
+        })
+        .map(({ code }) => {
+            return code
         })
         .toSorted()
+    if (locales.length > 0) {
+        validateLocaleTree(tree, locales)
+    }
+    return locales
 }

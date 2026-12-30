@@ -1,46 +1,37 @@
 import type { SiteResolvedConfig } from '../config.ts'
-import { FORGES, forgeForUrl } from '../content/forges.ts'
+import { FORGES, forgeOf } from '../content/forges.ts'
 
 export interface SocialLink {
     href: string
     label: string
-    /** Bundled forge icon. */
-    path?: string | undefined
-    /** User-supplied markup, which wins over the bundled icon. */
+    /** The path of a forge's icon. */
+    icon?: string | undefined
+    /** The markup the project gives, in place of the icon. */
     svg?: string | undefined
 }
 
-/** The configured links, plus the inferred repository unless already listed. */
-export function buildSocialLinks(config: SiteResolvedConfig): SocialLink[] {
-    const links: SocialLink[] = []
-
-    for (const [key, value] of Object.entries(config.social)) {
-        const entry = typeof value === 'string' ? { href: value } : value
+/** The links the project lists, each with the name and the icon of its forge when its key is one. */
+function listedLinks(social: SiteResolvedConfig['social']): SocialLink[] {
+    return Object.entries(social).map(([key, link]) => {
+        const { href, label, svg } = typeof link === 'string' ? { href: link } : link
         const forge = FORGES[key]
-        links.push({
-            href: entry.href,
-            label: ('label' in entry ? entry.label : undefined) ?? forge?.label ?? key,
-            path: forge?.path,
-            svg: 'svg' in entry ? entry.svg : undefined,
-        })
-    }
+        return { href, label: label ?? forge?.label ?? key, icon: forge?.icon, svg }
+    })
+}
 
-    const namesForge = Object.keys(config.social).some((key) => {
+/** The project's links, then its repository, unless they lead to it or to a forge already. */
+export function buildSocialLinks({ social, repoUrl }: SiteResolvedConfig): SocialLink[] {
+    const links = listedLinks(social)
+    const namesForge = Object.keys(social).some((key) => {
         return key in FORGES
     })
-    const linksRepository = links.some((link) => {
-        return link.href === config.repoUrl
+    const linksRepository = links.some(({ href }) => {
+        return href === repoUrl
     })
-
-    if (config.repoUrl && !namesForge && !linksRepository) {
-        const name = forgeForUrl(config.repoUrl)
-        const forge = name ? FORGES[name] : undefined
-        links.push({
-            href: config.repoUrl,
-            label: forge?.label ?? 'Repository',
-            path: forge?.path,
-        })
+    if (repoUrl === null || namesForge || linksRepository) {
+        return links
     }
 
-    return links
+    const forge = forgeOf(repoUrl)
+    return [...links, { href: repoUrl, label: forge?.label ?? 'Repository', icon: forge?.icon }]
 }

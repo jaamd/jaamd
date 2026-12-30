@@ -1,3 +1,4 @@
+import type { PartConfig } from './part-config.ts'
 import { localisedPath } from './locales.ts'
 
 /** Empty at the site root, otherwise one leading slash and no trailing slash. */
@@ -19,33 +20,42 @@ export function withDeploymentBase(href: string, deploymentBase: string): string
     return href === '/' ? `${prefix}/` : `${prefix}${href}`
 }
 
-/** How the urls below a mount (the docs', the blog's) are written. */
-export interface MountUrlOptions {
+/** How the urls of the docs, or of the blog, are written in one language. */
+export interface PartUrls extends Pick<PartConfig, 'base' | 'defaultLocale' | 'trailingSlash'> {
     /** Astro's deployment base. */
-    deploymentBase?: string | undefined
-    /** Language of the page, when the site is localised. */
-    locale?: string | undefined
-    /** The one language that owns the unprefixed urls. */
-    defaultLocale?: string | undefined
-    /** Page urls end with a slash, as Astro builds them. */
-    trailingSlash?: boolean | undefined
+    deploymentBase: string
+    locale: string
 }
 
-/** Public href for a page below `mount`, a routeBase. An empty slug is the mount itself. */
-export function mountPageHref(mount: string, slug: string, urls: MountUrlOptions): string {
-    const base = normaliseBasePath(mount)
+/** The urls of a part in `locale`, the default language when unset. */
+export function partUrls(
+    { base, defaultLocale, trailingSlash }: Pick<PartConfig, 'base' | 'defaultLocale' | 'trailingSlash'>,
+    deploymentBase: string,
+    locale: string = defaultLocale,
+): PartUrls {
+    return { base, defaultLocale, trailingSlash, deploymentBase, locale }
+}
+
+/** The href of a page: its slug, or empty for the opening page. */
+export function pageHref(slug: string, urls: PartUrls): string {
     const path = localisedPath(slug, urls.locale, urls.defaultLocale)
+    const address = path ? `${urls.base}/${path}` : urls.base
     const slash = urls.trailingSlash ? '/' : ''
 
-    // An empty path is the mount itself, or the site root.
-    const href = path ? `${base}/${path}${slash}` : base ? `${base}${slash}` : '/'
-    return withDeploymentBase(href, urls.deploymentBase ?? '')
+    // The site's root is a slash, whatever Astro's pages end with.
+    const href = address ? `${address}${slash}` : '/'
+    return withDeploymentBase(href, urls.deploymentBase)
 }
 
-/** Public href for a file below `mount`, a routeBase, such as `rss.xml`. */
-export function mountFileHref(mount: string, file: string, urls: MountUrlOptions): string {
+/** The href of a file, such as `rss.xml`. */
+export function fileHref(file: string, urls: PartUrls): string {
     const path = localisedPath(file, urls.locale, urls.defaultLocale)
-    return withDeploymentBase(`${normaliseBasePath(mount)}/${path}`, urls.deploymentBase ?? '')
+    return withDeploymentBase(`${urls.base}/${path}`, urls.deploymentBase)
+}
+
+/** Where a file is edited: `:path` in `base` stands for it, or it follows after a slash. */
+export function editUrl(base: string, filePath: string): string {
+    return base.includes(':path') ? base.replace(':path', filePath) : base.replace(/\/?$/, '/') + filePath
 }
 
 /** Whether Astro builds page urls with a trailing slash: always with

@@ -16,7 +16,7 @@ for (const name of ['document', 'navigator', 'customElements', 'HTMLElement', 'K
 const { defineSiteSearch } = await import('../../src/shell/components/search-palette.ts')
 defineSiteSearch()
 
-/** The results followed, as Astro's router sees them: clicks that reach the document. */
+/** The results followed: the clicks that reach the document. */
 const opened: (string | null)[] = []
 document.addEventListener('click', (event) => {
     const link = (event.target as unknown as HTMLElement).closest('a')

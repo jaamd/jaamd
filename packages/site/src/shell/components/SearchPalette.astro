@@ -1,19 +1,17 @@
 ---
-import { DEFAULT_LOCALE, ui } from '../../content/runtime.ts'
+import { ui } from '../../content/runtime.ts'
+import Icon from './Icon.astro'
 
 interface Props {
-    /** The search index, of the reader's locale. */
+    /** `search-index.json` in the reader's language. */
     indexUrl: string
-    /** The full field on wide screens. Otherwise the palette keeps its icon
-     *  trigger and its shortcut. */
+    /** The full field on wide screens, not just its icon. */
     prominent?: boolean | undefined
-    locale?: string | undefined
+    locale: string
 }
 
-const { indexUrl, prominent = false, locale = DEFAULT_LOCALE } = Astro.props
+const { indexUrl, prominent = false, locale } = Astro.props
 const t = ui(locale)
-
-const MAGNIFIER = 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'
 ---
 
 <site-search
@@ -23,9 +21,7 @@ const MAGNIFIER = 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'
     data-empty={t('search.empty')}
 >
     <button data-trigger hidden={!prominent} class="site-search-trigger" aria-label={t('search.label')}>
-        <svg class="site-search-trigger-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={MAGNIFIER}></path>
-        </svg>
+        <Icon name="search" class="site-search-trigger-icon" />
         <span class="site-search-trigger-label">{t('search.trigger')}</span>
         <kbd data-shortcut class="site-search-shortcut">
             Ctrl K
@@ -37,18 +33,14 @@ const MAGNIFIER = 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'
         class:list={['site-icon-button', prominent && 'site-search-trigger-compact']}
         aria-label={t('search.label')}
     >
-        <svg class="site-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={MAGNIFIER}></path>
-        </svg>
+        <Icon name="search" class="site-icon" />
     </button>
 
     {/* Opened with showModal(): the browser keeps focus inside, closes it with
          Escape and gives focus back. */}
     <dialog class="site-search-dialog" aria-label={t('search.label')}>
         <div class="site-search-bar">
-            <svg class="site-search-bar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={MAGNIFIER}></path>
-            </svg>
+            <Icon name="search" class="site-search-bar-icon" />
             <input
                 data-input
                 type="text"

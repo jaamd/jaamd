@@ -3,9 +3,6 @@ import { defineConfig, fontProviders } from 'astro/config'
 
 export default defineConfig({
     site: 'https://docs.example.com',
-    redirects: {
-        '/docs/retired': '/docs/markdown',
-    },
     fonts: [
         {
             provider: fontProviders.local(),
@@ -25,7 +22,6 @@ export default defineConfig({
     integrations: [
         site({
             title: 'Fixture',
-            lang: 'en',
             description: 'Build fixture for the docs of @jaamd/site.',
             docs: { routeBase: '/docs' },
         }),

@@ -1,5 +1,5 @@
 ---
-import Chevron from './Chevron.astro'
+import Icon from './Icon.astro'
 
 interface PageLink {
     href: string
@@ -20,14 +20,14 @@ const { label, previous, next } = Astro.props
     <nav class="site-page-nav" aria-label={label}>
         {previous && (
             <a href={previous.href} rel="prev" class="site-page-nav-link">
-                <Chevron direction="back" class="site-page-nav-icon" />
+                <Icon name="chevronLeft" class="site-page-nav-icon" />
                 <span class="site-page-nav-title">{previous.title}</span>
             </a>
         )}
         {next && (
             <a href={next.href} rel="next" class="site-page-nav-link">
                 <span class="site-page-nav-title">{next.title}</span>
-                <Chevron direction="forward" class="site-page-nav-icon" />
+                <Icon name="chevronRight" class="site-page-nav-icon" />
             </a>
         )}
     </nav>

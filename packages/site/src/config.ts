@@ -1,6 +1,6 @@
 import type { Locale } from './content/locales.ts'
 import type { SiteFeed } from './content/meta.ts'
-import type { ProjectFacts, ProjectPaths } from './content/paths.ts'
+import type { Project } from './content/project.ts'
 import type { SiteStylesheets } from './virtual.ts'
 import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -8,14 +8,12 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { z } from 'astro/zod'
 import { assertDefaultAuthor, authorShape } from './content/authors.ts'
-import { blogConfigSchema, resolveBlogConfig, type BlogResolvedConfig } from './content/blog/config.ts'
-import { blogFeeds } from './content/blog/urls.ts'
+import { blogConfigSchema, blogFeeds, resolveBlogConfig, type BlogResolvedConfig } from './content/blog/config.ts'
 import { docsConfigSchema, resolveDocsConfig, type DocsResolvedConfig } from './content/docs/config.ts'
 import { inferDescription } from './content/infer.ts'
-import { defaultLocaleOf, isLocale } from './content/locales.ts'
-import { linkHref, publicUrl } from './content/schema.ts'
+import { isLocale, localeCode } from './content/locales.ts'
+import { invalidKey, linkHref, publicUrl } from './content/schema.ts'
 import { UI_KEYS } from './content/ui.ts'
-import { parseOptions } from './options.ts'
 import { PRESET_NAMES, isPreset, presetOf } from './shell/themes.ts'
 
 /** A BCP 47 tag `Intl` accepts: "en_US" is not one, and would throw when a date is formatted. */
@@ -29,7 +27,7 @@ function isLanguageTag(tag: string): boolean {
 }
 
 /** The options of `site()`: the site around the pages, then what it publishes. */
-const siteConfigSchema = z.object({
+const siteConfigSchema = z.strictObject({
     title: z.string(),
     description: z.string().optional(),
     lang: z
@@ -57,12 +55,7 @@ const siteConfigSchema = z.object({
     /** The people who write the site, by the key a page names them with. */
     authors: z.record(z.string(), authorShape).default({}),
     footer: z
-        .union([z.string(), z.literal(false)], {
-            error:
-                'footer is one line of text, or false to remove it. ' +
-                'Write a message and a copyright as a single string, ' +
-                'e.g. "MIT Licensed · © 2026 Me · :credit".',
-        })
+        .union([z.string(), z.literal(false)], { error: 'footer is one line of text, or false to remove it' })
         .optional(),
 
     head: z
@@ -96,8 +89,9 @@ const siteConfigSchema = z.object({
     /** Per-locale overrides for the bundled interface strings. */
     ui: z
         .record(
-            z.string().refine(isLocale, { message: 'not a locale code' }),
+            z.string().refine(isLocale),
             z.partialRecord(z.enum(UI_KEYS), z.string()),
+            invalidKey('not a locale code'),
         )
         .default({}),
 
@@ -114,7 +108,12 @@ export type SiteUserConfig = z.input<typeof siteConfigSchema>
 
 /** The options, checked: an unknown or invalid one stops the config from loading. */
 export function parseConfig(options: SiteUserConfig): SiteConfig {
-    const config = parseOptions(siteConfigSchema, options, { docs: docsConfigSchema, blog: blogConfigSchema })
+    const parsed = siteConfigSchema.safeParse(options)
+    if (!parsed.success) {
+        throw new Error(`jaamd: invalid configuration\n${z.prettifyError(parsed.error)}`)
+    }
+
+    const config = parsed.data
     if (!config.docs && !config.blog) {
         throw new Error('jaamd: site() publishes nothing yet. Add docs: {}, blog: {}, or both.')
     }
@@ -184,26 +183,21 @@ function siteLocales(docs: DocsResolvedConfig | null, blog: BlogResolvedConfig |
 
 /** The config with what the project tells: repository, languages and public
  *  assets. `fonts` are the project's, by CSS variable. */
-export function resolveConfig(
-    config: SiteConfig,
-    paths: ProjectPaths,
-    project: ProjectFacts,
-    fonts: string[] = [],
-): SiteResolvedConfig {
+export function resolveConfig(config: SiteConfig, project: Project, fonts: string[] = []): SiteResolvedConfig {
     const docs = config.docs ? resolveDocsConfig(config.docs, config.lang, project) : null
     const blog = config.blog ? resolveBlogConfig(config.blog, config.lang, project) : null
     const locales = siteLocales(docs, blog)
 
     return {
         ...config,
-        description: config.description ?? inferDescription(paths.root) ?? undefined,
+        description: config.description ?? inferDescription(project.root) ?? undefined,
         repoUrl: project.repo?.url ?? null,
-        favicon: findPublicAsset(paths.publicDir, FAVICONS),
-        ogImage: config.ogImage ?? findPublicAsset(paths.publicDir, OG_IMAGES) ?? false,
+        favicon: findPublicAsset(project.publicDir, FAVICONS),
+        ogImage: config.ogImage ?? findPublicAsset(project.publicDir, OG_IMAGES) ?? false,
         locales,
-        defaultLocale: defaultLocaleOf(locales, config.lang),
+        defaultLocale: localeCode(locales, config.lang),
         fonts,
-        feeds: blog?.feed ? blogFeeds(blog, config.title) : [],
+        feeds: blog ? blogFeeds(blog, config.title) : [],
         credits: [...(docs ? [DOCS_CREDIT] : []), ...(blog ? [BLOG_CREDIT] : [])],
         docs,
         blog,
@@ -217,17 +211,17 @@ const styleInPackage = (name: string) => {
 }
 
 /** The project's own stylesheet: `jaamd.css` in its source directory. */
-function projectStylesheet(paths: ProjectPaths): string | null {
-    const stylesheet = join(paths.srcDir, 'jaamd.css')
+function projectStylesheet({ srcDir }: Project): string | null {
+    const stylesheet = join(srcDir, 'jaamd.css')
     return existsSync(stylesheet) ? stylesheet : null
 }
 
 /** Absolute paths, kept off the resolved config, which gets serialised. */
-export function resolveStylesheets(config: SiteConfig, paths: ProjectPaths): SiteStylesheets {
+export function resolveStylesheets(config: SiteConfig, project: Project): SiteStylesheets {
     const slug = typeof config.theme === 'string' ? presetOf(config.theme).theme : null
 
     return {
-        user: projectStylesheet(paths),
+        user: projectStylesheet(project),
         // Resolved through JAAMD's export map rather than by path.
         theme: slug ? requireFrom.resolve(`@jaamd/astro/themes/${slug}.css`) : null,
         code: typeof shikiTheme(config) === 'object' ? requireFrom.resolve('@jaamd/astro/shiki-dual.css') : null,
@@ -238,15 +232,12 @@ export function resolveStylesheets(config: SiteConfig, paths: ProjectPaths): Sit
 
 /** The `ogImageRenderer` module, absolute; null when the site draws no cards.
  *  One that names no file stops the build, saying what to create. */
-export function resolveOgImageRenderer(
-    config: Pick<SiteConfig, 'ogImageRenderer'>,
-    paths: ProjectPaths,
-): string | null {
+export function resolveOgImageRenderer(config: SiteConfig, { root }: Project): string | null {
     if (!config.ogImageRenderer) {
         return null
     }
 
-    const file = resolve(paths.root, config.ogImageRenderer)
+    const file = resolve(root, config.ogImageRenderer)
     if (!existsSync(file)) {
         throw new Error(
             `jaamd: ogImageRenderer is "${config.ogImageRenderer}", which does not exist\n` +

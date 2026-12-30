@@ -1,7 +1,18 @@
+import type { PartConfig } from './part-config.ts'
 import { ucfirst } from './helpers.ts'
-import { LOCALE_RE } from './locale-codes.mjs'
 
-export { isLocale } from './locale-codes.mjs'
+/** language[-Script][-REGION], in lower case. */
+const LOCALE_RE = /^([a-z]{2})(?:-([a-z]{4}))?(?:-([a-z]{2}))?$/
+
+/** The languages the platform can name. */
+const LANGUAGES = new Intl.DisplayNames(['en'], { type: 'language', fallback: 'none' })
+
+/** Whether `segment` names a language, as a localised tree's directories do:
+ *  `it`, `pt-BR`, `zh-Hans`. A three-letter directory such as `api` never does. */
+export function isLocale(segment: string): boolean {
+    const language = LOCALE_RE.exec(segment.toLowerCase())?.[1]
+    return language !== undefined && LANGUAGES.of(language) !== undefined
+}
 
 /** Region for a language that does not name one. Listed, never derived. */
 const LANGUAGE_REGION: Record<string, string> = {
@@ -144,13 +155,10 @@ export function localeTag(code: string): string {
     return [language, script && ucfirst(script), region && region.toUpperCase()].filter(Boolean).join('-')
 }
 
+/** The name of a language in that language. */
 function localeName(tag: string): string {
-    try {
-        const names = new Intl.DisplayNames([tag], { type: 'language' })
-        return ucfirst(names.of(tag) ?? tag)
-    } catch {
-        return tag
-    }
+    const names = new Intl.DisplayNames([tag], { type: 'language' })
+    return ucfirst(names.of(tag) ?? tag)
 }
 
 /** Regional indicators, A at U+1F1E6. */
@@ -184,75 +192,60 @@ export function describeLocale(code: string): Locale {
     return { code, tag, name: localeName(tag), flag: localeFlag(code) }
 }
 
-/** Empty for the locale that owns the unprefixed urls. */
-export function localeSegment(locale?: string, defaultLocale?: string): string {
-    return !locale || locale === defaultLocale ? '' : locale
+/** `path` below the docs' or the blog's address in `locale`: after its code,
+ *  which the default language goes without. */
+export function localisedPath(path: string, locale: string, defaultLocale: string): string {
+    const prefix = locale === defaultLocale ? '' : locale
+    return [prefix, path].filter(Boolean).join('/')
 }
 
-/** `path` below a mount in `locale`: its prefix, then `path`. The default
- *  locale has none. */
-export function localisedPath(path: string, locale: string | undefined, defaultLocale: string | undefined): string {
-    return [localeSegment(locale, defaultLocale), path].filter(Boolean).join('/')
+/** The languages of the docs, or of the blog. */
+type PartLocales = Pick<PartConfig, 'locales' | 'defaultLocale'>
+
+/** The codes of the languages the docs, or the blog, are built in: the default
+ *  one alone when there are no others. */
+export function builtLocales({ locales, defaultLocale }: PartLocales): string[] {
+    if (locales.length === 0) {
+        return [defaultLocale]
+    }
+    return locales.map((locale) => {
+        return locale.code
+    })
 }
 
-/** A path split at its locale directory, when its first segment is one of
- *  `locales`: `it/hello.md` gives `it` and `hello.md`. */
-export function splitLocale(path: string, locales: string[]): { locale: string | undefined; path: string } {
-    const slash = path.indexOf('/')
-    if (slash === -1) {
-        return { locale: undefined, path }
+/** The language of a file and its path below the language's directory:
+ *  `it/hello.md` is `hello.md` in `it`. Null in a directory left out of a pinned
+ *  `locales`, such as a translation under way, which stays unpublished. */
+export function splitLocale(
+    path: string,
+    { locales, defaultLocale }: PartLocales,
+): { locale: string; path: string } | null {
+    if (locales.length === 0) {
+        return { locale: defaultLocale, path }
     }
 
+    const [directory = '', ...rest] = path.split('/')
     // On disk as written, `pt-BR`; a code in lower case, as `locales` hold them.
-    const first = path.slice(0, slash).toLowerCase()
-    if (!locales.includes(first)) {
-        return { locale: undefined, path }
-    }
-
-    return { locale: first, path: path.slice(slash + 1) }
+    const code = directory.toLowerCase()
+    const isPublished = locales.some((locale) => {
+        return locale.code === code
+    })
+    return isPublished ? { locale: code, path: rest.join('/') } : null
 }
 
-/** The locale that owns the unprefixed urls: `lang` as a code, lower case,
- *  once there are locales; as written otherwise. */
-export function defaultLocaleOf(locales: readonly (string | Locale)[], lang: string): string {
+/** The code `lang` goes by among `locales`, in lower case; as written when there are none. */
+export function localeCode(locales: readonly (string | Locale)[], lang: string): string {
     return locales.length > 0 ? lang.toLowerCase() : lang
-}
-
-/** The segment a generated slug carries, with its separator. */
-export function localePrefix(locale?: string, defaultLocale?: string): string {
-    const segment = localeSegment(locale, defaultLocale)
-    return segment ? `${segment}/` : ''
-}
-
-/** What to iterate when building: every locale, or one unlocalised pass. */
-export function routedLocales(locales: Locale[]): (string | undefined)[] {
-    return locales.length > 0
-        ? locales.map((l) => {
-              return l.code
-          })
-        : [undefined]
-}
-
-/** The locale codes whose urls carry a prefix. */
-export function prefixedLocales(locales: Locale[], defaultLocale: string): string[] {
-    return locales
-        .map((locale) => {
-            return locale.code
-        })
-        .filter((code) => {
-            return localeSegment(code, defaultLocale) !== ''
-        })
 }
 
 /** One `<link rel="alternate" hreflang>` of a page. */
 export interface HreflangLink {
-    code: string
     tag: string
     href: string
 }
 
-/** What a page's `<head>` says of its languages, as `MetaProps` takes it. */
-export interface HreflangLinks {
+/** What a page's `<head>` says of its languages, as `PageMeta` takes it. */
+interface HreflangLinks {
     alternates: HreflangLink[]
     xDefault: string | undefined
 }
@@ -266,12 +259,8 @@ export function hreflangLinks(alternates: LocaleAlternate[], defaultLocale: stri
         .filter((alternate) => {
             return alternate.translated
         })
-        .map((alternate) => {
-            return {
-                code: alternate.locale.code,
-                tag: alternate.locale.tag,
-                href: alternate.href,
-            }
+        .map(({ locale, href }) => {
+            return { tag: locale.tag, href }
         })
 
     const xDefault = alternates.find((alternate) => {
