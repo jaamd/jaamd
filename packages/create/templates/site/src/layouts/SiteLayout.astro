@@ -21,7 +21,7 @@ const title = [pageTitle, "__SITE_TITLE__"].filter(Boolean).join(" | ");
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <title>{title}</title>
-    <Meta head={{ title, description }} />
+    <Meta {title} {description} />
     <link rel="icon" href={withBase("/favicon.svg")} />
   </head>
   <body>

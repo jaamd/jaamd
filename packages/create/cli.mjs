@@ -1,267 +1,31 @@
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, globSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
-import { styleText } from 'node:util'
+import { isDeepStrictEqual, styleText } from 'node:util'
 import * as p from '@clack/prompts'
 import {
     completeManifest,
     devCommand,
-    fail,
     formatManifest,
-    helpOf,
+    HELP,
     localDay,
-    missingAnswers,
-    normaliseDir,
     packageManager,
     parseArgs,
+    placeOf,
     quoteArg,
     titleFrom,
 } from './lib.mjs'
-import { TEMPLATES, contentDirsOf } from './templates.mjs'
+import { TEMPLATES } from './templates.mjs'
 
 // Every package is released at one version: this one's is the site's.
-const PACKAGE_RANGE = `^${JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version}`
-const ASTRO = '^7.4.2'
+const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
+const DEPENDENCIES = { astro: '^7.4.2', '@jaamd/site': `^${version}` }
 const SETUP_URL = 'https://docs.jaamd.org/site/getting-started/installation#manual-installation'
-// As the templates name them.
-const ASTRO_CONFIG = 'astro.config.mjs'
+
+/** What the templates write and never merge: a project that has any of these is set up by hand. */
+const CONFIGURATIONS = ['astro.config.{ts,mts,mjs,js}', 'src/content.config.{ts,mts,mjs,js}']
 const CONTENT_CONFIG = 'src/content.config.ts'
-// The names Astro itself looks for.
-const ASTRO_CONFIG_NAMES = ['astro.config.ts', 'astro.config.mts', 'astro.config.mjs', 'astro.config.js']
-const CONTENT_CONFIG_NAMES = [
-    'src/content.config.ts',
-    'src/content.config.mts',
-    'src/content.config.mjs',
-    'src/content.config.js',
-]
-const INDEX_PAGE_NAMES = ['index.astro', 'index.md', 'index.mdx', 'index.html', 'index.js', 'index.ts']
-const FAVICON_NAMES = ['favicon.svg', 'favicon.ico', 'favicon.png']
-
-function markdownUnder(dir) {
-    if (!existsSync(dir)) {
-        return 0
-    }
-
-    const markdown = readdirSync(dir, { recursive: true, withFileTypes: true }).filter((entry) => {
-        return entry.isFile() && entry.name.endsWith('.md')
-    })
-    return markdown.length
-}
-
-/** The project's page at `/`, as `src/pages/index.astro`; null when it has none. */
-function rootPageOf(target) {
-    const name = INDEX_PAGE_NAMES.find((candidate) => {
-        return existsSync(join(target, 'src', 'pages', candidate))
-    })
-    return name ? `src/pages/${name}` : null
-}
-
-/** Never overwrites: an existing file is the user's, not ours. `wx` also
- *  refuses a symlink, even one that points nowhere yet. */
-function write(target, relative, contents, written, skipped) {
-    const file = join(target, relative)
-    mkdirSync(dirname(file), { recursive: true })
-
-    try {
-        writeFileSync(file, contents, { flag: 'wx' })
-    } catch (error) {
-        if (error.code !== 'EEXIST') {
-            throw error
-        }
-        skipped.push(relative)
-        return
-    }
-    written.push(relative)
-}
-
-// Resolved against this file: `npm create` runs the bin from a cache.
-const layerRoot = (layer) => {
-    return join(import.meta.dirname, 'templates', layer)
-}
-
-// npm strips `.gitignore` from published tarballs, so it ships renamed.
-const TEMPLATE_RENAMES = {
-    _gitignore: '.gitignore',
-}
-
-function templateFiles(root, prefix = '') {
-    const entries = readdirSync(join(root, prefix), { withFileTypes: true }).toSorted((a, b) => {
-        return a.name.localeCompare(b.name)
-    })
-    return entries.flatMap((entry) => {
-        const relative = prefix ? `${prefix}/${entry.name}` : entry.name
-        return entry.isDirectory() ? templateFiles(root, relative) : [relative]
-    })
-}
-
-/** Fills the placeholders. The title replaces the whole literal, so it keeps its JSON escaping. */
-const fillTemplate = (source, { title, today }) => {
-    return source.replaceAll('"__SITE_TITLE__"', JSON.stringify(title)).replaceAll('__TODAY__', today)
-}
-
-const manifestPath = (target) => {
-    return join(target, 'package.json')
-}
-
-function readManifest(target) {
-    const file = manifestPath(target)
-    if (!existsSync(file)) {
-        return { manifest: null, issue: null }
-    }
-
-    const source = readFileSync(file, 'utf8').replace(/^\uFEFF/, '')
-    let manifest
-    try {
-        manifest = JSON.parse(source)
-    } catch {
-        return {
-            manifest: null,
-            issue: 'package.json is not valid JSON',
-        }
-    }
-
-    if (!isRecord(manifest)) {
-        return {
-            manifest: null,
-            issue: 'package.json must contain a JSON object',
-        }
-    }
-
-    for (const key of ['scripts', 'dependencies', 'devDependencies']) {
-        if (key in manifest && !isRecord(manifest[key])) {
-            return {
-                manifest: null,
-                issue: `package.json field ${key} must contain an object`,
-            }
-        }
-    }
-
-    return { manifest, source, issue: null }
-}
-
-const isRecord = (value) => {
-    return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-const normaliseSource = (source) => {
-    return source.replace(/\r\n/g, '\n').trim()
-}
-
-function existingFiles(target, names) {
-    return names.filter((name) => {
-        return existsSync(join(target, name))
-    })
-}
-
-/** The configuration `file` as the template ships it. */
-function templateConfig(template, file) {
-    const layer = TEMPLATES[template].layers.findLast((name) => {
-        return existsSync(join(layerRoot(name), file))
-    })
-    return readFileSync(join(layerRoot(layer), file), 'utf8')
-}
-
-/** A configuration without the site's title, the one thing the scaffolder fills in. */
-function untitled(source) {
-    return normaliseSource(source).replace(/title: "(?:[^"\\]|\\.)*"/, 'title: ""')
-}
-
-/** Whether two configurations are the same but for the site's title. */
-function isSameConfig(a, b) {
-    return untitled(a) === untitled(b)
-}
-
-/** The project's configuration among `names`: null when it has none, an issue
- *  unless it is as the template's `file` writes it. */
-function inspectConfig(target, { names, template, file, label }, issues) {
-    const files = existingFiles(target, names)
-    if (files.length > 1) {
-        issues.push(`multiple ${label} files found: ${files.join(', ')}`)
-        return null
-    }
-
-    const own = files[0] ?? null
-    if (own === null) {
-        return null
-    }
-
-    const source = readFileSync(join(target, own), 'utf8')
-    if (isSameConfig(source, templateConfig(template, file))) {
-        return own
-    }
-
-    const other = Object.keys(TEMPLATES).find((name) => {
-        return isSameConfig(source, templateConfig(name, file))
-    })
-    issues.push(other ? `${own} sets up the ${other} template, not ${template}` : `${own} contains a custom ${label}`)
-    return own
-}
-
-function failSetup(issues, template) {
-    const list = issues
-        .map((item) => {
-            return `  - ${item}`
-        })
-        .join('\n')
-
-    fail(
-        `cannot safely update this project:\n${list}\n` +
-            `No files were changed. Add ${TEMPLATES[template].adds} by hand: ${SETUP_URL}`,
-    )
-}
-
-/** Inspect everything before writing: a failed --here setup is a no-op. */
-function inspectExistingProject(target, template) {
-    const issues = []
-    const { manifest, source, issue: manifestIssue } = readManifest(target)
-    if (manifestIssue) {
-        issues.push(manifestIssue)
-    }
-
-    const astroConfig = inspectConfig(
-        target,
-        { names: ASTRO_CONFIG_NAMES, template, file: ASTRO_CONFIG, label: 'Astro configuration' },
-        issues,
-    )
-    const contentConfig = inspectConfig(
-        target,
-        { names: CONTENT_CONFIG_NAMES, template, file: CONTENT_CONFIG, label: 'content configuration' },
-        issues,
-    )
-    const { rootConflict } = TEMPLATES[template]
-    const rootPage = rootPageOf(target)
-    if (rootConflict && rootPage) {
-        issues.push(`${rootPage} takes /, and the ${template} template ${rootConflict}`)
-    }
-
-    if (issues.length > 0) {
-        failSetup(issues, template)
-    }
-
-    return { manifest, manifestSource: source ?? null, astroConfig, contentConfig }
-}
-
-/** Writes package.json only when it gains something: "created", "updated" or null. */
-function writeManifest(target, existing, source, name) {
-    const manifest = completeManifest(existing, {
-        name,
-        dependencies: { astro: ASTRO, '@jaamd/site': PACKAGE_RANGE },
-    })
-    if (existing && JSON.stringify(manifest) === JSON.stringify(existing)) {
-        return null
-    }
-
-    writeFileSync(manifestPath(target), formatManifest(manifest, source))
-    return existing ? 'updated' : 'created'
-}
-
-function answer(value) {
-    if (p.isCancel(value)) {
-        p.cancel('Setup cancelled.')
-        return null
-    }
-    return value
-}
+const HOME_PAGE = 'src/pages/index.{astro,md,mdx,html,js,ts}'
 
 const IGNORED_WHEN_EMPTY = ['.git', '.gitignore', '.DS_Store', 'Thumbs.db']
 
@@ -274,318 +38,255 @@ function isEmptyDirectory(target) {
         return false
     }
 
-    const entries = readdirSync(target).filter((entry) => {
-        return !IGNORED_WHEN_EMPTY.includes(entry)
+    return readdirSync(target).every((entry) => {
+        return IGNORED_WHEN_EMPTY.includes(entry)
     })
-    return entries.length === 0
 }
 
-function assertTargetAvailable(args, target) {
-    if (args.here || isEmptyDirectory(target)) {
-        return
-    }
-    fail(`${args.dir} exists and is not empty. Use --here to add ${TEMPLATES[args.template].adds} to it.`)
-}
+// ── Prompts ──────────────────────────────────────────────────────────────────
 
-/** Asks for a directory. The current one, when it is not empty, is used only once confirmed. */
-async function askDirectory(args) {
-    const fallback = TEMPLATES[args.template].dir
-    const dir = answer(
-        await p.text({
-            message: 'Where should we create the project?',
-            placeholder: fallback,
-            defaultValue: fallback,
-            validate(value) {
-                const { dir, here } = normaliseDir({ dir: value || fallback, here: false })
-                if (!here && !isEmptyDirectory(resolve(dir))) {
-                    return `${dir} is not empty: pick another directory, or run this inside it with --here.`
-                }
-                return undefined
-            },
-        }),
-    )
-    if (dir === null) {
-        return false
-    }
-
-    args.dir = dir
-    normaliseDir(args)
-    if (!args.here || isEmptyDirectory(resolve('.'))) {
-        return true
-    }
-
-    const confirmed = answer(
-        await p.confirm({
-            message: `The current directory is not empty. Add ${TEMPLATES[args.template].adds} to it?`,
-            initialValue: false,
-        }),
-    )
-    if (confirmed === false) {
+/** The answer to a prompt. Cancelling one leaves, with nothing written. */
+function answered(value) {
+    if (p.isCancel(value)) {
         p.cancel('Setup cancelled.')
+        process.exit(1)
     }
-    return confirmed === true
+    return value
+}
+
+/** What is typed, or `fallback` when that is nothing but spaces. */
+async function askText({ message, fallback, validate }) {
+    const typed = answered(await p.text({ message, placeholder: fallback, defaultValue: fallback, validate }))
+    return typed.trim() || fallback
 }
 
 async function askTemplate() {
-    const options = Object.keys(TEMPLATES).map((name) => {
-        return {
-            value: name,
-            label: TEMPLATES[name].label,
-            hint: TEMPLATES[name].hint,
-        }
+    const options = Object.entries(TEMPLATES).map(([value, { label, hint }]) => {
+        return { value, label, hint }
     })
-    return answer(
-        await p.select({
-            message: 'What are you building?',
-            options,
-        }),
-    )
+    return answered(await p.select({ message: 'What are you building?', options }))
 }
 
-async function collectAnswers(args) {
-    const interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY)
-    if (!interactive) {
-        const missing = missingAnswers(args)
-        if (missing.length > 0) {
-            fail(`missing answers in non-interactive mode: ${missing.join(', ')}.`)
-        }
+async function askDirectory(template) {
+    const fallback = TEMPLATES[template].dir
+
+    const typed = await askText({
+        message: 'Where should we create the project?',
+        fallback,
+        validate(value) {
+            const { dir, here } = placeOf(value?.trim() || fallback)
+            if (!here && !isEmptyDirectory(resolve(dir))) {
+                return `${dir} is not empty: pick another directory, or run this inside it with --here.`
+            }
+            return undefined
+        },
+    })
+    return placeOf(typed)
+}
+
+// ── The project ──────────────────────────────────────────────────────────────
+
+/** Stops before anything is written in a project the templates do not fit. */
+function refuse(reason) {
+    throw new Error(`${reason}.\nNo files were changed. Add the site by hand: ${SETUP_URL}`)
+}
+
+/** The manifest of an existing project and its text, null when it has none. */
+function readProject(target, template) {
+    const configurations = globSync(CONFIGURATIONS, { cwd: target })
+    if (configurations.length > 0) {
+        refuse(`the project already has ${configurations.join(' and ')}`)
     }
 
-    if (interactive) {
-        const name = styleText('cyan', 'JAAMD', { stream: process.stdout })
-        process.stdout.write('\n')
-        p.intro(`📝 ${name} · Write markdown. Get docs, a blog, or both.`)
+    // The other templates have a ready-made page there, and the build stops at two.
+    const [homePage] = globSync(HOME_PAGE, { cwd: target })
+    if (homePage && template !== 'site') {
+        refuse(`the project has a home page, ${homePage}: only the site template leaves / to it`)
     }
 
-    if (!args.template) {
-        const template = await askTemplate()
-        if (template === null) {
-            return null
-        }
-        args.template = template
-    }
-
-    if (!args.here && !args.dir && !(await askDirectory(args))) {
+    const file = join(target, 'package.json')
+    if (!existsSync(file)) {
         return null
     }
 
-    const target = resolve(args.here ? '.' : args.dir)
-    assertTargetAvailable(args, target)
-
-    const existing = args.here
-        ? inspectExistingProject(target, args.template)
-        : {
-              manifest: null,
-              manifestSource: null,
-              astroConfig: null,
-              contentConfig: null,
-          }
-    const manifest = existing.manifest
-
-    const suggested =
-        typeof manifest?.name === 'string' && manifest.name ? titleFrom(manifest.name) : titleFrom(basename(target))
-
-    if (!args.title) {
-        const title = answer(
-            await p.text({
-                message: 'Site title',
-                placeholder: suggested,
-                defaultValue: suggested,
-            }),
-        )
-        if (title === null) {
-            return null
-        }
-        args.title = title
+    // Some Windows editors open a file with a byte order mark, which npm accepts.
+    const source = readFileSync(file, 'utf8').replace(/^\uFEFF/, '')
+    try {
+        return { source, manifest: JSON.parse(source) }
+    } catch {
+        throw new Error('package.json is not valid JSON. No files were changed.')
     }
-
-    if (args.install === null) {
-        const install = answer(
-            await p.confirm({
-                message: `Install dependencies now?`,
-                initialValue: true,
-            }),
-        )
-        if (install === null) {
-            return null
-        }
-        args.install = install
-    }
-
-    return { ...args, target, manifest, existing }
 }
 
-function scaffold(request) {
-    const { target, manifest, title, template, existing } = request
-    mkdirSync(target, { recursive: true })
+/** Every answer the options left open: asked for, or without a terminal the default of each prompt. */
+async function completeAnswers(args) {
+    const interactive = process.stdin.isTTY && process.stdout.isTTY
+    if (interactive) {
+        process.stdout.write('\n')
+        p.intro(`📝 ${styleText('cyan', 'JAAMD')} · Write Markdown. Get docs, a blog, or both.`)
+    } else if (!args.template || (!args.here && !args.dir)) {
+        throw new Error('without a terminal, give a directory or --here, and --template.')
+    }
 
-    const written = []
-    const skipped = []
+    const template = args.template ?? (await askTemplate())
+    const { dir, here } = args.here || args.dir ? args : await askDirectory(template)
 
-    const ownsRoot = rootPageOf(target) !== null
-    const found = Object.fromEntries(
-        contentDirsOf(template).map((dir) => {
-            return [dir, markdownUnder(join(target, dir))]
-        }),
-    )
+    const target = resolve(dir ?? '.')
+    if (!here && !isEmptyDirectory(target)) {
+        throw new Error(`${dir} exists and is not empty. Use --here inside it to add the site.`)
+    }
+    const project = here ? readProject(target, template) : null
+
+    let { title, install } = args
+    const suggested = titleFrom(project?.manifest.name ?? basename(target))
+    if (interactive) {
+        title ??= await askText({ message: 'Site title', fallback: suggested })
+        install ??= answered(await p.confirm({ message: 'Install dependencies now?' }))
+    }
+
+    return { template, dir, target, project, title: title ?? suggested, install: install ?? true }
+}
+
+// ── The files ────────────────────────────────────────────────────────────────
+
+/** Every file of a layer of a template, as a path from it with forward slashes. */
+function filesOf(layer, prefix = '') {
+    const entries = readdirSync(join(import.meta.dirname, 'templates', layer, prefix), { withFileTypes: true })
+    const files = entries.flatMap((entry) => {
+        const path = `${prefix}${entry.name}`
+        return entry.isDirectory() ? filesOf(layer, `${path}/`) : [path]
+    })
+    return files.toSorted()
+}
+
+/** Whether it wrote the file. One that is there is the user's, and stays: `wx`
+ *  also refuses a symlink, even one that points nowhere yet. */
+function writeNew(file, contents) {
+    mkdirSync(dirname(file), { recursive: true })
+
+    try {
+        writeFileSync(file, contents, { flag: 'wx' })
+        return true
+    } catch (error) {
+        if (error.code !== 'EEXIST') {
+            throw error
+        }
+        return false
+    }
+}
+
+/** Writes what the project lacks: the files of the template, then its manifest.
+ *  Gives the manifest, and a line on each file. */
+function scaffold({ target, project, title, template }) {
+    const has = (pattern) => {
+        return globSync(pattern, { cwd: target }).length > 0
+    }
+
+    const { layers, content } = TEMPLATES[template]
+    // No sample page beside Markdown that is there already.
+    const keptDirs = content.filter((dir) => {
+        return has(`${dir}/**/*.md`)
+    })
     // The site prefers the .svg, so ours would quietly outrank an existing icon.
-    const hasFavicon = FAVICON_NAMES.some((name) => {
-        return existsSync(join(target, 'public', name))
-    })
+    const hasFavicon = has('public/favicon.{svg,ico,png}')
+    const hasHomePage = has(HOME_PAGE)
 
-    // A later layer wins over an earlier one.
-    const sources = new Map()
-    for (const layer of TEMPLATES[template].layers) {
-        const root = layerRoot(layer)
-        for (const relative of templateFiles(root)) {
-            sources.set(relative, root)
+    /** Whether the project has something else in place of a file. */
+    const isTaken = (path) => {
+        const [topDir] = path.split('/')
+        if (topDir === 'src') {
+            // The rest of src/ is the home page and what it needs.
+            return hasHomePage && path !== CONTENT_CONFIG
+        }
+        return keptDirs.includes(topDir) || (path === 'public/favicon.svg' && hasFavicon)
+    }
+
+    const lines = keptDirs.map((dir) => {
+        return `kept     ${dir}/`
+    })
+    for (const layer of layers) {
+        for (const path of filesOf(layer)) {
+            if (isTaken(path)) {
+                continue
+            }
+
+            const source = readFileSync(join(import.meta.dirname, 'templates', layer, path), 'utf8')
+            // The title replaces the whole literal, so it keeps its JSON escaping.
+            const contents = source
+                .replaceAll('"__SITE_TITLE__"', () => {
+                    return JSON.stringify(title)
+                })
+                .replaceAll('__TODAY__', localDay(new Date()))
+
+            // npm strips `.gitignore` from published tarballs, so it ships renamed.
+            const destination = path === '_gitignore' ? '.gitignore' : path
+            const isNew = writeNew(join(target, destination), contents)
+            lines.push(`${isNew ? 'created ' : 'kept    '} ${destination}`)
         }
     }
 
-    const values = { title, today: localDay(new Date()) }
-    // Kept under the name the project gives them, as astro.config.ts.
-    const ownConfigs = { [ASTRO_CONFIG]: existing.astroConfig, [CONTENT_CONFIG]: existing.contentConfig }
-    for (const [relative, root] of sources) {
-        const contentDir = relative.split('/')[0]
-        if (ownConfigs[relative]) {
-            skipped.push(ownConfigs[relative])
-            continue
-        }
-        // The rest of src/ is the landing page and what it needs.
-        if (relative.startsWith('src/') && relative !== CONTENT_CONFIG && ownsRoot) {
-            continue
-        }
-        if (found[contentDir] > 0) {
-            continue
-        }
-        if (relative === 'public/favicon.svg' && hasFavicon) {
-            continue
-        }
+    const manifest = completeManifest(project?.manifest, { name: basename(target), dependencies: DEPENDENCIES })
+    if (isDeepStrictEqual(manifest, project?.manifest)) {
+        lines.push('kept     package.json')
+    } else {
+        writeFileSync(join(target, 'package.json'), formatManifest(manifest, project?.source))
+        lines.push(`${project ? 'updated ' : 'created '} package.json`)
+    }
+    return { manifest, lines }
+}
 
-        const source = readFileSync(join(root, relative), 'utf8')
-        const destination = TEMPLATE_RENAMES[relative] ?? relative
-        write(target, destination, fillTemplate(source, values), written, skipped)
+function installDependencies(pm, target) {
+    const options = { cwd: target, stdio: 'inherit' }
+    // npm and pnpm are .cmd shims on Windows, run through a shell, which
+    // takes one command line rather than an argument list.
+    const result =
+        process.platform === 'win32'
+            ? spawnSync(`${pm} install`, { ...options, shell: true })
+            : spawnSync(pm, ['install'], options)
+    if (result.status !== 0) {
+        throw new Error(result.error ? `could not run ${pm}: ${result.error.message}` : `${pm} install failed.`)
+    }
+}
+
+// ── The command ──────────────────────────────────────────────────────────────
+
+async function create(argv) {
+    const args = parseArgs(argv)
+    if (args.help) {
+        console.log(HELP)
+        return
     }
 
-    const manifestChange = writeManifest(target, manifest, existing.manifestSource, basename(target))
-    return { written, skipped, found, manifestChange }
-}
+    const { template, dir, target, project, title, install } = await completeAnswers(args)
+    const { manifest, lines } = scaffold({ template, target, project, title })
+    p.log.success(title)
+    p.log.step(lines.join('\n'))
 
-/** Where to start: the sample pages it wrote, or the directories that already had markdown. */
-function startingPoints(template, written) {
-    const samples = TEMPLATES[template].samples.filter((sample) => {
-        return written.includes(sample)
-    })
-    const dirs = contentDirsOf(template)
-        .filter((dir) => {
-            return !samples.some((sample) => {
-                return sample.startsWith(`${dir}/`)
-            })
-        })
-        .map((dir) => {
-            return `${dir}/`
-        })
-    return [...samples, ...dirs].join(' and ')
-}
+    const pm = packageManager()
+    if (install) {
+        installDependencies(pm, target)
+    }
 
-/** An error as the command reports it. */
-function withCommand(message) {
-    return `create-jaamd: ${message}`
+    const commands = []
+    if (dir) {
+        commands.push(`cd ${quoteArg(dir)}`)
+    }
+    if (!install) {
+        commands.push(`${pm} install`)
+    }
+    commands.push(devCommand(pm, manifest.scripts.dev))
+
+    const content = TEMPLATES[template].content.join('/ and ')
+    p.note(`${commands.join('\n')}\n\nStart writing in ${content}/`, 'Next steps')
+    p.outro('Happy writing! ✨')
 }
 
 /** Runs `npm create @jaamd` with its arguments. */
 export async function main(argv) {
-    let args
     try {
-        args = parseArgs(argv)
-        if (args.help) {
-            console.log(helpOf())
-            return
-        }
+        await create(argv)
     } catch (error) {
-        console.error(withCommand(error.message))
+        p.log.error(`create-jaamd: ${error.message}`, { output: process.stderr })
         process.exitCode = 1
-        return
     }
-
-    let request
-    try {
-        request = await collectAnswers(args)
-    } catch (error) {
-        p.log.error(withCommand(error.message))
-        process.exitCode = 1
-        return
-    }
-    if (!request) {
-        process.exitCode = 1
-        return
-    }
-
-    let result
-    try {
-        result = scaffold(request)
-    } catch (error) {
-        p.log.error(withCommand(`could not write the project: ${error.message}`))
-        process.exitCode = 1
-        return
-    }
-
-    const { written, skipped, found, manifestChange } = result
-    p.log.success(request.title)
-
-    const changed = written.map((file) => {
-        return `created  ${file}`
-    })
-    if (manifestChange) {
-        changed.push(`${manifestChange}  package.json`)
-    }
-    if (changed.length > 0) {
-        p.log.step(changed.join('\n'))
-    }
-
-    const foundLines = Object.entries(found)
-        .filter(([, count]) => {
-            return count > 0
-        })
-        .map(([dir, count]) => {
-            return `found    ${count} markdown file(s) in ${dir}/`
-        })
-    const kept = [
-        ...skipped.map((file) => {
-            return `kept     ${file}`
-        }),
-        ...(manifestChange ? [] : ['kept     package.json']),
-        ...foundLines,
-    ]
-    if (kept.length > 0) {
-        p.log.info(kept.join('\n'))
-    }
-
-    const pm = packageManager()
-    if (request.install) {
-        const options = { cwd: request.target, stdio: 'inherit' }
-        // npm and pnpm are .cmd shims on Windows, run through a shell, which
-        // takes one command line rather than an argument list.
-        const installed =
-            process.platform === 'win32'
-                ? spawnSync(`${pm} install`, { ...options, shell: true })
-                : spawnSync(pm, ['install'], options)
-        if (installed.status !== 0) {
-            p.log.error(installed.error ? `could not run ${pm}: ${installed.error.message}` : `${pm} install failed.`)
-            process.exitCode = 1
-            return
-        }
-    }
-
-    const next = []
-    if (!request.here) {
-        next.push(`cd ${quoteArg(request.dir)}`)
-    }
-    if (!request.install) {
-        next.push(`${pm} install`)
-    }
-    next.push(devCommand(pm, request.manifest?.scripts))
-
-    p.note(`${next.join('\n')}\n\nStart writing in ${startingPoints(request.template, written)}`, 'Next steps')
-    p.outro('Happy writing! ✨')
 }

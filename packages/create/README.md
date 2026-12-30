@@ -1,5 +1,5 @@
 <h1 align="center">@jaamd/create</h1>
-<p align="center">Scaffold a site from folders of markdown: docs, a blog, or both, with <b>@jaamd/site</b>. Or add them to a repository you already have.</p>
+<p align="center">Scaffold a site from folders of Markdown: docs, a blog, or both, with <b>@jaamd/site</b>. Or add them to a repository you already have.</p>
 
 ## How to use
 
@@ -37,17 +37,15 @@ npm create @jaamd@latest -- --here --template docs
 
 Adds the wiring and the dependencies, and leaves everything else alone. Your
 `package.json` keeps its name, version, scripts and dependencies. If `docs/` or
-`blog/` already has Markdown, no sample page is written there. If a root page
-already exists, the `site` template does not add a layout or landing page beside
-it.
+`blog/` already has Markdown, no sample page is written there. If the project has a
+home page, the `site` template adds neither a landing page nor its layout.
 
 No file is overwritten. `package.json` only gains the scripts and dependencies
 it lacks, keeping its order and indentation, and is left alone when it has them
-all. Configuration files the scaffolder wrote before are reported as kept. If
-the project has a custom `astro.config.*` or `src/content.config.*`, or one of
-another template, the command stops before writing anything and points to the
+all. The command stops before writing anything, and points to the
 [manual steps](https://docs.jaamd.org/site/getting-started/installation#manual-installation),
-which also cover adding a blog beside existing docs.
+in a project with an `astro.config.*` or a `src/content.config.*` of its own, or
+with a page at `/` where the template has one: only `site` leaves it free.
 
 ## Options
 
@@ -60,11 +58,11 @@ which also cover adding a blog beside existing docs.
 | `--install`         | Install dependencies after writing the files.   |
 | `--no-install`      | Write the files and stop.                       |
 
-Interactive prompts offer useful defaults: the directory is named after the
-template, such as `my-docs` or `my-blog`, and the current directory, when it is
-not empty, is used only once you confirm. In CI and other non-interactive
-environments the rest must be provided explicitly: a directory or `--here`, a
-title, a template, and either `--install` or `--no-install`.
+What no option says is asked, with a default: the directory is named after the
+template, such as `my-docs` or `my-blog`, and the title after the directory. In CI,
+and wherever there is no terminal, nothing is asked: give a directory or `--here`,
+and a template. The rest takes its default, and the dependencies are installed
+unless `--no-install` says otherwise.
 
 ## Documentation
 

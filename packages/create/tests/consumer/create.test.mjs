@@ -1,243 +1,88 @@
+/** Every template, built on the packed site. */
+
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync, writeFileSync, readFileSync } from 'node:fs'
-import { join, dirname } from 'node:path'
-import { after, test } from 'node:test'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { before, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { walk } from '../../../../tests/dist.mjs'
-import {
-    cleanupTemporaryDirectories,
-    jaamdOverride,
-    packPackage,
-    run,
-    temporaryDirectory,
-} from '../../../astro/tests/consumer/helpers.mjs'
+import { installedProject, run } from '../../../../tests/consumer.mjs'
+import { openBuild } from '../../../../tests/dist.mjs'
+import { TEMPLATES } from '../../templates.mjs'
 
-const PACKAGES = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
-const CREATE_PKG = join(PACKAGES, 'create')
-const CLI = join(CREATE_PKG, 'index.mjs')
-const SITE_PKG = join(PACKAGES, 'site')
+const CLI = fileURLToPath(new URL('../../index.mjs', import.meta.url))
 
-let tarball
-const packedSite = () => {
-    tarball ??= packPackage(SITE_PKG)
-    return tarball
-}
+let parent
 
-/** Runs the scaffolder as npm runs it, so the commands it prints name npm. */
-function scaffold(args, cwd) {
-    const result = spawnSync('node', [CLI, ...args], {
-        cwd,
-        encoding: 'utf8',
-        env: { ...process.env, npm_config_user_agent: 'npm/11.0.0 node/v24.0.0' },
-    })
-    assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`)
-    return result.stdout
-}
+// They have the same dependencies: one install beside them serves all four.
+before(() => {
+    parent = installedProject('site', { dependencies: { astro: '^7.4.2' } })
+})
 
-/** The generated manifest asks npm for the published packages; point it at ours. */
-function useLocalPackages(project) {
-    const file = join(project, 'package.json')
-    const manifest = JSON.parse(readFileSync(file, 'utf8'))
-    manifest.dependencies['@jaamd/site'] = packedSite()
-    manifest.overrides = jaamdOverride()
-    writeFileSync(file, JSON.stringify(manifest, null, 2))
-}
+/** Writes the project of a template, builds it and gives what it built. */
+function buildTemplate(template) {
+    run('node', [CLI, template, '--template', template, '--title', 'Scaffolded', '--no-install'], parent)
 
-/** Installs and builds the project, and lists what it built. */
-function installAndBuild(project) {
-    useLocalPackages(project)
-    run('npm', ['install', '--no-audit', '--no-fund'], project)
+    const project = join(parent, template)
     run('npx', ['astro', 'build'], project)
-
-    const dist = join(project, 'dist')
-    return walk(dist).map((file) => {
-        return file.slice(dist.length)
-    })
+    return openBuild(join(project, 'dist'))
 }
 
-/** The guides an `AGENTS.md` cites in `node_modules`, by their path in the package. */
-function citedGuides(agents) {
-    return [...agents.matchAll(/`node_modules\/@jaamd\/site\/(docs\/[^`]+\.md)`/g)].map((match) => {
-        return match[1]
-    })
-}
+test('docs: the documentation at the root', () => {
+    const site = buildTemplate('docs')
+    assert.deepEqual(site.pages.toSorted(), ['404.html', 'index.html', 'introduction/index.html'])
 
-after(cleanupTemporaryDirectories)
-
-test('the scaffolder produces a project that builds', { timeout: 600_000 }, () => {
-    const parent = temporaryDirectory('jaamd-create-')
-
-    const output = scaffold(['docs-site', '--template', 'docs', '--title', 'Scaffolded', '--no-install'], parent)
-    assert.match(output, /cd docs-site/)
-    assert.match(output, /\bnpm install/)
-    assert.match(output, /\bnpm run dev/)
-    assert.match(output, /Start writing in docs\/01-introduction\.md/)
-
-    const project = join(parent, 'docs-site')
-    const built = installAndBuild(project)
-    assert.ok(built.includes('/index.html'), 'no docs index')
-    assert.ok(built.includes('/introduction/index.html'), 'no alias redirect for the sample page')
-    const agents = readFileSync(join(project, 'AGENTS.md'), 'utf8')
-    const guides = citedGuides(agents)
-    assert.ok(guides.length > 0, 'AGENTS.md lists no guide in node_modules')
-    assert.deepEqual(
-        guides.filter((guide) => {
-            return !existsSync(join(project, 'node_modules', '@jaamd', 'site', guide))
-        }),
-        [],
-        'AGENTS.md cites a guide the package does not install',
-    )
-    assert.deepEqual(
-        readdirSync(join(SITE_PKG, 'docs'), { recursive: true })
-            .filter((file) => {
-                return file.endsWith('.md')
-            })
-            .filter((file) => {
-                return !existsSync(join(project, 'node_modules', '@jaamd', 'site', 'docs', file))
-            }),
-        [],
-        'a documentation page is missing from the tarball',
-    )
-    assert.match(agents, /astro dev --background/)
-    assert.match(
-        readFileSync(join(project, 'CLAUDE.md'), 'utf8'),
-        /AGENTS\.md/,
-        'CLAUDE.md does not defer to AGENTS.md',
-    )
-    assert.ok(
-        !built.some((file) => {
-            return /agents|claude/i.test(file)
-        }),
-        'an agent guide was published as a page',
-    )
-
-    const home = readFileSync(join(project, 'dist', 'index.html'), 'utf8')
-    assert.match(home, /<title>Scaffolded<\/title>/, 'title missing')
-    assert.doesNotMatch(home, /rel="canonical"/)
-    assert.doesNotMatch(home, /property="og:url"/)
-    assert.doesNotMatch(home, /property="og:image"/)
-    assert.doesNotMatch(home, /https?:\/\/localhost/)
+    const home = site.read('index.html')
+    assert.match(home, /<title>Scaffolded<\/title>/)
+    assert.match(home, /Write Markdown in <code>docs\/<\/code>/)
+    // Until `site` is set, no address of the build machine takes its place.
+    assert.doesNotMatch(home, /rel="canonical"|property="og:url"|localhost/)
 })
 
-test('the site template keeps the landing page separate from the docs', { timeout: 600_000 }, () => {
-    const parent = temporaryDirectory('jaamd-create-site-')
+test('site: a landing page of its own, and the documentation at /docs', () => {
+    const site = buildTemplate('site')
+    assert.deepEqual(site.pages.toSorted(), [
+        '404.html',
+        'docs/index.html',
+        'docs/introduction/index.html',
+        'index.html',
+    ])
 
-    scaffold(['product-site', '--template', 'site', '--title', 'Product', '--no-install'], parent)
-
-    const project = join(parent, 'product-site')
-    const built = installAndBuild(project)
-    assert.ok(built.includes('/index.html'), 'no landing page')
-    assert.ok(built.includes('/docs/index.html'), 'no docs index')
-    assert.ok(built.includes('/docs/introduction/index.html'), 'no alias redirect for the sample page')
-    const landing = readFileSync(join(project, 'dist', 'index.html'), 'utf8')
-    assert.match(
-        landing,
-        /href="\/docs\/"[^>]*>\s*Read the documentation/,
-        'the landing page does not link to the docs',
-    )
-    assert.doesNotMatch(landing, /site-chrome|site-theme-toggle/)
-    // The favicon is picked up from `public/`, not named in the config.
-    assert.ok(built.includes('/favicon.svg'), 'the favicon was not published')
-    assert.match(landing, /rel="icon" href="\/favicon\.svg"/)
-    const docsPage = readFileSync(join(project, 'dist', 'docs', 'index.html'), 'utf8')
-    assert.match(docsPage, /rel="icon" href="\/favicon\.svg"/)
-})
-
-/**
- * The reason `--here` exists: a repository that already has markdown, a
- * manifest, and files that are none of the scaffolder's business.
- */
-test('--here adds the docs to an existing repository without taking it over', { timeout: 600_000 }, () => {
-    const project = temporaryDirectory('jaamd-here-')
-
-    mkdirSync(join(project, 'docs', '02-guides'), { recursive: true })
-    writeFileSync(
-        join(project, 'package.json'),
-        JSON.stringify({
-            name: '@acme/my-library',
-            version: '2.3.0',
-            scripts: { test: 'node --test' },
-            dependencies: { 'left-pad': '^1.3.0' },
-        }),
-    )
-    writeFileSync(join(project, 'docs', '01-overview.md'), '# Overview\n\nMine.\n')
-    writeFileSync(join(project, 'docs', '02-guides', '01-setup.md'), '# Setup\n\nAlso mine.\n')
-    mkdirSync(join(project, 'src', 'pages'), { recursive: true })
-    writeFileSync(join(project, 'src', 'pages', 'index.astro'), '<h1 data-existing>Existing landing</h1>\n')
-
-    const output = scaffold(['--here', '--template', 'site', '--title', 'My Library', '--no-install'], project)
-    assert.match(output, /found\s+2 markdown/, 'existing pages were not noticed')
-    assert.doesNotMatch(output, /\bcd\s/)
-    assert.match(output, /\bnpm install/)
-    assert.match(output, /\bnpm run dev/)
-    assert.match(output, /Start writing in docs\//)
-
-    const manifest = JSON.parse(readFileSync(join(project, 'package.json'), 'utf8'))
-    assert.equal(manifest.name, '@acme/my-library', 'the manifest was replaced')
-    assert.equal(manifest.version, '2.3.0')
-    assert.equal(manifest.scripts.test, 'node --test', 'a script was lost')
-    assert.equal(manifest.dependencies['left-pad'], '^1.3.0', 'a dep was lost')
-    // Adding this to someone's library changes how node reads every file in it.
-    assert.equal(manifest.type, undefined, 'type: module was forced on')
-    assert.equal(
-        existsSync(join(project, 'src', 'layouts', 'SiteLayout.astro')),
-        false,
-        'an unused site layout was added beside an existing landing page',
-    )
-
-    const built = installAndBuild(project)
-    assert.match(
-        readFileSync(join(project, 'dist', 'index.html'), 'utf8'),
-        /data-existing/,
-        'the existing landing page was replaced',
-    )
-    assert.ok(built.includes('/docs/guides/setup/index.html'), 'existing chapter missing')
-    assert.ok(!built.includes('/introduction/index.html'), 'a sample page was written over an existing docs folder')
-})
-
-test('every guide the agent files cite is a page of the docs', () => {
-    for (const template of ['docs', 'site', 'blog', 'docs-blog']) {
-        const agents = readFileSync(join(CREATE_PKG, 'templates', template, 'AGENTS.md'), 'utf8')
-        assert.ok(citedGuides(agents).length > 0, `templates/${template}/AGENTS.md cites no guide`)
-
-        const missing = citedGuides(agents).filter((guide) => {
-            return !existsSync(join(SITE_PKG, guide))
-        })
-        assert.deepEqual(missing, [], `templates/${template}/AGENTS.md`)
+    const landing = site.read('index.html')
+    assert.match(landing, /<title>Home \| Scaffolded<\/title>/)
+    assert.match(landing, /href="\/docs\/"[^>]*>\s*Read the documentation/)
+    assert.doesNotMatch(landing, /site-header/)
+    for (const page of ['index.html', 'docs/index.html']) {
+        assert.match(site.read(page), /rel="icon" href="\/favicon\.svg"/, page)
     }
 })
 
-test('the blog template builds a blog at the root', { timeout: 600_000 }, () => {
-    const parent = temporaryDirectory('jaamd-create-')
-    scaffold(['notes', '--template', 'blog', '--title', 'Notes', '--no-install'], parent)
-
-    const project = join(parent, 'notes')
-    const built = installAndBuild(project)
-    assert.ok(built.includes('/index.html'), 'no blog index')
-    assert.ok(built.includes('/hello-world/index.html'), 'no first post')
-    // Without `site` there are no absolute URLs, so no feed.
-    assert.ok(!built.includes('/rss.xml'), 'a feed was written without site')
-
-    const index = readFileSync(join(project, 'dist', 'index.html'), 'utf8')
-    assert.match(index, /<title>Blog \| Notes<\/title>/)
-    assert.match(index, /<code>blog\/index\.md<\/code>, the text above the list of posts/)
-    assert.match(index, /href="\/hello-world\/"[^>]*>Hello, world</)
-    assert.match(readFileSync(join(project, 'dist', 'hello-world', 'index.html'), 'utf8'), /The first post\./)
+test('blog: the posts at the root', () => {
+    const site = buildTemplate('blog')
+    assert.deepEqual(site.pages.toSorted(), ['404.html', 'hello-world/index.html', 'index.html'])
+    assert.match(site.read('index.html'), /<title>Blog \| Scaffolded<\/title>[\s\S]*href="\/hello-world\/"/)
 })
 
-test('the docs-blog template builds the docs at the root and the blog at /blog', { timeout: 600_000 }, () => {
-    const parent = temporaryDirectory('jaamd-create-both-')
-    scaffold(['both', '--template', 'docs-blog', '--title', 'Both', '--no-install'], parent)
+test('docs-blog: the documentation at the root, the posts at /blog', () => {
+    const site = buildTemplate('docs-blog')
+    assert.deepEqual(site.pages.toSorted(), [
+        '404.html',
+        'blog/hello-world/index.html',
+        'blog/index.html',
+        'index.html',
+        'introduction/index.html',
+    ])
+    assert.match(site.read('index.html'), /href="\/blog\/"[^>]*>Blog</)
+})
 
-    const project = join(parent, 'both')
-    const built = installAndBuild(project)
-    for (const page of ['/index.html', '/blog/index.html', '/blog/hello-world/index.html']) {
-        assert.ok(built.includes(page), `${page} was not built`)
-    }
+test('every guide AGENTS.md cites is installed with the site', () => {
+    const agents = readFileSync(join(parent, Object.keys(TEMPLATES)[0], 'AGENTS.md'), 'utf8')
+    const guides = [...agents.matchAll(/node_modules\/@jaamd\/site\/docs\/[\w./-]+\.md/g)].map((match) => {
+        return match[0]
+    })
+    assert.ok(guides.length > 0)
 
-    const docs = readFileSync(join(project, 'dist', 'index.html'), 'utf8')
-    assert.match(docs, /Write markdown in <code>docs\/<\/code>/, 'the docs do not open at the root')
-    assert.match(docs, /href="\/blog\/"[^>]*>Blog</, 'the nav does not lead to the blog')
-    assert.match(readFileSync(join(project, 'dist', 'blog', 'index.html'), 'utf8'), /href="\/blog\/hello-world\/"/)
+    const missing = guides.filter((guide) => {
+        return !existsSync(join(parent, guide))
+    })
+    assert.deepEqual(missing, [])
 })

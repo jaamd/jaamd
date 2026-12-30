@@ -6,50 +6,34 @@ import {
     completeManifest,
     devCommand,
     formatManifest,
-    helpOf,
+    HELP,
     localDay,
-    missingAnswers,
-    normaliseDir,
     packageManager,
     parseArgs,
+    placeOf,
     quoteArg,
     titleFrom,
 } from '../lib.mjs'
+import { TEMPLATES } from '../templates.mjs'
+
 // ── Arguments ────────────────────────────────────────────────────────────────
 
-test('a bare directory is the target, and the rest keep their defaults', () => {
+test('a directory is the target, and what no option says is left open', () => {
     const args = parseArgs(['my-docs'])
     assert.equal(args.dir, 'my-docs')
     assert.equal(args.here, false)
-    assert.equal(args.install, null)
-    assert.equal(args.template, null)
+    assert.equal(args.template, undefined)
+    assert.equal(args.install, undefined)
 })
 
-test('install and no-install contradict each other', () => {
-    assert.throws(() => {
-        return parseArgs(['--install', '--no-install'])
-    }, /cannot be used together/)
-    assert.throws(() => {
-        return parseArgs(['--no-install', '--install'])
-    }, /cannot be used together/)
+test('--no-install is the opposite of --install', () => {
+    assert.equal(parseArgs(['--install']).install, true)
+    assert.equal(parseArgs(['--no-install']).install, false)
 })
 
-test('an option that needs a value says so', () => {
-    assert.throws(() => {
-        return parseArgs(['--title'])
-    }, /'--title <value>' argument missing/)
-    assert.throws(() => {
-        return parseArgs(['--title', '--here'])
-    }, /'--title' argument is ambiguous/)
-})
-
-test('an option takes its value after = too', () => {
-    const args = parseArgs(['--template=site', '--title=Docs = guides'])
-    assert.equal(args.template, 'site')
-    assert.equal(args.title, 'Docs = guides')
-    assert.throws(() => {
-        return parseArgs(['--here=yes'])
-    }, /'--here' does not take an argument/)
+test('a blank title is none, so it is asked for or taken from the project', () => {
+    assert.equal(parseArgs(['--title', ' My Site ']).title, 'My Site')
+    assert.equal(parseArgs(['--title', ' ']).title, undefined)
 })
 
 test('an unknown template names the ones that exist', () => {
@@ -59,10 +43,8 @@ test('an unknown template names the ones that exist', () => {
 })
 
 test('the help lists every template', () => {
-    const help = helpOf()
-    assert.match(help, /^Usage: npm create @jaamd@latest/)
-    for (const template of ['docs', 'site', 'blog', 'docs-blog']) {
-        assert.match(help, new RegExp(`^ +${template} +\\S`, 'm'))
+    for (const [name, { hint }] of Object.entries(TEMPLATES)) {
+        assert.match(HELP, new RegExp(`^ +${name} +${hint}$`, 'm'))
     }
 })
 
@@ -84,28 +66,16 @@ test('the -- npm leaves in place is no directory', () => {
 // ── The current directory, however it is spelled ─────────────────────────────
 
 test('every spelling of the current directory becomes --here', () => {
-    for (const dir of ['.', './', './/', resolve('.')]) {
-        const args = normaliseDir({ dir, here: false })
-        assert.equal(args.here, true, dir)
-        assert.equal(args.dir, null, dir)
+    for (const spelling of ['.', './', './/', resolve('.')]) {
+        assert.deepEqual(placeOf(spelling), { dir: null, here: true }, spelling)
+        assert.equal(parseArgs([spelling]).here, true, spelling)
     }
 })
 
-test('a real directory is left alone', () => {
-    const args = normaliseDir({ dir: 'my-docs', here: false })
-    assert.equal(args.here, false)
-    assert.equal(args.dir, 'my-docs')
-})
-
 test('a typed directory loses its spaces and expands ~', () => {
-    assert.equal(normaliseDir({ dir: '  my-docs ', here: false }).dir, 'my-docs')
-    assert.equal(normaliseDir({ dir: '~/my-docs', here: false }).dir, join(homedir(), 'my-docs'))
-    assert.equal(normaliseDir({ dir: '   ', here: false }).dir, null)
-})
-
-test('the flag path normalises the same way', () => {
-    assert.equal(parseArgs(['./']).here, true)
-    assert.equal(parseArgs(['./']).dir, null)
+    assert.deepEqual(placeOf('  my-docs '), { dir: 'my-docs', here: false })
+    assert.deepEqual(placeOf('~/my-docs'), { dir: join(homedir(), 'my-docs'), here: false })
+    assert.deepEqual(placeOf('   '), { dir: null, here: false })
 })
 
 // ── Presentation ─────────────────────────────────────────────────────────────
@@ -144,6 +114,12 @@ test('the package manager comes from the agent that invoked us', () => {
             process.env.npm_config_user_agent = agent
         }
     }
+})
+
+test('Astro starts with the dev script, unless that starts something else', () => {
+    assert.equal(devCommand('pnpm', 'astro dev --host'), 'pnpm run dev')
+    assert.equal(devCommand('pnpm', 'vite'), 'pnpm exec astro dev')
+    assert.equal(devCommand('bun', 'vite'), 'bunx astro dev')
 })
 
 // ── The manifest ────────────────────────────────────────────────────────────
@@ -188,26 +164,7 @@ test('the manifest keeps the indentation of the file it replaces', () => {
     assert.equal(formatManifest({ a: 1 }, '{\n\t"name": "x"\n}\n'), '{\n\t"a": 1\n}\n')
 })
 
-test('the dev command is the script, unless the script is not Astro', () => {
-    assert.equal(devCommand('npm'), 'npm run dev')
-    assert.equal(devCommand('pnpm', { dev: 'astro dev --port 4000' }), 'pnpm run dev')
-    assert.equal(devCommand('npm', { dev: 'vite' }), 'npx astro dev')
-    assert.equal(devCommand('pnpm', { dev: 'vite' }), 'pnpm exec astro dev')
-})
-
-// ── Non-interactive completeness ─────────────────────────────────────────────
-
-test('a non-interactive run is told everything it still needs', () => {
-    const missing = missingAnswers({ here: false, dir: null, template: null, title: null, install: null })
-    assert.deepEqual(missing, [
-        'directory ([directory] or --here)',
-        'template (--template <name>)',
-        'title (--title <title>)',
-        'installation (--install or --no-install)',
-    ])
-
-    assert.deepEqual(missingAnswers({ here: true, dir: null, template: 'docs', title: 'T', install: false }), [])
-})
+// ── The date ─────────────────────────────────────────────────────────────────
 
 test('a post is dated by the day where it is written', (t) => {
     // Kiritimati is UTC+14: its first hours of a day are the day before in UTC.

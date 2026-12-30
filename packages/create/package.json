@@ -1,7 +1,7 @@
 {
     "name": "@jaamd/create",
     "version": "2.0.0",
-    "description": "Scaffold a site from folders of markdown: docs, a blog, or both.",
+    "description": "Scaffold a site from folders of Markdown: docs, a blog, or both.",
     "keywords": [
         "astro",
         "blog",
