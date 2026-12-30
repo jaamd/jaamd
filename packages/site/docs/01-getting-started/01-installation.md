@@ -48,12 +48,14 @@ npm create @jaamd@latest -- --here --template docs
 ```
 
 npm passes the options on after `--`; pnpm, yarn and bun need no `--`. Without
-a terminal, as in CI, the command needs a directory or `--here`, `--template`,
-`--title`, and `--install` or `--no-install`.
+a terminal, as in CI, nothing is asked: give a directory or `--here`, and
+`--template`. The title is then the name of the directory, and the dependencies
+are installed, unless `--title` and `--no-install` say otherwise.
 
-`--here` keeps the existing `package.json` and Markdown files. It writes nothing
-when the project has an Astro or content configuration of its own: add the
-package to them by hand, as below.
+`--here` keeps every file the project has, and adds to its `package.json` only
+what it lacks. It writes nothing when the project has an Astro or content
+configuration of its own, or a home page where the template has one: add the
+package by hand, as below.
 
 ## Run locally
 
@@ -67,7 +69,7 @@ following [Docs pages](02-pages.md), and posts to `blog/`, following
 
 ## Manual installation
 
-Install the package in a project on Astro 7, from 7.3, with Node.js 22.23.4 or
+Install the package in a project on Astro 7, from 7.3.1, with Node.js 22.23.4 or
 later:
 
 :::code-tabs
@@ -130,8 +132,8 @@ const recipes = defineCollection({/* existing loader and schema */})
 export const collections = { recipes, ...site }
 ```
 
-The names `docsPages`, `blogPosts` and `blogIndex` are reserved and, with
-[sections](../03-configuration/24-sections.md), `docsPages-<key>`.
+The names `docsPages` and `blogPosts` are reserved and, with
+[sections](../03-configuration/08-sections.md), `docsPages-<key>`.
 
 Create `docs/` or `blog/`, add a Markdown file, and start the development
 server.
@@ -139,9 +141,10 @@ server.
 ### Beside what the project has
 
 - **A home page of its own.** Both parts are served at `/` unless told
-  otherwise: move them with [`routeBase`](../03-configuration/17-routeBase.md).
+  otherwise: move them with
+  [`routeBase`](../03-configuration/07-docs-and-blog.md#routebase).
 - **`jaamd()` among the integrations.** Remove it, and give its theme to
-  `site()` as [`theme`](../03-configuration/13-theme.md): the package sets up
+  `site()` as [`theme`](../03-configuration/05-theme.md): the package sets up
   JAAMD itself, and a second one would load its styles and scripts twice. The
   build stops when both are there.
 - **`@astrojs/sitemap`.** It stays, and the package adds no sitemap of its own.
@@ -164,6 +167,6 @@ site({
 ```
 
 They share the header, the footer, the theme and the
-[`authors`](../03-configuration/10-authors.md). Search stays on the docs; the
-feed is linked from every page; `/llms.txt` has a section for each. The build
-stops when a page of one would be served inside the other.
+[`authors`](../03-configuration/02-site.md#authors). Search stays on the docs;
+the feed is linked from every page; `/llms.txt` has a section for each. Two pages
+at one address stop the build.

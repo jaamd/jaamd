@@ -5,26 +5,14 @@ description: 'Write a post: its file, its date and the fields it can set.'
 # Posts
 
 A post is a Markdown file in `blog/`. Its URL, below the blog's
-[`routeBase`](../03-configuration/17-routeBase.md), is its file name without the
-date in front, if there is one: `2026-11-22-introducing-jaab.md` and
-`introducing-jaab.md` are both `/introducing-jaab/`. A post with images beside
-it is a directory with an `index.md`: `introducing-jaab/index.md` is
-`/introducing-jaab/` too.
+[`routeBase`](../03-configuration/07-docs-and-blog.md#routebase), is its file
+name without the date in front, if there is one:
+`2026-11-22-introducing-jaab.md` and `introducing-jaab.md` are both
+`/introducing-jaab/`. A post with images beside it is a directory with an
+`index.md`: `introducing-jaab/index.md` is `/introducing-jaab/` too.
 
 A folder of posts keeps its path in the URL: `notes/2026-11-22-tea.md` is
 `/notes/tea/`. Only the file name loses its date.
-
-`jaab new` writes a post, dated today:
-
-```bash
-npx jaab new "Introducing JAAB"
-npx jaab new "Photos from the trip" --dir
-```
-
-It writes in `blog/` and does not read the config: with another
-[`dir`](../03-configuration/16-dir.md), pass it as `--blog-dir`. In a
-blog of several [languages](../02-guides/01-languages.md), pass the post's as
-`--lang it`.
 
 ## Frontmatter
 
@@ -53,15 +41,15 @@ Without a `description`, the index shows the text before a `<!-- more -->` line,
 or else the first paragraph.
 
 `authors` names who wrote the post. Each entry is a key of the site's
-[`authors`](../03-configuration/10-authors.md), a name, or a
-name with a url. The names are shown beside the date, each one with a url as a
-link, and they go in the post's metadata and in the feed. A post without
-`authors` has the blog's default [`author`](../03-configuration/21-author.md);
+[`authors`](../03-configuration/02-site.md#authors), a name, or a name with a
+url. The names are shown beside the date, each one with a url as a link, and
+they go in the post's metadata and in the feed. A post without `authors` has the
+blog's default [`author`](../03-configuration/02-site.md#a-default-author);
 `authors: []` names nobody, even then.
 
-A post shows the day its `date` is written on, whatever the time and its offset:
-`2026-11-23T00:30:00+01:00` is shown as Nov 23. The time orders posts of the
-same day.
+A day is enough for a `date`. A time, with its offset, orders posts of the same
+day; the post then shows the day it was in UTC, so `2026-11-23T00:30:00+01:00` is
+shown as Nov 22.
 
 A link to another post's file, such as `[the move](2026-11-23-oxlint.md)`,
 becomes that post's URL; a link to a file that does not exist stops the
@@ -87,6 +75,9 @@ their frontmatter:
 | Astro's blog template | `heroImage`        | `ogImage`     |
 | Jekyll, Hugo          | `categories`       | `tags`        |
 | Jekyll, Hugo          | `permalink`, `url` | `aliases`     |
+
+Write each `date` as `2026-11-22`: one in words, such as `Nov 22, 2026`, stops
+the build.
 
 A post takes the URL of its file name. To keep an old URL, list it in
 `aliases`, as a path below the blog's `routeBase`: it redirects to the post and

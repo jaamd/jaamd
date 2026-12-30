@@ -39,12 +39,13 @@ gets the other's switcher entries.
 
 ## Detection
 
-A directory is a language directory when its name is an ISO 639-1 language,
+A directory is a language directory when its name is a two-letter language code,
 optionally with a script and a region: `it`, `pt-BR`, `zh-Hans`. A
-three-letter directory such as `api` never is.
+three-letter directory such as `api` never is. `astro dev` looks for them when it
+starts: restart it after adding a language.
 
 **Two directories make the tree localised.** A single one counts only when
-[`lang`](../03-configuration/04-lang.md) names it: `docs/en/` with `lang: 'en'`
+[`lang`](../03-configuration/02-site.md#lang) names it: `docs/en/` with `lang: 'en'`
 is a first language about to be translated, while on an English site a lone
 `docs/it/` stays a chapter, and a lone `blog/it/` a folder of posts.
 
@@ -60,10 +61,11 @@ as `.DS_Store`, do not count. A stray one stops the build and is named:
 ```
 jaamd: mixed documentation tree
   docs/guides is not a locale, but en, it are
-Move every page under a locale directory, or set docs.locales: false.
+Move every page under a language directory, or set docs.locales: false.
 ```
 
-When detection guesses wrong, set [`locales`](../03-configuration/19-locales.md).
+When detection guesses wrong, set
+[`locales`](../03-configuration/07-docs-and-blog.md#locales).
 
 The nesting limit of the docs applies inside each language, not to the tree as a
 whole: `it/guides/setup.md` is a chapter inside Italian, and still only one
@@ -132,7 +134,7 @@ code alone.
 | ------------------------ | --------------------------------------- |
 | `<html lang>`            | The page's language                     |
 | `og:locale`              | The page's language                     |
-| `og:locale:alternate`    | Every language that has this page       |
+| `og:locale:alternate`    | Every other language that has this page |
 | `<link rel="alternate">` | `hreflang` per translation, `x-default` |
 
 `hreflang` links need Astro's [`site`](../01-getting-started/05-deployment.md).
@@ -144,14 +146,4 @@ has its own search index, its own feed, which its pages link, and its own
 
 The interface of the ready-made pages follows each page's language. For the
 languages it has, and to change its strings, see
-[`ui`](../03-configuration/15-ui.md).
-
-## Writing in a language
-
-`jaad new` and `jaab new` do not read the config. When the directory holds only
-language directories, they need the page's language, and stop without one:
-
-```bash
-npx jaad new "Installazione" --lang it
-npx jaab new "Ciao" --lang it
-```
+[`ui`](../03-configuration/06-ui.md).

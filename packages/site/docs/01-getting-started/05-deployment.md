@@ -17,21 +17,23 @@ Two of Astro's own options say where the site is served:
 // astro.config.mjs
 export default defineConfig({
     site: 'https://me.github.io',
-    base: '/my-repo',
+    base: '/my-repo/',
     integrations: [site({ title: 'My Project', docs: {} })],
 })
 ```
 
 - **`site`** is the public URL. Set it as soon as it is known: without it the
   build warns, and leaves out what needs an absolute URL, which is the canonical
-  and `hreflang` links, the sitemap, the blog's feed and the social images of
-  local files. The links in `llms.txt` and in the Markdown of each page are
-  then relative, and an agent reading them elsewhere cannot follow them.
+  and `hreflang` links, the structured data, the sitemap, the blog's feed and
+  the social images of local files. The links in `llms.txt` and in the Markdown
+  of each page are then relative, and an agent reading them elsewhere cannot
+  follow them.
 - **`base`** is the path below the domain, as on a project page of GitHub
-  Pages. Every page, asset and link moves below it: links written by file need
+  Pages. End it with a slash: the sitemap lists the home page as it is written
+  here. Every page, asset and link moves below it: links written by file need
   no change, and neither do the paths of `nav`, `logo` and `homeLink`. To move
   only the docs or the blog, use
-  [`routeBase`](../03-configuration/17-routeBase.md) instead.
+  [`routeBase`](../03-configuration/07-docs-and-blog.md#routebase) instead.
 
 Links to pages follow Astro's `trailingSlash` and `build.format`.
 
@@ -109,8 +111,10 @@ The Worker's name in the dashboard must match `name` in `wrangler.jsonc`.
 
 ## Other hosts
 
-For [Netlify](https://docs.astro.build/en/guides/integrations-guide/netlify/), [Vercel](https://docs.astro.build/en/guides/integrations-guide/vercel/), [Cloudflare Pages](https://docs.astro.build/en/guides/integrations-guide/cloudflare/) or another static host, use
-`npm run build` as the build command and `dist` as the publish directory.
+For [Netlify](https://docs.astro.build/en/guides/deploy/netlify/),
+[Vercel](https://docs.astro.build/en/guides/deploy/vercel/) or another static
+host, use `npm run build` as the build command and `dist` as the publish
+directory.
 
 ## Generated files
 

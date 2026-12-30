@@ -20,12 +20,13 @@ its prefix, as `/it/llms.txt`, and the default language's `llms.txt` lists them.
 
 The convention looks for `llms.txt` at the site root. With docs and a blog, or
 with `routeBase` below the root, the build writes `/llms.txt` and
-`/llms-full.txt` there too, with a `## Docs` and a `## Blog` section. A `src/pages/llms.txt.ts`, or a
-`public/llms.txt`, of your own takes their place.
+`/llms-full.txt` there too, and with both, a `## Docs` and a `## Blog` section. A
+`src/pages/llms.txt.ts` or a `public/llms.txt` of your own takes their place.
 
-Set Astro's [`site`](../01-getting-started/05-deployment.md): without it, the links in these
-files are relative, and an agent that reads them elsewhere cannot follow them.
-[`llms: false`](../03-configuration/23-llms.md) turns the files off.
+Set Astro's [`site`](../01-getting-started/05-deployment.md): without it, the
+links in these files are relative, and an agent that reads them elsewhere cannot
+follow them. [`llms: false`](../03-configuration/07-docs-and-blog.md#llms) turns
+the files off.
 
 ## The Markdown of a page
 
@@ -38,7 +39,7 @@ Each page is served at its URL plus `.md`: `/guides/setup/` at
 - the table of contents is left out, and spoilers are plain text;
 - alerts stay as GitHub writes them, `> [!NOTE]`.
 
-The "Copy page" button of the docs copies the same Markdown. Each page also announces it in
+The "Copy page" button copies the same Markdown. Each page also announces it in
 its head, for the agents that look for it there:
 
 ```html
@@ -71,7 +72,9 @@ const OPENERS = { '/': '/introduction.md' }
 
 function varying(response: Response, type?: string): Response {
     const copy = new Response(response.body, response)
-    if (type) copy.headers.set('Content-Type', type)
+    if (type) {
+        copy.headers.set('Content-Type', type)
+    }
     copy.headers.append('Vary', 'Accept')
     return copy
 }
@@ -84,7 +87,9 @@ export default {
         if (path) {
             url.pathname = path
             const markdown = await env.ASSETS.fetch(new Request(url, request))
-            if (markdown.ok) return varying(markdown, 'text/markdown; charset=utf-8')
+            if (markdown.ok) {
+                return varying(markdown, 'text/markdown; charset=utf-8')
+            }
         }
         return varying(await env.ASSETS.fetch(request))
     },

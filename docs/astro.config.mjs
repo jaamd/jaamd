@@ -12,7 +12,6 @@ export default defineConfig({
             title: 'JAAMD Docs',
             logo: '/mark.svg',
             homeLink: 'https://jaamd.org',
-            lang: 'en',
             description: 'Markdown, refined: the documentation of JAAMD, JAAD and JAAB.',
             // Each page's card; public/og-image.png stays the image of the pages without one.
             ogImageRenderer: './src/og-image.ts',

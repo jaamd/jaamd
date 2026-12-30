@@ -11,7 +11,7 @@ write the pages. You call a function for the content and keep the whole
 document, `<html>` included.
 
 Turn the ready-made pages off for the part you write, with
-[`pages`](../03-configuration/18-pages.md):
+[`pages`](../03-configuration/07-docs-and-blog.md#pages):
 
 ```js
 site({
@@ -46,7 +46,10 @@ const { post, Content, ownHeading, meta } = await getPost(Astro.props.post)
 
 <Layout meta={meta}>
     <p>
-        <time datetime={post.day}>{post.day}</time> · {post.readingTime} min
+        <time datetime={post.date.toISOString()}>
+            {post.date.toLocaleDateString('en', { dateStyle: 'medium', timeZone: 'UTC' })}
+        </time>
+        · {post.readingTime} min
     </p>
     {!ownHeading && <h1>{post.title}</h1>}
     <article class="jaamd-content">
@@ -55,6 +58,9 @@ const { post, Content, ownHeading, meta } = await getPost(Astro.props.post)
     {post.older && <a href={post.older.href}>{post.older.title}</a>}
 </Layout>
 ```
+
+A date in the frontmatter is that day's midnight in UTC: format it in UTC, or a
+build west of Greenwich writes the day before.
 
 The index, and its later pages at `/blog/page/2/` and on:
 
@@ -120,8 +126,8 @@ const { page, Content, ownHeading, navigation, previous, next, meta } = await ge
         <Content />
     </article>
 
-    {previous && <a href={previous.href}>{previous.title}</a>}
-    {next && <a href={next.href}>{next.title}</a>}
+    {previous && <a href={previous.href}>{previous.label}</a>}
+    {next && <a href={next.href}>{next.label}</a>}
 </Layout>
 ```
 
@@ -147,11 +153,11 @@ const { meta } = Astro.props
 ---
 
 <!doctype html>
-<html lang={meta.head.language}>
+<html lang={meta.language}>
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width" />
-        <title>{meta.head.title}</title>
+        <title>{meta.title}</title>
         <Meta {...meta} />
     </head>
     <body>
@@ -164,11 +170,11 @@ A page that is neither a post nor a page of the docs, such as the home page,
 gives its own title and description:
 
 ```astro
-<Meta head={{ title: 'About | My site', description: 'Who we are.' }} />
+<Meta title="About | My site" description="Who we are." />
 ```
 
-`head` also takes an `image`, with its `imageSize` when it is known, and
-`noindex: true`, which keeps a page such as a 404 out of search results.
+`Meta` also takes an `image`, with its `imageSize` when it is known, and
+`noindex`, which keeps a page such as a 404 out of search results.
 
 ## The functions
 
@@ -193,20 +199,23 @@ From `@jaamd/site/docs`:
 Without a `locale` they answer for the default language. Each function and field
 is described in its type, which an editor shows as you write.
 
-- **A post** has `title`, `description`, `href`, `day` (as written,
-  `2026-11-22`) and `date`, `updatedDay` and `updated`, `readingTime` in
-  minutes, `authors`, `tags`, `keywords`, `markdownHref`, `editHref`, and its
+- **A page**, of the docs or of the blog, has `title`, `description`, `href`,
+  `locale`, `authors`, `readingTime` in minutes, `markdownHref`, `editHref` and
+  `entry`, the file as Astro's collection holds it: a field of the frontmatter is
+  in `entry.data`.
+- **A post** also has its `date`, when it was `updated`, its `tags`, and its
   `older` and `newer` posts.
-- **A page of the docs** also comes with `breadcrumbs`, `authors`,
-  `readingTime`, `editHref` and `markdownHref`.
+- **A page of the docs** also has its `label` in the navigation, its
+  `breadcrumbs`, its `section` and `chapter`, and its `index` in reading order.
 - **`headings`** are the h2 and h3, each a `slug`, a `text` and a `depth`, for a
   table of contents.
 - **`alternates`** is the page in each language, for a switcher: the language as
   `locale`, the `href`, and `translated`, false when the page has no counterpart
   there and `href` is that language's opening page. It is empty in one language.
-- **`navigation`** is a list of groups, each a `page`, a `chapter` with its
-  `items` or, with [sections](../03-configuration/24-sections.md), a `section`
-  with its `entries`.
+- **`navigation`** is a list of groups, each a `page` with its `item`, a
+  `chapter` with a `label` and its `items` or, with
+  [sections](../03-configuration/08-sections.md), a `section` with a `label` and
+  its `entries`, pages and chapters as well.
 
 ### On any page
 
@@ -235,7 +244,7 @@ A page for each tag is a `getStaticPaths` of yours over `getPosts()`.
 ## The Markdown
 
 JAAMD styles what is inside an element with the class `jaamd-content`, in the
-site's [`theme`](../03-configuration/13-theme.md). Its fonts come from two
+site's [`theme`](../03-configuration/05-theme.md). Its fonts come from two
 variables, to set in a stylesheet of yours:
 
 ```css
@@ -259,14 +268,19 @@ system. Apply it in the `<head>`, before anything paints:
 ```astro
 <script is:inline>
     ;(function () {
-        var theme = null
-        try {
-            theme = localStorage.getItem('theme')
-        } catch (e) {
-            // The browser blocks the site's storage: the system's choice applies.
+        function applyTheme() {
+            var theme = null
+            try {
+                theme = localStorage.getItem('theme')
+            } catch (e) {
+                // The browser blocks the site's storage: the system's choice applies.
+            }
+            var dark = theme === 'dark' || (!theme && matchMedia('(prefers-color-scheme: dark)').matches)
+            document.documentElement.classList.toggle('dark', dark)
         }
-        var dark = theme === 'dark' || (!theme && matchMedia('(prefers-color-scheme: dark)').matches)
-        document.documentElement.classList.toggle('dark', dark)
+        applyTheme()
+        // Back shows a page as it was left, before a choice made since.
+        addEventListener('pageshow', applyTheme)
     })()
 </script>
 ```
@@ -280,5 +294,4 @@ regular Astro pages, with their own layout and styles. The `site` template of
 `npm create @jaamd` starts from there: a landing page at `/`, in a layout of its
 own, and ready-made docs at `/docs`.
 
-A page of yours on the address of a ready-made one stops the build: see
-[`routeBase`](../03-configuration/17-routeBase.md#limits).
+A page of yours at the address of a ready-made one stops the build.

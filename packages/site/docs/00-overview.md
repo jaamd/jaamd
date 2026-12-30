@@ -33,10 +33,11 @@ A site has the parts its options name: leave out `blog` and there is no blog.
 - **Ready-made pages.** Write Markdown and set a few options: the pages, the
   header, the search and the themes are there. Their colours, fonts and widths
   are yours to set; their structure is not.
-- **Pages of your own.** With [`pages: false`](03-configuration/18-pages.md),
-  you write the pages, in your layout, and call a function for the content of
-  each. The feed, the Markdown files, `llms.txt` and the metadata are still
-  written for you. See [Pages of your own](02-guides/05-own-pages.md).
+- **Pages of your own.** With [`pages:
+  false`](03-configuration/07-docs-and-blog.md#pages), you write the pages, in
+  your layout, and call a function for the content of each. The feed, the
+  Markdown files, `llms.txt` and the metadata are still written for you. See
+  [Pages of your own](02-guides/05-own-pages.md).
 
 The docs and the blog choose separately: ready-made docs can sit beside a blog
 in your own layout.
@@ -77,7 +78,7 @@ See [Posts](01-getting-started/03-posts.md) and
 
 - **[Languages](02-guides/01-languages.md)**: one site per language directory,
   with a switcher and `hreflang`.
-- **[Themes](03-configuration/13-theme.md)** for the interface and the code,
+- **[Themes](03-configuration/05-theme.md)** for the interface and the code,
   light and dark.
 - **Metadata** for search engines and social cards, and a sitemap.
 - **[Files for language models and agents](02-guides/06-llms.md)**: `llms.txt`,
@@ -88,3 +89,6 @@ syntax and enhancements come with it.
 
 Start with [Installation](01-getting-started/01-installation.md). Every option
 is in [Options](03-configuration/01-options.md).
+
+A site on `@jaamd/jaad` or `@jaamd/jaab` moves to this package: the
+[notes of 3.0.0](https://github.com/jaamd/jaamd/releases/tag/v3.0.0) say how.

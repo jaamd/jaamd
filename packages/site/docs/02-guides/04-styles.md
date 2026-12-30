@@ -20,15 +20,16 @@ html.dark {
 }
 ```
 
-The stylesheet ships compiled and adds nothing to your project. Pages of your
-own do not load it, nor `src/jaamd.css`: use any CSS for them.
+`astro dev` finds the file when it starts: restart it once you create one. The
+bundled stylesheet is plain CSS, with no framework to set up. Pages of your own
+load neither: use any CSS for them.
 
 ## Colour tokens
 
 Dark mode works without configuration: the site follows the reader's system,
 and a switcher keeps their choice. A named theme, or a code theme alone, is one
-option, [`theme`](../03-configuration/13-theme.md); a site that stays light or
-dark is [`appearance`](../03-configuration/14-appearance.md). The tokens are
+option, [`theme`](../03-configuration/05-theme.md); a site that stays light or
+dark is [`appearance`](../03-configuration/05-theme.md#appearance). The tokens are
 for colours of your own: `:root` sets light mode, `html.dark` dark mode.
 
 | Token                | Purpose                          |
@@ -42,10 +43,10 @@ for colours of your own: `:root` sets light mode, `html.dark` dark mode.
 The complete groups are:
 
 - Backgrounds: `--color-background`, `--color-background-secondary`,
-  `--color-background-tertiary`, `--color-surface`, `--color-surface-hover`.
+  `--color-surface`, `--color-surface-hover`.
 - Text: `--color-foreground`, `--color-foreground-secondary`,
   `--color-foreground-muted`, `--color-foreground-bright`.
-- Accent: `--color-primary`, `--color-primary-dark`, `--color-primary-light`.
+- Accent: `--color-primary`, `--color-primary-dark`.
 - Borders: `--color-border`, `--color-border-light`, `--color-border-dark`.
 - Status: `--color-error`, `--color-warning`, `--color-info`, `--color-success`.
 
@@ -84,27 +85,20 @@ Set a token that derives, such as `--color-border`, only when the palette
 needs a value the seeds cannot give.
 
 The rendered Markdown follows these colours. To change it alone, set JAAMD's
-`--jaamd-*` [variables](../../../astro/docs/03-styling/01-variables.md).
+`--jaamd-*` [variables](../../../astro/docs/03-styling/01-variables.md). With a
+named theme it is the other way round: the palette is JAAMD's, and the interface
+follows its variables.
+
 To keep pages of your own in step with the light and dark mode, see
 [Pages of your own](05-own-pages.md#light-and-dark).
 
 ## Fonts
 
-The pages use self-hosted Inter for the interface and Merriweather for headings.
-Three tokens choose the families:
+The pages use self-hosted Inter for the interface and Merriweather for the
+headings. To put another in the place of one, add it to Astro's `fonts` under the
+same variable, `--font-inter` or `--font-merriweather`:
 
-```css
-:root {
-    --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
-    --font-serif: 'IBM Plex Serif', Georgia, serif;
-    --font-mono: 'IBM Plex Mono', monospace;
-}
-```
-
-A token does not load the font. Add the family to Astro's `fonts`, and the
-ready-made pages load it; then point the token at its CSS variable:
-
-```ts
+```js
 // astro.config.mjs
 import site from '@jaamd/site'
 import { defineConfig, fontProviders } from 'astro/config'
@@ -114,7 +108,7 @@ export default defineConfig({
         {
             provider: fontProviders.google(),
             name: 'IBM Plex Sans',
-            cssVariable: '--font-plex',
+            cssVariable: '--font-inter',
             weights: [400, 600],
         },
     ],
@@ -122,14 +116,22 @@ export default defineConfig({
 })
 ```
 
+The one it replaces stays out of the build.
+
+Three tokens hold the whole families, and take any font there is, a system one
+included. A family of Astro's `fonts` under a variable of its own is loaded by
+every page too:
+
 ```css
 :root {
-    --font-sans: var(--font-plex), system-ui, sans-serif;
+    --font-sans: system-ui, sans-serif;
+    --font-serif: Georgia, serif;
+    --font-mono: var(--font-plex-mono), monospace;
 }
 ```
 
-For system fonts only, point the tokens at a system stack. The bundled
-fonts are still downloaded during the build even when unused.
+A bundled font that no token uses is still copied into the build, and every page
+preloads it.
 
 ## Layout tokens
 
@@ -138,14 +140,14 @@ fonts are still downloaded during the build even when unused.
 | `--site-chrome-width`  | content, both sidebars and their gaps             |
 | `--site-content-width` | `56rem`, the most the page column takes           |
 | `--site-sidebar-width` | `16rem`, the navigation and the table of contents |
-| `--site-page-padding`  | `2rem`, on each side of the page                  |
 | `--site-header-height` | `4.25rem`, the fixed header                       |
 
 `--site-chrome-width` is the column the header, the sidebars and the page share.
 The header and the two sidebars are fixed to the window, and only the page
 scrolls; raise `--site-header-height` along with a logo taller than the header.
-Set it to fit the documentation to the width of the rest of a site; the page
-column takes what the sidebars leave, up to `--site-content-width`:
+Set `--site-chrome-width` to fit the documentation to the width of the rest of a
+site; the page column takes what the sidebars leave, up to
+`--site-content-width`:
 
 ```css
 :root {

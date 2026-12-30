@@ -8,9 +8,9 @@ keywords: [frontmatter, metadata, seo]
 This page is about the docs: the fields of a post are in
 [Posts](03-posts.md#frontmatter).
 
-In the docs, frontmatter is optional. Markdown without it works as-is: the filename sets the
-order and the URL, and the first `# Heading` sets the title. Each field below
-overrides something the file tree or the body already supplies.
+In the docs, frontmatter is optional. Markdown without it works as-is: the
+filename sets the order and the URL, and the first `# Heading` sets the title.
+Each field below overrides something the file tree or the body already supplies.
 
 ```markdown
 ---
@@ -49,7 +49,7 @@ reads can sit alongside these. A wrong type is a build error.
 `label` is set. The filename still determines the URL, whatever the title says.
 
 `label` is for pages whose title is too long for a sidebar entry. It changes
-the sidebar, the mobile selectors and the previous/next links, and nothing
+the sidebar, the mobile menu and the previous/next links, and nothing
 else:
 
 ```markdown
@@ -59,7 +59,8 @@ label: FAQ
 ---
 ```
 
-Without `title`, the page takes the first `# Heading`, then the filename.
+Without `title`, the page takes the first `# Heading`, then the filename. A page
+with no heading of its own opens with its title.
 
 `translationKey` pairs a page with its translations when their slugs differ.
 See [Languages](../02-guides/01-languages.md).
@@ -93,9 +94,10 @@ structured data, and they rank a page in search below its title and above its
 chapter and body. They are metadata, not a visible list.
 
 `ogImage` overrides the site's social image, or the page's card from
-[`ogImageRenderer`](../03-configuration/12-ogImage.md#a-card-for-each-page), for one page, in Open Graph and in
-structured data. It takes a public path or an absolute URL, and `false` removes
-the image from that page. Local paths need `site` to resolve, as elsewhere.
+[`ogImageRenderer`](../03-configuration/04-ogImage.md#ogimagerenderer), for one
+page, in Open Graph and in structured data. It takes a public path or an
+absolute URL, and `false` removes the image from that page. Local paths need
+`site` to resolve, as elsewhere.
 
 `lastUpdated` takes a date. It becomes `article:modified_time` and
 `dateModified` in structured data, and is shown under the page, formatted for
@@ -104,7 +106,8 @@ its language.
 ## Authors
 
 `authors` names who wrote the page: one author or a list. Each is a key of the
-site's [`authors`](../03-configuration/10-authors.md), a name, or a name with a link:
+site's [`authors`](../03-configuration/02-site.md#authors), a name, or a name
+with a link:
 
 ```markdown
 ---
@@ -117,5 +120,6 @@ them, "Ada Lovelace, Grace Hopper and Charles Babbage"; each with a url is a
 link. Each author is also a `<meta name="author">`, a `<link rel="author">`
 when it has a url, and a `Person` of the structured data.
 
-Without `authors`, the page has the docs' default [`author`](../03-configuration/21-author.md),
-when there is one; `authors: []` names nobody, even then.
+Without `authors`, the page has the docs' default
+[`author`](../03-configuration/02-site.md#a-default-author), when there is one;
+`authors: []` names nobody, even then.

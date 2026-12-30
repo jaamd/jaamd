@@ -31,59 +31,59 @@ integrations are Astro's own options, beside `integrations`: see
 
 ## The site
 
-| Option                                                  | Type               | Default         | What it does                          |
-| ------------------------------------------------------- | ------------------ | --------------- | ------------------------------------- |
-| [`title`](02-title.md)                                  | `string`           | required        | The site name                         |
-| [`description`](03-description.md)                      | `string`           | `package.json`  | The site description                  |
-| [`lang`](04-lang.md)                                    | `string`           | `'en'`          | The language, the default one if many |
-| [`logo`](05-logo.md)                                    | `string`           | none            | An image in place of the site name    |
-| [`homeLink`](06-homeLink.md)                            | `string`           | `'/'`           | Where the site name leads             |
-| [`nav`](07-nav.md)                                      | `object[]`         | `[]`            | Text links in the header              |
-| [`social`](08-social.md)                                | `object`           | from git        | Icon links in the header              |
-| [`footer`](09-footer.md)                                | `string \| false`  | credit, `:feed` | The footer                            |
-| [`authors`](10-authors.md)                              | `object`           | `{}`            | The people who write the site         |
-| [`head`](11-head.md)                                    | `object[]`         | `[]`            | Extra tags in `<head>`                |
-| [`ogImage`](12-ogImage.md)                              | `string \| false`  | detected        | The social image                      |
-| [`ogImageRenderer`](12-ogImage.md#a-card-for-each-page) | `string`           | none            | A card drawn for each page            |
-| [`theme`](13-theme.md)                                  | `string \| object` | `'default'`     | The colours of the interface and code |
-| [`appearance`](14-appearance.md)                        | `string`           | `'auto'`        | Light, dark, or the reader's choice   |
-| [`ui`](15-ui.md)                                        | `object`           | `{}`            | The interface strings, per language   |
-| `docs`                                                  | `object`           | none            | The documentation, below              |
-| `blog`                                                  | `object`           | none            | The blog, below                       |
+| Option                                             | Type               | Default         | What it does                          |
+| -------------------------------------------------- | ------------------ | --------------- | ------------------------------------- |
+| [`title`](02-site.md#title)                        | `string`           | required        | The site name                         |
+| [`description`](02-site.md#description)            | `string`           | `package.json`  | The site description                  |
+| [`lang`](02-site.md#lang)                          | `string`           | `'en'`          | The language, the default one if many |
+| [`authors`](02-site.md#authors)                    | `object`           | `{}`            | The people who write the site         |
+| [`head`](02-site.md#head)                          | `object[]`         | `[]`            | Extra tags in `<head>`                |
+| [`logo`](03-header-and-footer.md#logo)             | `string`           | none            | An image in place of the site name    |
+| [`homeLink`](03-header-and-footer.md#homelink)     | `string`           | `'/'`           | Where the site name leads             |
+| [`nav`](03-header-and-footer.md#nav)               | `object[]`         | `[]`            | Text links in the header              |
+| [`social`](03-header-and-footer.md#social)         | `object`           | from git        | Icon links in the header              |
+| [`footer`](03-header-and-footer.md#footer)         | `string \| false`  | credit, `:feed` | The footer                            |
+| [`ogImage`](04-ogImage.md)                         | `string \| false`  | detected        | The social image                      |
+| [`ogImageRenderer`](04-ogImage.md#ogimagerenderer) | `string`           | none            | A card drawn for each page            |
+| [`theme`](05-theme.md#theme)                       | `string \| object` | `'default'`     | The colours of the interface and code |
+| [`appearance`](05-theme.md#appearance)             | `string`           | `'auto'`        | Light, dark, or the reader's choice   |
+| [`ui`](06-ui.md)                                   | `object`           | `{}`            | The interface strings, per language   |
+| `docs`                                             | `object`           | none            | The documentation, below              |
+| `blog`                                             | `object`           | none            | The blog, below                       |
 
 ## `docs`
 
 `docs: {}` takes every default; without `docs`, the site has no documentation.
 
-| Option                                           | Type                | Default    | What it does                         |
-| ------------------------------------------------ | ------------------- | ---------- | ------------------------------------ |
-| [`dir`](16-dir.md)                               | `string`            | `'./docs'` | The directory of the pages           |
-| [`routeBase`](17-routeBase.md)                   | `string`            | `'/'`      | Where the docs are served            |
-| [`pages`](18-pages.md)                           | `boolean`           | `true`     | The ready-made pages                 |
-| [`locales`](19-locales.md)                       | `string[] \| false` | detected   | The language directories             |
-| [`readingTime`](20-readingTime.md)               | `boolean`           | `false`    | The minutes to read a page           |
-| [`author`](21-author.md)                         | `string`            | none       | The author of a page that names none |
-| [`editLink`](22-editLink.md)                     | `boolean \| string` | `true`     | The "Edit this page" link            |
-| [`llms`](23-llms.md)                             | `boolean`           | `true`     | Files for language models            |
-| [`sections`](24-sections.md)                     | `object`            | none       | One directory per part of the docs   |
-| [`collapsibleSidebar`](25-collapsibleSidebar.md) | `boolean`           | `false`    | Folds the sidebar's top level        |
+| Option                                                         | Type                | Default    | What it does                         |
+| -------------------------------------------------------------- | ------------------- | ---------- | ------------------------------------ |
+| [`dir`](07-docs-and-blog.md#dir)                               | `string`            | `'./docs'` | The directory of the pages           |
+| [`routeBase`](07-docs-and-blog.md#routebase)                   | `string`            | `'/'`      | Where the docs are served            |
+| [`pages`](07-docs-and-blog.md#pages)                           | `boolean`           | `true`     | The ready-made pages                 |
+| [`locales`](07-docs-and-blog.md#locales)                       | `string[] \| false` | detected   | The language directories             |
+| [`author`](02-site.md#a-default-author)                        | `string`            | none       | The author of a page that names none |
+| [`readingTime`](07-docs-and-blog.md#readingtime)               | `boolean`           | `false`    | The minutes to read a page           |
+| [`editLink`](07-docs-and-blog.md#editlink)                     | `boolean \| string` | `true`     | The "Edit this page" link            |
+| [`llms`](07-docs-and-blog.md#llms)                             | `boolean`           | `true`     | Files for language models            |
+| [`collapsibleSidebar`](07-docs-and-blog.md#collapsiblesidebar) | `boolean`           | `false`    | Folds the sidebar's top level        |
+| [`sections`](08-sections.md)                                   | `object`            | none       | One directory per part of the docs   |
 
 ## `blog`
 
 `blog: {}` takes every default; without `blog`, the site has no blog.
 
-| Option                             | Type                | Default    | What it does                         |
-| ---------------------------------- | ------------------- | ---------- | ------------------------------------ |
-| [`dir`](16-dir.md)                 | `string`            | `'./blog'` | The directory of the posts           |
-| [`routeBase`](17-routeBase.md)     | `string`            | `'/'`      | Where the blog is served             |
-| [`pages`](18-pages.md)             | `boolean`           | `true`     | The ready-made pages                 |
-| [`locales`](19-locales.md)         | `string[] \| false` | detected   | The language directories             |
-| [`readingTime`](20-readingTime.md) | `boolean`           | `true`     | The minutes to read a post           |
-| [`author`](21-author.md)           | `string`            | none       | The author of a post that names none |
-| [`editLink`](22-editLink.md)       | `boolean \| string` | `true`     | The link to edit a post              |
-| [`llms`](23-llms.md)               | `boolean`           | `true`     | Files for language models            |
-| [`perPage`](26-perPage.md)         | `number`            | `10`       | Posts on each page of the index      |
-| [`feed`](27-feed.md)               | `boolean \| object` | `true`     | The RSS feed                         |
+| Option                                           | Type                | Default    | What it does                         |
+| ------------------------------------------------ | ------------------- | ---------- | ------------------------------------ |
+| [`dir`](07-docs-and-blog.md#dir)                 | `string`            | `'./blog'` | The directory of the posts           |
+| [`routeBase`](07-docs-and-blog.md#routebase)     | `string`            | `'/'`      | Where the blog is served             |
+| [`pages`](07-docs-and-blog.md#pages)             | `boolean`           | `true`     | The ready-made pages                 |
+| [`locales`](07-docs-and-blog.md#locales)         | `string[] \| false` | detected   | The language directories             |
+| [`author`](02-site.md#a-default-author)          | `string`            | none       | The author of a post that names none |
+| [`readingTime`](07-docs-and-blog.md#readingtime) | `boolean`           | `true`     | The minutes to read a post           |
+| [`editLink`](07-docs-and-blog.md#editlink)       | `boolean \| string` | `true`     | The link to edit a post              |
+| [`llms`](07-docs-and-blog.md#llms)               | `boolean`           | `true`     | Files for language models            |
+| [`perPage`](07-docs-and-blog.md#perpage)         | `number`            | `10`       | Posts on each page of the index      |
+| [`feed`](07-docs-and-blog.md#feed)               | `boolean \| object` | `true`     | The RSS feed                         |
 
 ## Found in the project
 
@@ -101,6 +101,14 @@ Some values need no option, and are read from the project:
 
 ## Errors
 
-An unknown key stops the build at any depth, and names its path and the option
-it looks like: `docs.routebase` is answered with `docs.routeBase`. Links in
-`nav`, `social` and `homeLink` are paths or `http(s)`, `mailto` and `tel` URLs.
+An option that does not exist, or has a value of the wrong kind, stops the build,
+and the error says which one and where:
+
+```
+jaamd: invalid configuration
+✖ Unrecognized key: "routebase"
+  → at docs
+```
+
+A link in `nav`, `social` or `homeLink` is a path or an `http(s)`, `mailto` or
+`tel` URL.

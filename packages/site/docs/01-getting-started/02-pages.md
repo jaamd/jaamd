@@ -29,35 +29,17 @@ previous and next links.
 - The first `# Heading` is the page title.
 - The `##` and `###` headings make the page's table of contents. Wrap headings
   in `<div data-toc-ignore>` to leave them out.
-- Removing the prefixes must leave every page and chapter with a unique path.
+- Removing the prefixes must leave every page with a path of its own.
 
 Invalid nesting and duplicate paths stop the build and name the conflicting
 files.
 
-## Adding a page
-
-`jaad new` writes one, numbered after the last page or chapter of its folder,
-with its title as the heading:
-
-```bash
-npx jaad new "Deployment"
-npx jaad new "Themes" --chapter guides
-```
-
-`--chapter` finds a chapter by its name in the URL, `guides` for
-`02-guides/`, and makes the next one when there is none. It writes in `docs/`
-and does not read the config: pass another
-[`dir`](../03-configuration/16-dir.md), or a section's `dir`, as
-`--docs-dir`. In docs of several [languages](../02-guides/01-languages.md),
-pass the page's as `--lang it`. It refuses a title that would take the URL of
-a page already in the folder.
-
 ## The opening page
 
 The file that sorts first opens the documentation at
-[`routeBase`](../03-configuration/17-routeBase.md), which is `/` by default. Its
-browser title is the site name alone, and its own slug redirects to it: with
-`routeBase: '/docs'`, `01-introduction.md` opens at `/docs/`, and
+[`routeBase`](../03-configuration/07-docs-and-blog.md#routebase), which is `/`
+by default. Its browser title is the site name alone, and its own slug redirects
+to it: with `routeBase: '/docs'`, `01-introduction.md` opens at `/docs/`, and
 `/docs/introduction/` redirects there.
 
 ## Linking between pages
@@ -75,7 +57,7 @@ editor. A link to a file that does not exist stops the build.
 
 A larger site can split its documentation into sections, each from a directory
 of its own, with its own chapters and sidebar group. The rules above apply
-inside each one. See [`sections`](../03-configuration/24-sections.md).
+inside each one. See [`sections`](../03-configuration/08-sections.md).
 
 ## Overriding the file tree
 
