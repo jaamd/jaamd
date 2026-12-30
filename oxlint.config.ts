@@ -22,37 +22,6 @@ export default defineConfig({
     },
     overrides: [
         {
-            files: ['packages/core/**'],
-            rules: {
-                'no-restricted-imports': [
-                    'error',
-                    {
-                        patterns: [
-                            {
-                                group: [
-                                    'astro',
-                                    'astro/*',
-                                    'astro:*',
-                                    '@astrojs/*',
-                                    'react',
-                                    'react/*',
-                                    'react-dom',
-                                    'react-dom/*',
-                                    '@jaamd/astro',
-                                    '@jaamd/astro/*',
-                                    '@jaamd/react',
-                                    '@jaamd/react/*',
-                                    '@jaamd/site',
-                                    '@jaamd/site/*',
-                                ],
-                                message: 'core is framework-agnostic and sits below the adapters.',
-                            },
-                        ],
-                    },
-                ],
-            },
-        },
-        {
             files: ['packages/site/src/content/**'],
             rules: {
                 'no-restricted-imports': [

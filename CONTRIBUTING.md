@@ -23,13 +23,15 @@ Each check runs per package as well, for example `pnpm --filter @jaamd/site test
 
 A test goes in the cheapest tier that can see the bug:
 
-- `tests/unit` for logic.
-- `tests/build` for what a build writes. Each project needing its own configuration is built from inline config, with `tests/build/projects.mjs` in `@jaamd/site`.
+- A unit test for logic: `tests/unit` in `@jaamd/site`, `tests/*.test.ts` in the others.
+- `tests/build` for what a build writes. A project needing its own configuration is built from inline config, with `tests/build/helpers.mjs` in `@jaamd/site`.
 - `tests/consumer` only for what shows up when the packed tarball is installed: resolution, the files shipped, the conventions read from a project.
+
+What the tests of several packages use is in `tests/`, at the root.
 
 ## Documentation
 
-Each package's documentation is the markdown in its `docs/` folder, published
+Each package's documentation is the Markdown in its `docs/` folder, published
 with it: `packages/astro/docs/` for JAAMD, `packages/react/docs/` for JAAMD in
 React, `packages/site/docs/` for JAAD and JAAB. The
 `docs/` project renders them as docs.jaamd.org, one section each: preview it
@@ -38,20 +40,16 @@ in JAAMD's.
 Link between pages by file, relative to the page you are writing, even across
 packages; the build fails on a link to a file that does not exist.
 
-An option has a page of its own in its package's `configuration` chapter, with
-its use cases, and a row in that chapter's index. An option the docs and the
-blog both have is one page. A page that moves gets an entry in
-`MOVED`, in `docs/worker.ts`, so its old address redirects.
+An option has a row in the first page of its package's `configuration` chapter,
+with its type and default, and its examples in a page of that chapter: one for
+each option, or in `@jaamd/site` one for each subject. A page that moves gets an
+entry in `MOVED`, in `docs/worker.ts`, so its old address redirects.
 
 The `site/` project is jaamd.org, the landing page with the live editor: preview
-it with `pnpm --filter site dev`. Its Worker sends the old `jaamd.org/docs/...`
-addresses to docs.jaamd.org. jaamd.org deploys from `main`; docs.jaamd.org
+it with `pnpm --filter site dev`. Its `public/_redirects` sends the old
+`jaamd.org/docs/...` addresses to docs.jaamd.org. jaamd.org deploys from `main`; docs.jaamd.org
 documents what is on npm, so it deploys from the release tags. To ship a fix to
 the documentation alone, run the `Deploy docs` workflow by hand on `main`.
-
-Every product is written the same way: "Just Another Astro …", the name in
-italic serif, and "<Subject>, refined." (`Markdown, refined.`,
-`Documentation, refined.`), in the README headers and the social images alike.
 
 ## The layers of `@jaamd/site`
 
@@ -85,12 +83,11 @@ committed.
 
 ### 1. Write `palette.js`
 
-Fourteen colours per palette. A `dual` theme fills both `light` and `dark`, the
-others leave one `null`.
+Fourteen colours per palette. A `dual` theme has both `light` and `dark`, the
+others one of the two.
 
 ```js
 export default {
-    light: null,
     dark: {
         recessed: '#21222c', // below the background: code-tab header
         base: '#282a36', // the background itself
@@ -108,14 +105,14 @@ export default {
 }
 ```
 
-Most palettes document these levels already: Catppuccin has `mantle/base/surface0/
-overlay0/text`, Gruvbox the `bg0_h/bg0/bg1/bg2`, Rosé Pine `base/surface/muted`,
-Tokyo Night `bg_dark/bg/bg_highlight/comment`.
+Most palettes document these levels already: Catppuccin has
+`mantle/base/surface0/overlay0/text`, Gruvbox the `bg0_h/bg0/bg1/bg2`, Rosé Pine
+`base/surface/muted`, Tokyo Night `bg_dark/bg/bg_highlight/comment`.
 
 Where a palette wants a token off the recipe, add it under `overrides`:
 
 ```js
-    overrides: { "blockquote-fg": "#6272a4" },
+    overrides: { 'blockquote-fg': '#6272a4' },
 ```
 
 ### 2. Declare it
@@ -135,8 +132,8 @@ pnpm build
 pnpm --filter @jaamd/core --filter @jaamd/astro test
 ```
 
-The test names the missing level, an unknown Shiki theme, or a token no other
-theme lacks.
+The build stops at a colour the palette lacks, naming the variable that needs it.
+The tests name a Shiki theme that does not exist, and a variable no theme can set.
 
 ## Translating the interface
 
@@ -153,7 +150,7 @@ To contribute another language:
    value. Do not leave empty strings.
 3. Import the catalogue in `packages/site/src/content/ui.ts` and add its language code
    to `UI_CATALOGS`.
-4. Add the language to the list in `packages/site/docs/03-configuration/15-ui.md`.
+4. Add the language to the list in `packages/site/docs/03-configuration/06-ui.md`.
    The tests check every registered catalogue for missing or empty strings.
 5. Run the checks above.
 
