@@ -1,13 +1,12 @@
 ---
 label: Welcome
-description: What JAAMD, JAAD and JAAB are, and which one to start with.
+description: What JAAMD is, on Astro, on React and as a whole site, and where to start.
 ---
 
 # Welcome to JAAMD
 
 JAAMD refines Markdown. It is documented here in three parts: JAAMD itself; its
-version for React; and JAAD and JAAB, the documentation and the blog built on
-it.
+version for React; and the documentation and the blog built on it.
 
 ## JAAMD
 
@@ -30,13 +29,13 @@ project, as components.
 npm install @jaamd/react
 ```
 
-## JAAD and JAAB
+## Docs and blog
 
 [`@jaamd/site`](../../packages/site/docs/00-overview.md) builds a whole site
-from folders of Markdown files. JAAD is its documentation, with navigation and
-search; JAAB its blog, with an index and a feed. A site has either, or both,
-with the same header, themes, languages and metadata, and JAAMD rendering every
-page. This site is built with it.
+from folders of Markdown files: documentation, with navigation and search, and a
+blog, with an index and a feed. A site has either, or both, with the same header,
+themes, languages and metadata, and JAAMD rendering every page. This site is
+built with it.
 
 ```bash
 npm create @jaamd@latest

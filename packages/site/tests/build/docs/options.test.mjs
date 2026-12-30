@@ -80,7 +80,7 @@ describe('docs at the root, with a header and a footer', () => {
     test('a footer line of its own has the credit where it says', () => {
         assert.match(
             home,
-            /<p class="site-footer-credit">© 2026 Example · Built with <a href="https:\/\/docs\.jaamd\.org\/site">JAAD<\/a>\.<\/p>/,
+            /<p class="site-footer-credit">© 2026 Example · Built with <a href="https:\/\/jaamd\.org">JAAMD<\/a>\.<\/p>/,
         )
     })
 })

@@ -77,7 +77,7 @@ footer: '© 2026 Me · <a href="/privacy/">Privacy</a> · :feed · :credit',
 
 Two placeholders stand for a link:
 
-- `:credit` is the "Built with" credit, which names JAAD, JAAB or both;
+- `:credit` is the "Built with JAAMD" credit;
 - `:feed` is the feed of the blog, in the page's language or else in the default
   one. It is nothing on a site without a feed.
 

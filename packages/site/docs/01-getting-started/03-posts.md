@@ -7,9 +7,9 @@ description: 'Write a post: its file, its date and the fields it can set.'
 A post is a Markdown file in `blog/`. Its URL, below the blog's
 [`routeBase`](../03-configuration/07-docs-and-blog.md#routebase), is its file
 name without the date in front, if there is one:
-`2026-11-22-introducing-jaab.md` and `introducing-jaab.md` are both
-`/introducing-jaab/`. A post with images beside it is a directory with an
-`index.md`: `introducing-jaab/index.md` is `/introducing-jaab/` too.
+`2026-11-22-first-release.md` and `first-release.md` are both
+`/first-release/`. A post with images beside it is a directory with an
+`index.md`: `first-release/index.md` is `/first-release/` too.
 
 A folder of posts keeps its path in the URL: `notes/2026-11-22-tea.md` is
 `/notes/tea/`. Only the file name loses its date.
@@ -18,9 +18,9 @@ A folder of posts keeps its path in the URL: `notes/2026-11-22-tea.md` is
 
 ```yaml
 ---
-title: Introducing JAAB
+title: First release
 date: 2026-11-22
-tags: [jaab, release]
+tags: [release, notes]
 ---
 ```
 

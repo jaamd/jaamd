@@ -1,11 +1,11 @@
 ---
-title: Introducing JAAB
+title: First release
 date: 2026-11-22
 lastUpdated: 2026-11-24
-tags: [jaab, release]
+tags: [release, notes]
 ---
 
-JAAB is a blog for Astro, on the same shell as JAAD.
+A blog for Astro, on the same shell as the docs.
 
 <!-- more -->
 

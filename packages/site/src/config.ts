@@ -123,12 +123,6 @@ export function parseConfig(options: SiteUserConfig): SiteConfig {
     return config
 }
 
-/** A name the footer credits. */
-export interface SiteCredit {
-    name: string
-    href: string
-}
-
 /** What `virtual:jaamd/site` serves: the options, plus what the project could
  *  tell. Inferred fields are null when unavailable. */
 export interface SiteResolvedConfig extends Omit<SiteConfig, 'docs' | 'blog'> {
@@ -143,15 +137,11 @@ export interface SiteResolvedConfig extends Omit<SiteConfig, 'docs' | 'blog'> {
     /** CSS variables of the fonts in Astro's `fonts`, past the shell's own. */
     fonts: string[]
     feeds: SiteFeed[]
-    credits: SiteCredit[]
     /** Null on a site without docs. */
     docs: DocsResolvedConfig | null
     /** Null on a site without a blog. */
     blog: BlogResolvedConfig | null
 }
-
-const DOCS_CREDIT: SiteCredit = { name: 'JAAD', href: 'https://docs.jaamd.org/site' }
-const BLOG_CREDIT: SiteCredit = { name: 'JAAB', href: 'https://docs.jaamd.org/site' }
 
 const FAVICONS = ['favicon.svg', 'favicon.ico', 'favicon.png']
 const OG_IMAGES = ['og-image.png', 'og-image.jpg', 'og-image.jpeg', 'og-image.webp']
@@ -198,7 +188,6 @@ export function resolveConfig(config: SiteConfig, project: Project, fonts: strin
         defaultLocale: localeCode(locales, config.lang),
         fonts,
         feeds: blog ? blogFeeds(blog, config.title) : [],
-        credits: [...(docs ? [DOCS_CREDIT] : []), ...(blog ? [BLOG_CREDIT] : [])],
         docs,
         blog,
     }

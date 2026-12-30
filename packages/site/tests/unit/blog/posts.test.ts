@@ -3,13 +3,13 @@ import { test } from 'node:test'
 import { comparePosts, indexSlug, pageCount, pagePosts, postSlug } from '../../../src/content/blog/model/posts.ts'
 
 test('a slug is the file name, without its date', () => {
-    assert.equal(postSlug('2026-11-22-introducing-jaab.md'), 'introducing-jaab')
+    assert.equal(postSlug('2026-11-22-first-release.md'), 'first-release')
     assert.equal(postSlug('Hello World.md'), 'hello-world')
     assert.equal(postSlug('releases/2026-11-22-v1.md'), 'releases/v1')
 })
 
 test('a post with images beside it is named by its directory', () => {
-    assert.equal(postSlug('2026-11-22-introducing-jaab/index.md'), 'introducing-jaab')
+    assert.equal(postSlug('2026-11-22-first-release/index.md'), 'first-release')
 })
 
 test("the blog's own index.md is no post", () => {

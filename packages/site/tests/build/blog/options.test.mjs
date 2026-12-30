@@ -110,7 +110,7 @@ describe('a blog at /blog, below a base, in the language of the site', () => {
     test('the footer and the 404 are in its language', () => {
         assert.match(
             site.read('blog/index.html'),
-            /Realizzato con <a href="https:\/\/docs\.jaamd\.org\/site">JAAB<\/a> · <a href="\/repo\/blog\/rss\.xml">Feed RSS<\/a>/,
+            /Realizzato con <a href="https:\/\/jaamd\.org">JAAMD<\/a> · <a href="\/repo\/blog\/rss\.xml">Feed RSS<\/a>/,
         )
         assert.match(site.read('404.html'), /<p class="site-not-found-text">La pagina che cerchi non esiste\.<\/p>/)
         assert.match(site.read('404.html'), />Torna alla pagina iniziale<\/a>/)

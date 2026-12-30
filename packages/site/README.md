@@ -1,8 +1,8 @@
 # @jaamd/site
 
 Documentation, a blog, or both, from folders of Markdown files, as an
-[Astro](https://astro.build) integration. The docs are **JAAD**, Just Another
-Astro Docs; the blog is **JAAB**, Just Another Astro Blog.
+[Astro](https://astro.build) integration. [JAAMD](https://jaamd.org) renders the
+Markdown.
 
 ```bash
 npm create @jaamd@latest

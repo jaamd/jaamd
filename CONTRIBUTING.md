@@ -33,7 +33,7 @@ What the tests of several packages use is in `tests/`, at the root.
 
 Each package's documentation is the Markdown in its `docs/` folder, published
 with it: `packages/astro/docs/` for JAAMD, `packages/react/docs/` for JAAMD in
-React, `packages/site/docs/` for JAAD and JAAB. The
+React, `packages/site/docs/` for `@jaamd/site`. The
 `docs/` project renders them as docs.jaamd.org, one section each: preview it
 with `pnpm --filter docs dev`. What React shares with Astro is documented once,
 in JAAMD's.

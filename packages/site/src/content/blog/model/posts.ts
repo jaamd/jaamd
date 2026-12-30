@@ -2,7 +2,7 @@
 
 import { slug as githubSlug } from 'github-slugger'
 
-/** An optional date before the name, as in `2026-11-22-introducing-jaab.md`. */
+/** An optional date before the name, as in `2026-11-22-first-release.md`. */
 const DATE_PREFIX = /^\d{4}-\d{2}-\d{2}-(.+)$/
 
 /** A post's slug from its path below `blog.dir`: the file name, or the

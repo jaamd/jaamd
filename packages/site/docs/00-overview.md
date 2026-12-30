@@ -5,9 +5,7 @@ description: '@jaamd/site turns folders of Markdown files into documentation, a 
 # Overview
 
 `@jaamd/site` is an Astro integration that turns folders of Markdown files into
-a site: documentation, a blog, or both. The docs are **JAAD**, Just Another
-Astro Docs; the blog is **JAAB**, Just Another Astro Blog. One package and one
-configuration hold them.
+a site: documentation, a blog, or both, from one package and one configuration.
 
 ```js
 // astro.config.mjs
@@ -63,13 +61,13 @@ See [Docs pages](01-getting-started/02-pages.md) and
 A post is a file, and it is published when it is in the folder: there are no
 drafts to hide and no dates to wait for.
 
-| In `blog/`                       | On the site                           |
-| -------------------------------- | ------------------------------------- |
-| `index.md`                       | the text above the list of posts      |
-| `2026-11-22-introducing-jaab.md` | `/introducing-jaab/`                  |
-| `photos/index.md`                | `/photos/`, with its images beside it |
-|                                  | `/page/2/`, the older posts           |
-|                                  | `/rss.xml`, the newest posts in full  |
+| In `blog/`                    | On the site                           |
+| ----------------------------- | ------------------------------------- |
+| `index.md`                    | the text above the list of posts      |
+| `2026-11-22-first-release.md` | `/first-release/`                     |
+| `photos/index.md`             | `/photos/`, with its images beside it |
+|                               | `/page/2/`, the older posts           |
+|                               | `/rss.xml`, the newest posts in full  |
 
 See [Posts](01-getting-started/03-posts.md) and
 [Feed and metadata](02-guides/03-feed.md).

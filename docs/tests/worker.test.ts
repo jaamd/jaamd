@@ -5,7 +5,7 @@ import worker, { movedTo, retiredTo } from '../worker.ts'
 const FILES: Record<string, string> = {
     '/site/getting-started/installation/': '<html>installation</html>',
     '/site/getting-started/installation.md': '# Installation',
-    '/site/overview.md': '# JAAD and JAAB',
+    '/site/overview.md': '# Overview',
     '/jaamd/overview.md': '# JAAMD',
     '/welcome.md': '# Welcome to JAAMD',
     '/search-index.json': '{}',
@@ -69,7 +69,7 @@ test('a path that starts with // is looked up on this site, not on another host'
 test('the opening pages map to their own Markdown', async () => {
     assert.equal(await (await get('/', 'text/markdown')).text(), '# Welcome to JAAMD')
     assert.equal(await (await get('/jaamd/', 'text/markdown')).text(), '# JAAMD')
-    assert.equal(await (await get('/site', 'text/markdown')).text(), '# JAAD and JAAB')
+    assert.equal(await (await get('/site', 'text/markdown')).text(), '# Overview')
 })
 
 test('files keep their own type when Markdown is preferred', async () => {

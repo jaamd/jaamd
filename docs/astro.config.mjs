@@ -12,7 +12,7 @@ export default defineConfig({
             title: 'JAAMD Docs',
             logo: '/mark.svg',
             homeLink: 'https://jaamd.org',
-            description: 'Markdown, refined: the documentation of JAAMD, JAAD and JAAB.',
+            description: 'Markdown, refined: the documentation of JAAMD.',
             // Each page's card; public/og-image.png stays the image of the pages without one.
             ogImageRenderer: './src/og-image.ts',
             footer: 'MIT License · <a href="https://github.com/jaamd/jaamd">GitHub</a> · <a href="https://www.npmjs.com/org/jaamd">npm</a>',
@@ -24,7 +24,7 @@ export default defineConfig({
                 sections: {
                     jaamd: { dir: '../packages/astro/docs', label: 'JAAMD' },
                     react: { dir: '../packages/react/docs', label: 'JAAMD for React' },
-                    site: { dir: '../packages/site/docs', label: 'JAAD and JAAB' },
+                    site: { dir: '../packages/site/docs', label: 'Docs and blog' },
                 },
                 collapsibleSidebar: true,
             },

@@ -68,10 +68,10 @@ describe('docs at the root and a blog at /blog', () => {
         }
     })
 
-    test('both name the same people, and the footer credits both', () => {
+    test('both name the same people, and the footer credits JAAMD once', () => {
         for (const html of [guide, post]) {
             assert.match(html, /<a href="https:\/\/ada\.example" rel="author">Ada Lovelace<\/a>/)
-            assert.match(html, /Built with <a [^>]*>JAAD<\/a> and <a [^>]*>JAAB<\/a> · <a href="\/blog\/rss\.xml">/)
+            assert.match(html, /Built with <a [^>]*>JAAMD<\/a> · <a href="\/blog\/rss\.xml">/)
         }
     })
 

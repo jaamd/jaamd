@@ -11,7 +11,7 @@ const site = openBuild(fileURLToPath(new URL('../../fixture-blog/dist', import.m
 const SITE = 'https://blog.example.com'
 
 const index = site.read('index.html')
-const jaab = site.read('introducing-jaab/index.html')
+const release = site.read('first-release/index.html')
 const oxlint = site.read('oxlint/index.html')
 const feed = site.read('rss.xml')
 
@@ -23,7 +23,7 @@ const listed = (html) => {
 }
 
 test('the index lists the posts newest first, then by slug on the same day, a page at a time', () => {
-    assert.deepEqual(listed(index), ['/oxlint/', '/introducing-jaab/'])
+    assert.deepEqual(listed(index), ['/oxlint/', '/first-release/'])
     assert.deepEqual(listed(site.read('page/2/index.html')), ['/hello/', '/same-day/'])
     assert.ok(!site.files.includes('page/1/index.html'), 'the first page is the index itself')
     assert.ok(!site.files.includes('page/3/index.html'))
@@ -38,13 +38,13 @@ test('blog/index.md introduces the index, and is no post', () => {
 })
 
 test('a post has its date, its minutes and its authors above, its update below and its neighbours', () => {
-    assert.match(jaab, /<time datetime="2026-11-22T00:00:00\.000Z">Nov 22, 2026<\/time>/)
-    assert.match(jaab, /<span>1 min read<\/span>/)
-    assert.match(jaab, /Updated <time datetime="2026-11-24T00:00:00\.000Z">Nov 24, 2026<\/time>/)
-    assert.match(jaab, /href="\/hello\/" rel="prev"[\s\S]*href="\/oxlint\/" rel="next"/)
+    assert.match(release, /<time datetime="2026-11-22T00:00:00\.000Z">Nov 22, 2026<\/time>/)
+    assert.match(release, /<span>1 min read<\/span>/)
+    assert.match(release, /Updated <time datetime="2026-11-24T00:00:00\.000Z">Nov 24, 2026<\/time>/)
+    assert.match(release, /href="\/hello\/" rel="prev"[\s\S]*href="\/oxlint\/" rel="next"/)
 
     // The blog's default author, then the two the post names.
-    assert.match(jaab, /<span>Ada Lovelace<\/span><\/p>/)
+    assert.match(release, /<span>Ada Lovelace<\/span><\/p>/)
     assert.match(
         oxlint,
         /<span>Ada Lovelace and <a href="https:\/\/example\.com\/grace" rel="author">Grace Hopper<\/a><\/span><\/p>/,
@@ -66,37 +66,37 @@ test('a link to the file of a post, or of the index, leads to its page', () => {
 })
 
 test('a post has its table of contents and the page actions beside it', () => {
-    const [aside] = jaab.match(/<aside class="site-page-aside[\s\S]*?<\/aside>/)
+    const [aside] = release.match(/<aside class="site-page-aside[\s\S]*?<\/aside>/)
     assert.match(aside, /<a href="#three-ways-in" class="site-toc-link">/)
-    assert.match(aside, /data-md-href="\/introducing-jaab\.md"/)
+    assert.match(aside, /data-md-href="\/first-release\.md"/)
 })
 
 test('a post is an article, with its dates, tags and authors', () => {
-    assert.equal(metaOf(jaab, 'og:type'), 'article')
-    assert.equal(metaOf(jaab, 'article:published_time'), '2026-11-22T00:00:00.000Z')
-    assert.equal(metaOf(jaab, 'article:modified_time'), '2026-11-24T00:00:00.000Z')
-    assert.equal(metaOf(jaab, 'article:tag'), 'jaab')
+    assert.equal(metaOf(release, 'og:type'), 'article')
+    assert.equal(metaOf(release, 'article:published_time'), '2026-11-22T00:00:00.000Z')
+    assert.equal(metaOf(release, 'article:modified_time'), '2026-11-24T00:00:00.000Z')
+    assert.equal(metaOf(release, 'article:tag'), 'release')
     assert.match(
         oxlint,
         /<meta property="article:author" content="Ada Lovelace"><meta property="article:author" content="https:\/\/example\.com\/grace">/,
     )
 
-    const data = jsonLdOf(jaab)
+    const data = jsonLdOf(release)
     assert.equal(data['@type'], 'BlogPosting')
     assert.equal(data.datePublished, '2026-11-22T00:00:00.000Z')
     // The site's social image, the one Open Graph has: Google asks an article for one.
     assert.equal(data.image, `${SITE}/og-image.png`)
-    assert.equal(metaOf(jaab, 'og:image'), `${SITE}/og-image.png`)
+    assert.equal(metaOf(release, 'og:image'), `${SITE}/og-image.png`)
 })
 
 test('without a description, a post has the text before <!-- more -->', () => {
-    assert.equal(metaOf(jaab, 'description'), 'JAAB is a blog for Astro, on the same shell as JAAD.')
+    assert.equal(metaOf(release, 'description'), 'A blog for Astro, on the same shell as the docs.')
 })
 
 test('the feed carries every post in full, with absolute urls, its tags and its authors', () => {
     assert.equal(feed.match(/<item>/g).length, 4)
-    assert.match(feed, /<link>https:\/\/blog\.example\.com\/introducing-jaab\/<\/link>/)
-    assert.match(feed, /<category>jaab<\/category><category>release<\/category>/)
+    assert.match(feed, /<link>https:\/\/blog\.example\.com\/first-release\/<\/link>/)
+    assert.match(feed, /<category>release<\/category><category>notes<\/category>/)
     assert.match(feed, /<dc:creator>Ada Lovelace<\/dc:creator><dc:creator>Grace Hopper<\/dc:creator>/)
     assert.match(
         feed,
@@ -109,20 +109,17 @@ test('the feed carries every post in full, with absolute urls, its tags and its 
 })
 
 test('every page links the feed: in the head, in the header and in the footer', () => {
-    for (const page of ['index.html', 'introducing-jaab/index.html', '404.html']) {
+    for (const page of ['index.html', 'first-release/index.html', '404.html']) {
         const html = site.read(page)
         assert.match(html, /<link rel="alternate" type="application\/rss\+xml" title="Fixture blog" href="\/rss\.xml">/)
         assert.match(html, /<a href="\/rss\.xml" class="site-icon-button" aria-label="RSS feed"/)
-        assert.match(
-            html,
-            /Built with <a href="https:\/\/docs\.jaamd\.org\/site">JAAB<\/a> · <a href="\/rss\.xml">RSS feed<\/a>/,
-        )
+        assert.match(html, /Built with <a href="https:\/\/jaamd\.org">JAAMD<\/a> · <a href="\/rss\.xml">RSS feed<\/a>/)
     }
 })
 
 test('each post has its Markdown, its images where the build put them, and llms.txt lists it', () => {
-    const markdown = site.read('introducing-jaab.md')
-    assert.match(markdown, /^# Introducing JAAB\n/)
+    const markdown = site.read('first-release.md')
+    assert.match(markdown, /^# First release\n/)
     assert.doesNotMatch(markdown, /<!-- more -->/)
 
     const [, src] = markdown.match(/!\[The index of a blog\]\(https:\/\/blog\.example\.com\/([^)]+)\)/)
@@ -131,5 +128,5 @@ test('each post has its Markdown, its images where the build put them, and llms.
     const llms = site.read('llms.txt')
     assert.match(llms, /^# Fixture blog\n\n> Build fixture for the blog of @jaamd\/site\.\n/)
     assert.match(llms, /- \[Moving every site to oxlint\]\(https:\/\/blog\.example\.com\/oxlint\.md\): One linter/)
-    assert.match(site.read('llms-full.txt'), /^Source: https:\/\/blog\.example\.com\/introducing-jaab\.md$/m)
+    assert.match(site.read('llms-full.txt'), /^Source: https:\/\/blog\.example\.com\/first-release\.md$/m)
 })

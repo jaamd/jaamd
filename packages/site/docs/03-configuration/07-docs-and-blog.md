@@ -29,7 +29,7 @@ docs: {},
 blog: { routeBase: '/blog' },
 ```
 
-The index of the blog is then at `/blog/`, a post at `/blog/introducing-jaab/` and
+The index of the blog is then at `/blog/`, a post at `/blog/first-release/` and
 the feed at `/blog/rss.xml`.
 
 With the docs at `/docs`, the root is free for a home page of the project's own,

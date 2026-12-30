@@ -198,7 +198,7 @@ export function exportMarkdown(page: ExportablePage, context: MarkdownExportCont
         return [SKIP, index]
     })
 
-    // A comment, such as JAAB's `<!-- more -->`, is not on the page: it stays out
+    // A comment, such as a post's `<!-- more -->`, is not on the page: it stays out
     // here too. One inside a code block is text, and is kept.
     visit(tree, 'html', (node, index, parent) => {
         if (index === undefined || !parent || !HTML_COMMENT.test(node.value.trim())) {
