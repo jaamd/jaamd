@@ -1,5 +1,5 @@
 ---
-import SiteMeta from "@jaamd/jaad/components/SiteMeta.astro";
+import Meta from "@jaamd/site/Meta.astro";
 import { withBase } from "../utils/base";
 import "../styles/site.css";
 
@@ -10,7 +10,7 @@ interface Props {
 
 const {
   pageTitle,
-  description = "A website with its own JAAD documentation.",
+  description = "A website with its own documentation.",
 } = Astro.props;
 const title = [pageTitle, "__SITE_TITLE__"].filter(Boolean).join(" | ");
 ---
@@ -21,7 +21,7 @@ const title = [pageTitle, "__SITE_TITLE__"].filter(Boolean).join(" | ");
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <title>{title}</title>
-    <SiteMeta head={{ title, description }} />
+    <Meta {title} {description} />
     <link rel="icon" href={withBase("/favicon.svg")} />
   </head>
   <body>
@@ -36,6 +36,6 @@ const title = [pageTitle, "__SITE_TITLE__"].filter(Boolean).join(" | ");
     <main>
       <slot />
     </main>
-    <footer class="landing-chrome landing-footer">Built with JAAD.</footer>
+    <footer class="landing-chrome landing-footer">Built with JAAMD.</footer>
   </body>
 </html>

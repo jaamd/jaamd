@@ -71,7 +71,7 @@ export default defineConfig({
 `@jaamd/astro` is published as TypeScript and `.astro` source, which any Astro
 project compiles. It is not consumable from plain Node, a CommonJS build, or a
 TypeScript project using `"moduleResolution": "node16"`: outside Astro, use
-the compiled [`@jaamd/core`](../05-advanced/03-other-frameworks.md).
+the compiled [`@jaamd/core`](../05-advanced/02-other-frameworks.md).
 
 ## Wrapping your content
 
@@ -97,14 +97,3 @@ injects the stylesheet. No other configuration is required: the
 The processor is extended, never replaced: Sätteri gets mdast plugins and the
 directive syntax, `unified()` gets the remark plugins. Any other processor is
 left alone, with a warning.
-
-> [!IMPORTANT]
-> `<MarkdownContent>` loads the stylesheets for you. If you render Markdown
-> **without** it, import them yourself in your layout frontmatter:
->
-> ```astro
-> ---
-> import '@jaamd/astro/default.css'
-> import '@jaamd/astro/styles.css'
-> ---
-> ```

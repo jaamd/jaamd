@@ -31,7 +31,12 @@ function setUp(plugin: StarlightPlugin, config: object = {}, integrations: { nam
 
 /** The names of the plugins the added integration registers on Sätteri, and the script it injects. */
 function runIntegration(integration: AstroIntegration) {
-    const options = { mdastPlugins: [] as { name: string }[], hastPlugins: [] as unknown[], features: {} }
+    type Plugin = { name: string }
+    const options = {
+        mdastPlugins: [] as (Plugin | ((document: { source: string }) => Plugin))[],
+        hastPlugins: [] as unknown[],
+        features: {},
+    }
     let script = ''
     const hook = integration.hooks['astro:config:setup'] as (options: unknown) => void
 
@@ -44,7 +49,7 @@ function runIntegration(integration: AstroIntegration) {
     })
 
     const names = options.mdastPlugins.map((plugin) => {
-        return plugin.name
+        return (typeof plugin === 'function' ? plugin({ source: '' }) : plugin).name
     })
     return { names, hastPlugins: options.hastPlugins, script }
 }

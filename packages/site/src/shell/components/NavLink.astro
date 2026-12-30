@@ -1,0 +1,21 @@
+---
+import type { SiteResolvedConfig } from '../../config.ts'
+import { withDeploymentBase } from '../../content/urls.ts'
+
+interface Props {
+    link: SiteResolvedConfig['nav'][number]
+    class: string
+}
+
+const { link, class: className } = Astro.props
+const isExternal = link.href.startsWith('http')
+---
+
+<a
+    href={withDeploymentBase(link.href, import.meta.env.BASE_URL)}
+    class={className}
+    target={isExternal ? '_blank' : undefined}
+    rel={isExternal ? 'noopener noreferrer' : undefined}
+>
+    {link.label}
+</a>

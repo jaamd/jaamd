@@ -62,3 +62,17 @@ test('the lightbox sets its own margin, so a reset cannot pin it to a corner', (
 test("the keyboard does not stop on the anchor of the footnotes' hidden title", () => {
     assert.match(css, /\.sr-only \.jaamd-heading-link\s*\{\s*display:\s*none/)
 })
+
+const RULES = {
+    // A browser that does not know `scripting` skips the rule: the hidden state cannot depend on it.
+    'without scripting every tab panel shows':
+        /@media \(scripting: none\)\s*\{[^@]*\.jaamd-code-tab-panel\s*\{\s*display:\s*block/,
+    'without scripting a spoiler is readable':
+        /@media \(scripting: none\)\s*\{\s*& \.jaamd-spoiler\s*\{\s*background-color:\s*var\(--jaamd-spoiler-revealed-bg\)/,
+}
+
+for (const [what, rule] of Object.entries(RULES)) {
+    test(what, () => {
+        assert.match(css, rule)
+    })
+}

@@ -1,18 +1,14 @@
 'use client'
 
 import type { ComponentPropsWithoutRef, ReactElement, ReactNode } from 'react'
-import { enhance, type Features, type Labels } from '@jaamd/core/client'
+import { enhance, type CommonOptions } from '@jaamd/core/client'
 import { createElement, useEffect, useRef } from 'react'
 
 export type HTMLTag = keyof HTMLElementTagNameMap
 
-interface OwnProps<Tag extends HTMLTag> {
+interface OwnProps<Tag extends HTMLTag> extends CommonOptions {
     /** The element to render as: a div by default. */
     as?: Tag | undefined
-    /** Features to turn off. All on by default. */
-    features?: Features | undefined
-    /** Text JAAMD writes into the page. English by default. */
-    labels?: Partial<Labels> | undefined
 }
 
 /** Rendered Markdown, as HTML or as elements. */

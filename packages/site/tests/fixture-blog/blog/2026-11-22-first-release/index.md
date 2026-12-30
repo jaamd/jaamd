@@ -1,0 +1,28 @@
+---
+title: First release
+date: 2026-11-22
+lastUpdated: 2026-11-24
+tags: [release, notes]
+---
+
+A blog for Astro, on the same shell as the docs.
+
+<!-- more -->
+
+It reads a folder of Markdown and writes the index, the feed and the sitemap.
+
+![The index of a blog](./index.png)
+
+## Three ways in
+
+### A blog on its own
+
+Add the integration and a folder of posts.
+
+```js
+import site from '@jaamd/site'
+```
+
+## What a post needs
+
+A title and a date.

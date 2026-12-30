@@ -71,12 +71,15 @@ afterEach(async () => {
     assert.deepEqual(problems, [])
 })
 
-test('HTML gets all that the client script adds', async () => {
+test('HTML gets all that the client script adds, and so does HTML that changes', async () => {
     await render(createElement(MarkdownContent, { html: HTML }))
-
     assert.equal(count('pre > .jaamd-copy-btn'), 1)
     assert.equal(count('.jaamd-table-wrapper > table'), 1)
     assert.equal(count('.jaamd-lightbox-trigger[commandfor] > img'), 1)
+
+    await render(createElement(MarkdownContent, { html: HTML + HTML }))
+    assert.equal(count('pre > .jaamd-copy-btn'), 2)
+    assert.equal(count('.jaamd-table-wrapper > table'), 2)
 })
 
 test('the elements React rendered stay where it put them', async () => {
@@ -90,16 +93,12 @@ test('the elements React rendered stay where it put them', async () => {
     assert.equal(count('img'), 0)
 })
 
-test('Markdown comes with its wrappers, and its buttons work', async () => {
+test('Markdown has its wrappers and buttons that work, and so has a source that changes', async () => {
     await render(createElement(Markdown, null, SOURCE))
-
     assert.equal(count('pre > .jaamd-copy-btn'), 1)
     assert.equal(count('.jaamd-table-wrapper > table'), 1)
     assert.equal(count('.jaamd-lightbox-trigger[commandfor] > img'), 1)
-})
 
-test('a source that changes gets what the first had', async () => {
-    await render(createElement(Markdown, null, SOURCE))
     await render(createElement(Markdown, null, `${SOURCE}\n\`\`\`bash\nb\n\`\`\`\n`))
     assert.equal(count('pre'), 2)
     assert.equal(count('pre > .jaamd-copy-btn'), 2)
@@ -108,14 +107,7 @@ test('a source that changes gets what the first had', async () => {
     assert.equal(container.innerHTML, '<div class="jaamd-content"><p>Nothing.</p></div>')
 })
 
-test('so does HTML that changes', async () => {
-    await render(createElement(MarkdownContent, { html: HTML }))
-    await render(createElement(MarkdownContent, { html: HTML + HTML }))
-    assert.equal(count('pre > .jaamd-copy-btn'), 2)
-    assert.equal(count('.jaamd-table-wrapper > table'), 2)
-})
-
-test('so does a child that renders on its own', async () => {
+test('a child that renders on its own gets them too', async () => {
     let show: (shown: boolean) => void
     const Late = () => {
         const [shown, setShown] = useState(false)

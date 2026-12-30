@@ -1,156 +1,130 @@
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { brokenLinks, pngSize, readBuilt, walk } from '../../tests/dist.mjs'
-import { MARKDOWN_SOURCES, MOVED, RETIRED } from '../worker.ts'
+import { filesIn, openBuild, pngSize } from '../../tests/dist.mjs'
+import { MARKDOWN_SOURCES, MOVED, RETIRED, movedTo } from '../worker.ts'
 
 const DIST = fileURLToPath(new URL('../dist', import.meta.url))
-const PACKAGES = fileURLToPath(new URL('../../packages', import.meta.url))
+const site = openBuild(DIST)
 
-const page = (relative) => {
-    return readBuilt(DIST, relative)
+/** The page at a path, or at the url of a link. */
+const pageAt = (path) => {
+    return `${path.replace(/^\/|\/$/g, '')}/index.html`.replace(/^\//, '')
 }
 
-/** The url of every markdown file of a package: its section, then its clean path. */
-const urlsOf = (section, pkg) => {
-    const docs = join(PACKAGES, pkg, 'docs')
-    return walk(docs).map((file) => {
-        return [
-            section,
-            ...file
-                .slice(docs.length + 1)
-                .replace(/\.md$/, '')
-                .split('/')
-                .map((part) => {
-                    // Astro lowercases a slug: `06-homeLink.md` is `homelink`.
-                    return part.replace(/^\d+-/, '').toLowerCase()
-                }),
-        ].join('/')
+/** Those of `paths` where no page was built. */
+const withoutPage = (paths) => {
+    return paths.filter((path) => {
+        return !site.pages.includes(pageAt(path))
     })
 }
 
-test('the docs open on the welcome page, and each section at its own url', () => {
-    const home = page('index.html')
-    assert.match(home, /data-jaad-default-frame/)
-    assert.match(home, /<h1[^>]*>Welcome to JAAMD/)
-    assert.match(page('jaamd/index.html'), /<h1[^>]*>Overview/)
-    assert.match(page('welcome/index.html'), /http-equiv="refresh"[^>]*url=\/"/)
-    assert.match(home, /<link rel="canonical" href="https:\/\/docs\.jaamd\.org\/?"/)
+/** The url of every Markdown file of a package: its section, then its clean path. */
+const urlsOf = (section, name) => {
+    const docs = fileURLToPath(new URL(`../../packages/${name}/docs`, import.meta.url))
+    return filesIn(docs).map((file) => {
+        const parts = file
+            .replace(/\.md$/, '')
+            .split('/')
+            .map((part) => {
+                // Astro lowercases a slug: `03-ogImage.md` is `ogimage`.
+                return part.replace(/^\d+-/, '').toLowerCase()
+            })
+        return [section, ...parts].join('/')
+    })
+}
+
+test('the docs open on the welcome page, and each section on its overview', () => {
+    assert.match(site.read('index.html'), /<h1[^>]*>Welcome to JAAMD/)
+    assert.match(site.read('index.html'), /<link rel="canonical" href="https:\/\/docs\.jaamd\.org\/">/)
+    assert.match(site.read('jaamd/index.html'), /<h1[^>]*>Overview/)
 })
 
 // The old jaamd.org/docs/<path> urls redirect to docs.jaamd.org/<path>.
 test('every page of every package has a url, so every old /docs url has a target', () => {
-    const urls = [
-        ...urlsOf('jaamd', 'astro'),
-        ...urlsOf('react', 'react'),
-        ...urlsOf('jaad', 'jaad'),
-        ...urlsOf('jaab', 'jaab'),
-    ]
-    const missing = urls.filter((url) => {
-        return !existsSync(join(DIST, url, 'index.html'))
-    })
-    assert.deepEqual(missing, [])
+    assert.deepEqual(
+        withoutPage([...urlsOf('jaamd', 'astro'), ...urlsOf('react', 'react'), ...urlsOf('site', 'site')]),
+        [],
+    )
 })
 
 test('a page title names its section, the opening page the site alone', () => {
-    const title = (relative) => {
-        return page(relative).match(/<title>([^<]*)<\/title>/)[1]
-    }
-    assert.equal(title('index.html'), 'JAAMD Docs')
-    assert.equal(title('jaamd/index.html'), 'Overview · JAAMD | JAAMD Docs')
-    assert.equal(title('jaad/getting-started/installation/index.html'), 'Installation · JAAD | JAAMD Docs')
+    assert.match(site.read('index.html'), /<title>JAAMD Docs<\/title>/)
+    assert.match(site.read('jaamd/index.html'), /<title>Overview · JAAMD \| JAAMD Docs<\/title>/)
 })
 
 test("each page has a card of the site's drawing", () => {
-    const installation = page('jaad/getting-started/installation/index.html')
     assert.match(
-        installation,
-        /<meta property="og:image" content="https:\/\/docs\.jaamd\.org\/jaad\/getting-started\/installation\.png">/,
+        site.read('site/getting-started/installation/index.html'),
+        /<meta property="og:image" content="https:\/\/docs\.jaamd\.org\/site\/getting-started\/installation\.png">/,
     )
-    assert.deepEqual(pngSize(DIST, 'jaad/getting-started/installation.png'), { width: 1200, height: 630 })
+    assert.deepEqual(pngSize(`${DIST}/site/getting-started/installation.png`), { width: 1200, height: 630 })
 })
 
 test('the Markdown of every opening page is built where the Worker looks for it', () => {
     const missing = Object.values(MARKDOWN_SOURCES).filter((source) => {
-        return !existsSync(join(DIST, source))
+        return !site.files.includes(source.slice(1))
     })
     assert.deepEqual(missing, [])
 })
 
-test('every moved page has a built target', () => {
-    const missing = Object.values(MOVED).filter((target) => {
-        return !existsSync(join(DIST, target, 'index.html'))
+// The pages JAAD and JAAB had in sections of their own: other sites link to them.
+const PUBLISHED = {
+    '/jaab/configuration': 'author blogdir editlink feed layout llms locales options perpage readingtime routebase',
+    '/jaab/getting-started': 'installation posts',
+    '/jaab/guides': 'feed languages layout',
+    '/jaab': 'overview',
+    '/jaad/configuration':
+        'appearance astro author authors base collapsiblesidebar description docsdir editlink footer head homelink lang llms locales logo nav ogimage options readingtime routebase sections site social tailwind theme title ui',
+    '/jaad/getting-started': 'deployment frontmatter installation pages',
+    '/jaad/guides': 'advanced-layout custom-pages languages llms search styles',
+    '/jaad': 'overview',
+}
+
+test('every page that moved redirects to a built one', () => {
+    const published = Object.entries(PUBLISHED).flatMap(([parent, names]) => {
+        return names.split(' ').map((name) => {
+            return `${parent}/${name}`
+        })
     })
-    assert.deepEqual(missing, [])
+    const targets = published.map((path) => {
+        return movedTo(path) ?? `${path}, which does not redirect`
+    })
+    assert.deepEqual(withoutPage([...Object.values(MOVED), ...targets]), [])
 })
 
 // The Worker answers these paths with a redirect: a page built there would never be seen.
 test('no page is built where the Worker redirects away', () => {
-    const shadowed = [...Object.keys(MOVED), ...RETIRED].filter((path) => {
-        return existsSync(join(DIST, path, 'index.html'))
-    })
-    assert.deepEqual(shadowed, [])
-})
-
-test('the header holds the J mark, leading to jaamd.org, and no text links', () => {
-    const header = page('index.html').match(/<header[\s\S]*?<\/header>/)[0]
-    const brand = header.match(/<a [^>]*class="site-brand-link"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? ''
-    assert.match(brand, /href="https:\/\/jaamd\.org"/)
-    assert.match(brand, /<img src="\/mark\.svg"/)
-    assert.doesNotMatch(header, /site-nav-link/)
-})
-
-test('the sidebar starts with the welcome page, then every section with its chapters', () => {
-    const home = page('index.html')
-    const sidebar = home.slice(home.indexOf('docs-sidebar-left'), home.indexOf('</aside>'))
-    assert.match(
-        sidebar,
-        /href="\/"[^>]*>\s*Welcome[\s\S]*section-title[^>]*>\s*JAAMD\s*<[\s\S]*Styling[\s\S]*section-title[^>]*>\s*JAAMD for React\s*<[\s\S]*section-title[^>]*>\s*JAAD\s*<[\s\S]*Getting Started[\s\S]*section-title[^>]*>\s*JAAB\s*</,
-    )
-})
-
-test('llms.txt indexes every section at the root', () => {
-    const llms = page('llms.txt')
-    assert.match(llms, /## JAAMD\n[\s\S]*## JAAMD for React\n[\s\S]*## JAAD\n[\s\S]*## JAAB\n/)
-    assert.match(llms, /https:\/\/docs\.jaamd\.org\/jaad\/getting-started\/installation\.md/)
+    const redirected = [...Object.keys(MOVED), ...RETIRED]
+    assert.deepEqual(withoutPage(redirected), redirected)
 })
 
 test('every internal link points at a built page', () => {
-    assert.deepEqual(brokenLinks(DIST), [])
+    assert.deepEqual(site.brokenLinks(), [])
 })
 
-const pageFile = (href) => {
-    return join(DIST, href, 'index.html')
-}
-
-test('every search anchor and every table-of-contents link is an id of its page', () => {
-    const index = JSON.parse(page('search-index.json'))
-    const searchTargets = index.entries
+test('every anchor of a link, of the search or of a table of contents is an id of its page', () => {
+    const fromLinks = site.pages.flatMap((page) => {
+        return [...site.read(page).matchAll(/<[^>]*\shref="(\/[^"#?]*)?#([^"]+)"/g)].map(([, href, id]) => {
+            return [href === undefined ? page : pageAt(href), id]
+        })
+    })
+    const index = JSON.parse(site.read('search-index.json'))
+    const fromSearch = index.entries
         .filter((entry) => {
             return entry.anchor
         })
         .map((entry) => {
-            return [pageFile(index.pages[entry.page].href), entry.anchor]
+            return [pageAt(index.pages[entry.page].href), entry.anchor]
         })
-    const tocTargets = walk(DIST)
-        .filter((file) => {
-            return file.endsWith('.html')
-        })
-        .flatMap((file) => {
-            return [...readFileSync(file, 'utf8').matchAll(/<a href="#([^"]+)" class="site-toc-link/g)].map((m) => {
-                return [file, m[1]]
-            })
-        })
+    assert.ok(fromLinks.length > 0 && fromSearch.length > 0)
 
-    assert.ok(searchTargets.length > 0 && tocTargets.length > 0)
-    const missing = [...searchTargets, ...tocTargets]
-        .filter(([file, id]) => {
-            return !readFileSync(file, 'utf8').includes(`id="${id}"`)
+    const missing = [...fromLinks, ...fromSearch]
+        .filter(([page, id]) => {
+            return !site.read(page).includes(`id="${id}"`)
         })
-        .map(([file, id]) => {
-            return `${file.slice(DIST.length)}#${id}`
+        .map(([page, id]) => {
+            return `${page}#${id}`
         })
     assert.deepEqual([...new Set(missing)], [])
 })

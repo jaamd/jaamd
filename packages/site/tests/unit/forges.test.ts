@@ -1,37 +1,20 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { FORGES, forgeForUrl } from '../../src/forges.ts'
+import { forgeOf } from '../../src/content/forges.ts'
 
-test('the bundled set covers the forges the git inference can meet', () => {
-    for (const name of ['github', 'gitlab', 'codeberg', 'gitea', 'forgejo']) {
-        assert.ok(FORGES[name], `${name} missing`)
-        assert.match(FORGES[name].path, /^[Mm]/, `${name} has no usable path`)
+test('a repository is on the forge its host names, a self-hosted one included', () => {
+    const labelOf = (repository: string) => {
+        return forgeOf(repository)?.label
     }
+    assert.equal(labelOf('https://github.com/o/r'), 'GitHub')
+    assert.equal(labelOf('https://gitlab.com/group/sub/r'), 'GitLab')
+    assert.equal(labelOf('https://codeberg.org/o/r'), 'Codeberg')
+    assert.equal(labelOf('https://git.sr.ht/~o/r'), 'SourceHut')
+    assert.equal(labelOf('https://gitlab.example.dev/o/r'), 'GitLab')
 })
 
-// A malformed path draws nothing and fails silently in the browser.
-test('every icon path is made of real svg commands', () => {
-    for (const [name, forge] of Object.entries(FORGES)) {
-        const commands = forge.path.match(/[a-zA-Z]/g) ?? []
-        const illegal = [...new Set(commands)].filter((c) => {
-            return !'MmZzLlHhVvCcSsQqTtAa'.includes(c)
-        })
-        assert.deepEqual(illegal, [], `${name} uses ${illegal.join(',')}`)
-        assert.doesNotMatch(forge.path, /[Zz]\s*[Zz]/, `${name} closes twice`)
-    }
-})
-
-test('a repository url is matched to its forge', () => {
-    assert.equal(forgeForUrl('https://github.com/o/r'), 'github')
-    assert.equal(forgeForUrl('https://gitlab.com/group/sub/r'), 'gitlab')
-    assert.equal(forgeForUrl('https://codeberg.org/o/r'), 'codeberg')
-})
-
-test('a self-hosted subdomain still matches its forge', () => {
-    assert.equal(forgeForUrl('https://git.gitlab.com/o/r'), 'gitlab')
-})
-
-test('an unknown host yields no icon rather than a wrong one', () => {
-    assert.equal(forgeForUrl('https://git.example.dev/o/r'), null)
-    assert.equal(forgeForUrl('not a url'), null)
+test('a host that does not say is on none', () => {
+    assert.equal(forgeOf('https://git.example.dev/o/r'), undefined)
+    assert.equal(forgeOf('https://mygithubmirror.dev/o/r'), undefined)
+    assert.equal(forgeOf('not a url'), undefined)
 })

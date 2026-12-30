@@ -1,28 +1,24 @@
 import type { Labels } from '../../markup.ts'
 import { CLASS } from '../../markup.ts'
 
-const INITIALIZED = `.${CLASS.spoiler}[data-spoiler-init]`
+/** A spoiler still to open: `reveal` takes the attribute away. */
+const HIDDEN = `.${CLASS.spoiler}[aria-expanded='false']`
 
-/** Gives a hidden spoiler button semantics, so it is reachable without a mouse. */
+/** Gives a hidden spoiler button semantics, so it is reachable without a mouse.
+ *  The attributes an author wrote stay. */
 export function initSpoilers(root: ParentNode, labels: Labels): void {
-    root.querySelectorAll<HTMLElement>(`.${CLASS.spoiler}`).forEach((el) => {
-        if (el.dataset.spoilerInit) {
-            return
-        }
-        el.dataset.spoilerInit = '1'
-        if (el.hasAttribute('data-revealed')) {
-            return
-        }
+    const semantics = {
+        tabindex: '0',
+        role: 'button',
+        'aria-expanded': 'false',
+        'aria-label': labels.spoiler,
+    }
 
-        if (!el.hasAttribute('tabindex')) {
-            el.tabIndex = 0
-        }
-        if (!el.hasAttribute('role')) {
-            el.setAttribute('role', 'button')
-        }
-        el.setAttribute('aria-expanded', 'false')
-        if (!el.hasAttribute('aria-label')) {
-            el.setAttribute('aria-label', labels.spoiler)
+    root.querySelectorAll(`.${CLASS.spoiler}:not([data-revealed])`).forEach((el) => {
+        for (const [name, value] of Object.entries(semantics)) {
+            if (!el.hasAttribute(name)) {
+                el.setAttribute(name, value)
+            }
         }
     })
 }
@@ -33,10 +29,6 @@ export function initSpoilers(root: ParentNode, labels: Labels): void {
  * inside another control. Focus stays on it, out of the tab order.
  */
 function reveal(el: Element): void {
-    if (el.hasAttribute('data-revealed')) {
-        return
-    }
-
     el.setAttribute('data-revealed', '')
     el.removeAttribute('role')
     el.removeAttribute('aria-label')
@@ -45,18 +37,15 @@ function reveal(el: Element): void {
 }
 
 export function onSpoilerClick(target: Element): void {
-    const el = target.closest(INITIALIZED)
+    const el = target.closest(HIDDEN)
     if (el) {
         reveal(el)
     }
 }
 
 export function onSpoilerKeydown(target: Element, e: KeyboardEvent): void {
-    if (e.key !== 'Enter' && e.key !== ' ') {
-        return
-    }
-    // The hidden spoiler itself, not a focusable child or a revealed one.
-    if (!target.matches(INITIALIZED) || target.hasAttribute('data-revealed')) {
+    // The spoiler itself, not a focusable child.
+    if ((e.key !== 'Enter' && e.key !== ' ') || !target.matches(HIDDEN)) {
         return
     }
     e.preventDefault() // Space would scroll the page

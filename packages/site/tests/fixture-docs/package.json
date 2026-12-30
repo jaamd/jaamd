@@ -1,0 +1,14 @@
+{
+    "name": "site-fixture-docs",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "astro dev",
+        "build": "astro build"
+    },
+    "dependencies": {
+        "@jaamd/site": "workspace:*",
+        "astro": "^7.4.2"
+    }
+}

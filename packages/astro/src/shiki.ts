@@ -1,15 +1,13 @@
+import type { ShikiTheme } from '@jaamd/core/themes'
 import type { AstroConfig } from 'astro'
 
 /** `markdown.shikiConfig` as Astro hands it to integrations, defaults filled in. */
 type ShikiConfig = AstroConfig['markdown']['shikiConfig']
 
-/** A Shiki theme name, or one for each colour scheme. */
-export type ShikiTheme = string | { light: string; dark: string }
-
 /** Astro's default `shikiConfig.theme`, filled in before integrations run. */
 const ASTRO_DEFAULT_THEME = 'github-dark'
 
-export interface ThemeUpdate {
+interface ThemeUpdate {
     /** Only the keys that change: `updateConfig` concatenates arrays, so
      *  `langs` or `transformers` passed back would run twice. */
     shikiConfig: Partial<ShikiConfig>

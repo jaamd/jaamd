@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { test } from 'node:test'
-import { normaliseRemote, editBaseFrom, editUrl, inferRepo, inferDescription } from '../../src/infer.ts'
+import { temporaryTree } from '../../../../tests/tree.ts'
+import { inferRepo, normaliseRemote, resolveEditBase } from '../../src/content/infer.ts'
 
 test('ssh and https remotes normalise to the same browsable url', () => {
     const expected = 'https://github.com/owner/repo'
@@ -35,83 +33,64 @@ test('an unparseable remote yields null rather than a wrong link', () => {
     assert.equal(normaliseRemote(''), null)
 })
 
-test('the edit base points at the docs directory from the repository root', () => {
-    const repo = { url: 'https://github.com/o/r', branch: 'main', prefix: '' }
-    assert.equal(editBaseFrom(repo, './docs'), 'https://github.com/o/r/edit/main/docs/')
-})
-
-test('each forge gets the editor url it serves', () => {
-    const base = (url: string) => {
-        return editBaseFrom({ url, branch: 'main', prefix: '' }, 'docs')
-    }
-    assert.equal(base('https://gitlab.com/g/r'), 'https://gitlab.com/g/r/-/edit/main/docs/')
-    assert.equal(base('https://codeberg.org/o/r'), 'https://codeberg.org/o/r/_edit/main/docs/')
-    assert.equal(base('https://gitea.com/o/r'), 'https://gitea.com/o/r/_edit/main/docs/')
-    assert.equal(base('https://bitbucket.org/o/r'), 'https://bitbucket.org/o/r/src/main/docs/:path?mode=edit')
-    assert.equal(base('https://gitlab.example.dev/g/r'), 'https://gitlab.example.dev/g/r/-/edit/main/docs/')
-})
-
-test('no edit base where the editor url is unknown or there is none', () => {
-    const base = (url: string) => {
-        return editBaseFrom({ url, branch: 'main', prefix: '' }, 'docs')
-    }
-    assert.equal(base('https://git.sr.ht/~o/r'), null)
-    assert.equal(base('https://git.example.dev/o/r'), null)
-})
-
-test('no edit base without a branch, as on a detached checkout', () => {
-    assert.equal(editBaseFrom({ url: 'https://github.com/o/r', branch: null, prefix: '' }, 'docs'), null)
-})
+// ── The branch ───────────────────────────────────────────────────────────────
 
 test('a detached checkout takes the branch CI names, never "HEAD"', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'jaad-detached-'))
+    const dir = temporaryTree()
     const git = (...args: string[]) => {
-        return execFileSync('git', args, { cwd: dir, stdio: 'ignore' })
+        execFileSync('git', args, { cwd: dir, stdio: 'ignore' })
     }
-    try {
-        git('init', '-q', '-b', 'main')
-        git('remote', 'add', 'origin', 'git@github.com:o/r.git')
-        git(
-            '-c',
-            'user.name=t',
-            '-c',
-            'user.email=t@t',
-            '-c',
-            'commit.gpgsign=false',
-            'commit',
-            '-q',
-            '--allow-empty',
-            '-m',
-            'x',
-        )
-        assert.equal(inferRepo(dir, {})?.branch, 'main')
+    const author = ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false']
 
-        git('checkout', '-q', '--detach')
-        assert.equal(inferRepo(dir, {})?.branch, null)
-        assert.equal(inferRepo(dir, { GITHUB_REF_TYPE: 'branch', GITHUB_REF_NAME: 'docs' })?.branch, 'docs')
-        assert.equal(inferRepo(dir, { GITHUB_REF_TYPE: 'tag', GITHUB_REF_NAME: 'v1.0.0' })?.branch, null)
-        assert.equal(inferRepo(dir, { CF_PAGES_BRANCH: 'preview' })?.branch, 'preview')
-        assert.equal(inferRepo(dir, { WORKERS_CI_BRANCH: 'main' })?.branch, 'main')
-    } finally {
-        rmSync(dir, { recursive: true, force: true })
+    git('init', '-q', '-b', 'main')
+    git('remote', 'add', 'origin', 'git@github.com:o/r.git')
+    git(...author, 'commit', '-q', '--allow-empty', '-m', 'x')
+    assert.equal(inferRepo(dir, {})?.branch, 'main')
+
+    git('checkout', '-q', '--detach')
+    const branchIn = (env: NodeJS.ProcessEnv) => {
+        return inferRepo(dir, env)?.branch
     }
+    assert.equal(branchIn({}), null)
+    assert.equal(branchIn({ GITHUB_REF_TYPE: 'branch', GITHUB_REF_NAME: 'docs' }), 'docs')
+    assert.equal(branchIn({ GITHUB_REF_TYPE: 'tag', GITHUB_REF_NAME: 'v1.0.0' }), null)
+    assert.equal(branchIn({ CF_PAGES_BRANCH: 'preview' }), 'preview')
+    assert.equal(branchIn({ WORKERS_CI_BRANCH: 'main' }), 'main')
 })
 
-test('a site in a subdirectory keeps the subdirectory in the edit link', () => {
-    const repo = { url: 'https://github.com/o/r', branch: 'dev', prefix: 'www/' }
-    assert.equal(editBaseFrom(repo, './docs'), 'https://github.com/o/r/edit/dev/www/docs/')
-})
-
-test('inference degrades to null instead of throwing outside a repository', () => {
+test('a directory outside a repository has none', () => {
     assert.equal(inferRepo('/'), null)
-    assert.equal(inferDescription('/'), null)
 })
 
-test("a page's edit link fills :path, or else follows the base after one slash", () => {
-    assert.equal(editUrl('https://cms.example/edit?file=:path', 'docs/a.md'), 'https://cms.example/edit?file=docs/a.md')
-    assert.equal(editUrl('https://github.com/o/r/edit/main/docs', 'a.md'), 'https://github.com/o/r/edit/main/docs/a.md')
-    assert.equal(
-        editUrl('https://github.com/o/r/edit/main/docs/', 'a.md'),
-        'https://github.com/o/r/edit/main/docs/a.md',
-    )
+// ── The edit link ────────────────────────────────────────────────────────────
+
+/** Where the files of `docs` are edited, in a repository at `url`. */
+const editBaseAt = (url: string, more: { branch?: string | null; prefix?: string } = {}) => {
+    return resolveEditBase(true, { url, branch: 'main', prefix: '', ...more }, './docs')
+}
+
+test('each forge gets the editor url it serves', () => {
+    assert.equal(editBaseAt('https://github.com/o/r'), 'https://github.com/o/r/edit/main/docs/')
+    assert.equal(editBaseAt('https://gitlab.com/g/r'), 'https://gitlab.com/g/r/-/edit/main/docs/')
+    assert.equal(editBaseAt('https://codeberg.org/o/r'), 'https://codeberg.org/o/r/_edit/main/docs/')
+    assert.equal(editBaseAt('https://bitbucket.org/o/r'), 'https://bitbucket.org/o/r/src/main/docs/:path?mode=edit')
+})
+
+test('a site in a subdirectory keeps it in the edit link', () => {
+    const edit = editBaseAt('https://github.com/o/r', { branch: 'dev', prefix: 'www/' })
+    assert.equal(edit, 'https://github.com/o/r/edit/dev/www/docs/')
+})
+
+test('no edit link where the editor or the branch is unknown', () => {
+    assert.equal(editBaseAt('https://git.sr.ht/~o/r'), null)
+    assert.equal(editBaseAt('https://git.example.dev/o/r'), null)
+    assert.equal(editBaseAt('https://github.com/o/r', { branch: null }), null)
+})
+
+test('editLink sets the url, or removes it', () => {
+    const repository = { url: 'https://github.com/o/r', branch: 'main', prefix: '' }
+    const own = 'https://cms.example.dev/edit?file=:path'
+    assert.equal(resolveEditBase(own, repository, './docs'), own)
+    assert.equal(resolveEditBase(false, repository, './docs'), null)
+    assert.equal(resolveEditBase(true, null, './docs'), null)
 })

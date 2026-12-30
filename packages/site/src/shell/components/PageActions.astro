@@ -1,0 +1,78 @@
+---
+import type { ContentPage } from '../../content/pages.ts'
+import { ui } from '../../content/runtime.ts'
+import Icon from './Icon.astro'
+
+/** "Copy page", for a page that is also served as Markdown, and the link to edit its source. */
+interface Props {
+    page: ContentPage
+}
+
+const { markdownHref, editHref, locale } = Astro.props.page
+const t = ui(locale)
+---
+
+<div class="site-page-actions">
+    {markdownHref && (
+        <button
+            type="button"
+            data-copy-page
+            data-md-href={markdownHref}
+            data-copy={t('page.copy')}
+            data-copied={t('page.copied')}
+            class="site-page-action"
+        >
+            <Icon name="copy" class="site-page-action-icon" />
+            <span data-copy-label>{t('page.copy')}</span>
+        </button>
+    )}
+
+    {editHref && (
+        <a href={editHref} target="_blank" rel="noopener noreferrer" class="site-page-action">
+            <Icon name="edit" class="site-page-action-icon" />
+            <span>{t('page.edit')}</span>
+        </a>
+    )}
+</div>
+
+<script>
+    /** Safari allows a clipboard write only while the click is being handled:
+     *  a ClipboardItem starts it there and lets the Markdown arrive later. */
+    async function copyMarkdown(href: string): Promise<void> {
+        const text = fetch(href).then((res) => {
+            if (!res.ok) {
+                throw new Error(`${href} answered ${res.status}`)
+            }
+            return res.text()
+        })
+
+        const blob = text.then((markdown) => {
+            return new Blob([markdown], { type: 'text/plain' })
+        })
+        await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })])
+    }
+
+    const RESET_MS = 2000
+    let restore: ReturnType<typeof setTimeout> | undefined
+
+    document.addEventListener('click', async (event) => {
+        const button = (event.target as Element).closest<HTMLElement>('[data-copy-page]')
+        if (!button) {
+            return
+        }
+
+        try {
+            await copyMarkdown(button.dataset.mdHref!)
+        } catch {
+            // Network or clipboard unavailable.
+            return
+        }
+
+        const label = button.querySelector('[data-copy-label]')!
+        label.textContent = button.dataset.copied!
+        clearTimeout(restore)
+        restore = setTimeout(() => {
+            label.textContent = button.dataset.copy!
+        }, RESET_MS)
+    })
+</script>

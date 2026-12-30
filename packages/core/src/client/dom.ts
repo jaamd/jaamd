@@ -1,6 +1,6 @@
 /**
  * `github-slugger`'s algorithm, matching the ids Astro's rehypeHeadingIds emits.
- * Reimplemented, not imported: ~10 kB against ~2 kB gzipped for the whole client.
+ * Reimplemented, not imported: the package would nearly double the client.
  *
  * `-` and `_` survive, only the literal space becomes a dash ("a / b" → "a--b"),
  * nothing is trimmed. Property escapes, not `\w`, which drops CJK and Cyrillic.

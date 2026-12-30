@@ -1,0 +1,33 @@
+---
+import config from 'virtual:jaamd/site'
+import { ui } from '../../content/runtime.ts'
+import Icon from './Icon.astro'
+import NavLink from './NavLink.astro'
+
+interface Props {
+    locale: string
+}
+
+const t = ui(Astro.props.locale)
+---
+
+{config.nav.length > 0 && (
+    <div class="site-nav-mobile">
+        <button type="button" popovertarget="site-nav-menu" class="site-icon-button" aria-label={t('nav.mobile')}>
+            <Icon name="menu" class="site-icon site-nav-mobile-open" />
+            <Icon name="close" class="site-icon site-nav-mobile-close" />
+        </button>
+
+        <div id="site-nav-menu" popover class="site-menu">
+            <nav class="site-nav-mobile-links">
+                <ul class="site-nav-mobile-list">
+                    {config.nav.map((link) => (
+                        <li>
+                            <NavLink {link} class="site-menu-item" />
+                        </li>
+                    ))}
+                </ul>
+            </nav>
+        </div>
+    </div>
+)}

@@ -1,0 +1,55 @@
+---
+import type { DocsNavGroup, DocsPage, PageHeading } from '../../../content/docs/index.ts'
+import { ui } from '../../../content/runtime.ts'
+import Icon from '../../components/Icon.astro'
+import TocList from '../../components/TocList.astro'
+import DocsNavTree from './DocsNavTree.astro'
+
+interface Props {
+    page: DocsPage
+    groups: DocsNavGroup[]
+    headings: PageHeading[]
+}
+
+const { page, groups, headings } = Astro.props
+const t = ui(page.locale)
+---
+
+<div class="docs-mobile-nav">
+    <details class="docs-mobile-menu">
+        <summary class="docs-mobile-summary">
+            <Icon name="menu" class="docs-mobile-icon" />
+            <span class="site-sr-only">{t('nav.documentation')}:</span>
+            {page.breadcrumbs.map(({ label }) => (
+                <>
+                    <span>{label}</span>
+                    <span aria-hidden="true">/</span>
+                </>
+            ))}
+            <span class="docs-mobile-current">{page.label}</span>
+        </summary>
+        <nav aria-label={t('nav.documentation')} class="docs-mobile-tree">
+            <DocsNavTree {groups} />
+        </nav>
+    </details>
+
+    {headings.length > 0 && (
+        <details class="docs-mobile-menu">
+            <summary class="docs-mobile-summary">{t('toc.title')}</summary>
+            <nav aria-label={t('toc.label')} class="docs-mobile-tree">
+                <TocList {headings} />
+            </nav>
+        </details>
+    )}
+</div>
+
+<script>
+    // A chosen entry closes its menu, and not the group it is in.
+    document.addEventListener('click', (event) => {
+        const link = (event.target as Element).closest('.docs-mobile-menu a')
+        const menu = link?.closest<HTMLDetailsElement>('.docs-mobile-menu')
+        if (menu) {
+            menu.open = false
+        }
+    })
+</script>

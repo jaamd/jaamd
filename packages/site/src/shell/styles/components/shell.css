@@ -1,0 +1,115 @@
+/* Shared shell classes; first in the layer so component files override them. */
+
+/* The header's content box: the chrome width less the 1rem gutters. */
+.site-chrome {
+    width: calc(100% - 2rem);
+    max-width: calc(var(--site-chrome-width) - 2rem);
+    margin-inline: auto;
+}
+
+.site-body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    padding-top: var(--site-header-height);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-size: 0.875rem;
+    line-height: 1.6;
+}
+
+.site-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.site-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.site-sidebar {
+    width: var(--site-sidebar-width);
+    overflow-y: auto;
+}
+
+.site-sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.site-sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.site-sidebar::-webkit-scrollbar-thumb {
+    background: rgb(from var(--color-primary) r g b / 0.2);
+    border-radius: 3px;
+}
+
+.site-sidebar::-webkit-scrollbar-thumb:hover {
+    background: rgb(from var(--color-primary) r g b / 0.4);
+}
+
+/* The header controls sit in one row and have to stay identical. */
+.site-icon-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.5rem;
+    color: var(--color-foreground-secondary);
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 150ms;
+}
+
+@media (hover: hover) {
+    .site-icon-button:hover {
+        color: var(--color-foreground-bright);
+    }
+}
+
+/* A popover under its button; without anchor positioning, under the header at the right. */
+.site-menu {
+    width: 11rem;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+    background-color: var(--color-surface);
+    box-shadow:
+        0 10px 15px -3px rgb(0 0 0 / 0.1),
+        0 4px 6px -4px rgb(0 0 0 / 0.1);
+    inset: var(--site-header-height) calc(max(0px, (100% - var(--site-chrome-width)) / 2) + 1rem) auto auto;
+
+    @supports (position-area: bottom span-left) {
+        inset: auto;
+        margin-top: 0.5rem;
+        position-area: bottom span-left;
+    }
+}
+
+.site-menu-item {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    color: var(--color-foreground-secondary);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    text-decoration: none;
+    transition:
+        color 150ms,
+        background-color 150ms;
+}
+
+@media (hover: hover) {
+    .site-menu-item:hover {
+        background-color: rgb(from var(--color-primary) r g b / 0.05);
+        color: var(--color-foreground-bright);
+    }
+}

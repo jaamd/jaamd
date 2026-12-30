@@ -5,6 +5,9 @@
  */
 export type JaamdThemeMode = 'light' | 'dark' | 'dual'
 
+/** A Shiki theme name, or one for each colour scheme. */
+export type ShikiTheme = string | { light: string; dark: string }
+
 export interface JaamdTheme {
     /** Directory name: the stylesheet is `themes/<slug>.css`. */
     slug: string
@@ -12,7 +15,7 @@ export interface JaamdTheme {
     name: string
     mode: JaamdThemeMode
     /** Shiki theme that pairs with this palette, or a pair for a `dual` one. */
-    shiki: string | { light: string; dark: string }
+    shiki: ShikiTheme
 }
 
 /** What every theme declares about itself, for building a picker from data. */
@@ -45,17 +48,4 @@ export const themes: JaamdTheme[] = [
         shiki: { light: 'rose-pine-dawn', dark: 'rose-pine-moon' },
     },
     { slug: 'tokyo-night', name: 'Tokyo Night', mode: 'dark', shiki: 'tokyo-night' },
-]
-
-/** Seeds a theme must declare; everything else derives from them in variables.css. */
-export const REQUIRED_TOKENS: string[] = [
-    '--jaamd-bg',
-    '--jaamd-color-fg',
-    '--jaamd-color-fg-bright',
-    '--jaamd-color-primary',
-    '--jaamd-alert-note-color',
-    '--jaamd-alert-tip-color',
-    '--jaamd-alert-important-color',
-    '--jaamd-alert-warning-color',
-    '--jaamd-alert-caution-color',
 ]

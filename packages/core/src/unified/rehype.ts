@@ -4,10 +4,10 @@ import type { Element, ElementContent, Root } from 'hast'
 import type { Plugin } from 'unified'
 import { SKIP, visit } from 'unist-util-visit'
 import { CLASS, DEFAULT_LABELS, labelled } from '../markup.ts'
-import { headingLinkElement } from '../render.ts'
+import { hasExpression, headingLinkElement } from '../render.ts'
 
 /** Wraps tables in a scroll container. */
-export const rehypeTableWrapper: Plugin<[], Root> = function rehypeJaamdTableWrapper() {
+export const rehypeTableWrapper: Plugin<[], Root> = () => {
     return (tree) => {
         visit(tree, 'element', (node, index, parent) => {
             if (node.tagName !== 'table' || index === undefined || !parent) {
@@ -48,7 +48,7 @@ export interface RehypeLightboxOptions {
  * Wraps each image in the button that opens the lightbox, for markup the client
  * script may not move: a framework's own. The script makes the button work.
  */
-export const rehypeLightbox: Plugin<[RehypeLightboxOptions?], Root> = function rehypeJaamdLightbox(options = {}) {
+export const rehypeLightbox: Plugin<[RehypeLightboxOptions?], Root> = (options = {}) => {
     const label = options.label ?? DEFAULT_LABELS.lightboxOpen
 
     return (tree) => {
@@ -87,13 +87,6 @@ function textOf(node: ElementContent): string {
     return 'children' in node ? node.children.map(textOf).join('') : ''
 }
 
-function hasExpression(node: ElementContent): boolean {
-    if ((node.type as string) === 'mdxTextExpression') {
-        return true
-    }
-    return 'children' in node && node.children.some(hasExpression)
-}
-
 export interface RehypeHeadingLinksOptions {
     /** Prefix of the anchor's name: "Link to section: Setup". */
     label?: string
@@ -103,9 +96,7 @@ export interface RehypeHeadingLinksOptions {
  * Appends the anchor to headings that have an id. Run the plugin that assigns
  * the ids before this one.
  */
-export const rehypeHeadingLinks: Plugin<[RehypeHeadingLinksOptions?], Root> = function rehypeJaamdHeadingLinks(
-    options = {},
-) {
+export const rehypeHeadingLinks: Plugin<[RehypeHeadingLinksOptions?], Root> = (options = {}) => {
     const label = options.label ?? DEFAULT_LABELS.headingLink
 
     return (tree) => {

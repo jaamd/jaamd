@@ -1,0 +1,20 @@
+@media (min-width: 48rem) {
+    .site-nav-mobile {
+        display: none;
+    }
+}
+
+.site-nav-mobile:has(:popover-open) .site-nav-mobile-open,
+.site-nav-mobile:not(:has(:popover-open)) .site-nav-mobile-close {
+    display: none;
+}
+
+.site-nav-mobile-links {
+    padding: 0.5rem;
+}
+
+.site-nav-mobile-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}

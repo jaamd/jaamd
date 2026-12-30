@@ -1,0 +1,64 @@
+---
+import type { PageMeta } from '../../content/meta.ts'
+import { Font, type CssVariable } from 'astro:assets'
+import config from 'virtual:jaamd/site'
+import Meta from '../../content/Meta.astro'
+import { withDeploymentBase } from '../../content/urls.ts'
+
+/** The shell's `<head>`: the document's basics, fonts and theme, then `Meta`. */
+type Props = PageMeta
+
+const favicon = config.favicon ? withDeploymentBase(config.favicon, import.meta.env.BASE_URL) : null
+
+// Applied before the first paint, so the page never flashes the wrong theme, and
+// on `pageshow`: Back shows a page as it was left, before a choice made since.
+// Storage throws when the browser blocks the site's data: the system's choice applies.
+const themeScript = `(function () {
+  function storedTheme() {
+    try {
+      return localStorage.getItem("theme");
+    } catch (e) {
+      return null;
+    }
+  }
+  var system = matchMedia("(prefers-color-scheme: dark)");
+  function applyTheme() {
+    var theme = storedTheme();
+    document.documentElement.classList.toggle("dark", theme ? theme === "dark" : system.matches);
+  }
+  applyTheme();
+  system.addEventListener("change", applyTheme);
+  addEventListener("pageshow", applyTheme);
+})();`
+---
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width" />
+<title>{Astro.props.title}</title>
+{favicon && <link rel="icon" href={favicon} />}
+
+<Font cssVariable="--font-inter" preload />
+{/* The light italic sets the site's name in the header, which a logo replaces. */}
+<Font
+    cssVariable="--font-merriweather"
+    preload={[{ style: 'normal' }, ...(config.logo ? [] : [{ weight: '300', style: 'italic' } as const])]}
+/>
+{config.fonts.map((cssVariable) => (
+    <Font cssVariable={cssVariable as CssVariable} />
+))}
+
+<Meta {...Astro.props} />
+
+<meta name="generator" content={Astro.generator} />
+
+{config.head.map((tag) => {
+    const Tag = tag.tag as keyof HTMLElementTagNameMap
+    return <Tag {...tag.attrs} set:html={tag.content ?? ''} />
+})}
+
+{config.appearance === 'auto' && <script is:inline set:html={themeScript} />}
+
+{/* The page of a link the reader points at loads ahead, where the browser can. */}
+<script type="speculationrules" is:inline>
+    { "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }
+</script>

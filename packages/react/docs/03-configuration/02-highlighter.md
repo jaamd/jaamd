@@ -4,7 +4,8 @@ description: Colour the code blocks with a Shiki highlighter, on a server or in 
 
 # `highlighter`
 
-A [Shiki](https://shiki.style) highlighter, which colours the code blocks.
+A [Shiki](https://shiki.style) highlighter, which colours the code blocks. Shiki
+does not come with `@jaamd/react`: install `shiki` beside it.
 
 | Type                | Default                   |
 | ------------------- | ------------------------- |
@@ -32,8 +33,9 @@ Create it once, outside the component.
 
 ### In the browser
 
-Import the languages and themes you use one by one, with Shiki's JavaScript
-engine. This highlighter adds about 76 kB to the page, gzipped:
+Install `@shikijs/langs` and `@shikijs/themes` too, and import the languages and
+themes you use one by one, with Shiki's JavaScript engine. This highlighter adds
+about 76 kB to the page, gzipped:
 
 ```ts
 import bash from '@shikijs/langs/bash'

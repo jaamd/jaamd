@@ -1,28 +1,28 @@
 ---
 import { Image } from 'astro:assets'
-import jaabIndexDark from '../assets/landing/jaab-index-dark.png'
-import jaabIndexLight from '../assets/landing/jaab-index-light.png'
-import jaadDocsDark from '../assets/landing/jaad-docs-dark.png'
-import jaadDocsLight from '../assets/landing/jaad-docs-light.png'
+import blogIndexDark from '../assets/landing/blog-index-dark.png'
+import blogIndexLight from '../assets/landing/blog-index-light.png'
+import docsPageDark from '../assets/landing/docs-page-dark.png'
+import docsPageLight from '../assets/landing/docs-page-light.png'
 import CopyButton from './CopyButton.astro'
 import Icon from './Icon.astro'
 
 const SITES = [
     {
-        name: 'JAAD',
-        what: 'Documentation from a folder of markdown, with search and languages.',
-        href: 'https://docs.jaamd.org/jaad',
-        light: jaadDocsLight,
-        dark: jaadDocsDark,
-        alt: 'A JAAD documentation page in the Rosé Pine theme',
+        name: 'Docs',
+        what: 'Documentation from a folder of Markdown, with search and languages.',
+        href: 'https://docs.jaamd.org/site',
+        light: docsPageLight,
+        dark: docsPageDark,
+        alt: 'A documentation page in the Rosé Pine theme',
     },
     {
-        name: 'JAAB',
-        what: 'A blog from a folder of markdown: each post is a file with a date.',
-        href: 'https://docs.jaamd.org/jaab',
-        light: jaabIndexLight,
-        dark: jaabIndexDark,
-        alt: 'The index of a JAAB blog in the Catppuccin theme',
+        name: 'Blog',
+        what: 'A blog from a folder of Markdown: each post is a file with a date.',
+        href: 'https://docs.jaamd.org/site/getting-started/posts',
+        light: blogIndexLight,
+        dark: blogIndexDark,
+        alt: 'The index of a blog in the Catppuccin theme',
     },
 ]
 
@@ -40,7 +40,7 @@ const create = 'npm create @jaamd@latest'
         <h2 id="built-on" class="section-title">
             Built on JAAMD
         </h2>
-        <p class="section-lead">Two ready-made sites, each from a folder of markdown.</p>
+        <p class="section-lead">Two ready-made sites, each from a folder of Markdown.</p>
         <div class="cards">
             {SITES.map((site) => (
                 <article class="card card-site">
@@ -51,7 +51,7 @@ const create = 'npm create @jaamd@latest'
                         <h3 class="card-name">{site.name}</h3>
                         <p>{site.what}</p>
                         <a class="card-link" href={site.href}>
-                            Documentation<span class="visually-hidden"> of {site.name}</span>
+                            Documentation<span class="visually-hidden"> of the {site.name.toLowerCase()}</span>
                             <Icon name="arrow" />
                         </a>
                     </div>

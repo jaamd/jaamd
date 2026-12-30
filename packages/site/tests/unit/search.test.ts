@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { pageChunks } from '../../src/rendered.ts'
 import {
     getSnippet,
     markWords,
@@ -11,7 +10,7 @@ import {
     withinOneEdit,
     type SearchIndex,
     type SearchPage,
-} from '../../src/search.ts'
+} from '../../src/content/search.ts'
 
 /** An index of pages, each `[title, ...[heading, text]]`, the first pair
  *  with no heading being the text before the first one. */
@@ -38,32 +37,6 @@ const titles = (index: SearchIndex, query: string, section?: string) => {
         return group.page.title
     })
 }
-
-// ── Splitting a page at its headings ─────────────────────────────────────────
-
-test('a page is cut at its h2 and h3, the title left out', () => {
-    const chunks = pageChunks({
-        html: '<h1 id="title">Title</h1><p>Intro.</p><h2 id="one">One</h2><p>First.</p><h3 id="two">Two</h3><p>Second.</p><h4 id="deep">Deep</h4><p>Still second.</p>',
-    })
-    assert.deepEqual(
-        chunks.map((chunk) => {
-            return [chunk.heading?.slug ?? null, chunk.text]
-        }),
-        [
-            [null, 'Intro.'],
-            ['one', 'First.'],
-            ['two', 'Second. Deep Still second.'],
-        ],
-    )
-})
-
-test('a heading takes the text and the id the renderer gave it', () => {
-    const [, chunk] = pageChunks({
-        html: '<h2 id="install-it">Install <code>it</code><a class="jaamd-heading-link" href="#install-it"><svg></svg></a></h2>',
-        metadata: { headings: [{ depth: 2, slug: 'install-it', text: 'Install it' }] },
-    })
-    assert.deepEqual(chunk.heading, { depth: 2, slug: 'install-it', text: 'Install it' })
-})
 
 // ── Matching ─────────────────────────────────────────────────────────────────
 
@@ -178,68 +151,36 @@ test('results are capped at eight pages', () => {
     assert.equal(search(index, 'match').length, 8)
 })
 
-test('an empty query shows the first pages of each section', () => {
+test('an empty query shows the pages outside the sections, then the first of each section', () => {
     const index = indexOf(
-        ...['guide', 'guide', 'api'].map((section, at) => {
-            return {
-                page: { title: `P${at}`, section },
-                entries: [] as [undefined, string][],
-            }
-        }),
+        { page: { title: 'Client', section: 'api' }, entries: [] },
+        { page: { title: 'Intro', section: 'guide' }, entries: [] },
+        { page: { title: 'Setup', section: 'guide' }, entries: [] },
+        { page: { title: 'Welcome' }, entries: [] },
     )
     index.sections = [
         { key: 'guide', label: 'Guide' },
         { key: 'api', label: 'API' },
     ]
-    assert.deepEqual(search(index, '  '), [])
-    assert.deepEqual(
-        openingPages(index).map((group) => {
+    /** Each group as its label and the titles of its pages. */
+    const openingOf = (section?: string) => {
+        return openingPages(index, section).map(({ label, pages }) => {
             return [
-                group.label,
-                group.pages.map((page) => {
+                label,
+                pages.map((page) => {
                     return page.title
                 }),
             ]
-        }),
-        [
-            ['Guide', ['P0', 'P1']],
-            ['API', ['P2']],
-        ],
-    )
-    assert.deepEqual(
-        openingPages(index, 'api').map((group) => {
-            return group.label
-        }),
-        ['API'],
-    )
-})
+        })
+    }
 
-test('an empty query starts with the pages outside the sections', () => {
-    const index = indexOf(
-        { page: { title: 'Welcome' }, entries: [] },
-        { page: { title: 'Intro', section: 'guide' }, entries: [] },
-    )
-    index.sections = [{ key: 'guide', label: 'Guide' }]
-    assert.deepEqual(
-        openingPages(index).map((group) => {
-            return [
-                group.label,
-                group.pages.map((page) => {
-                    return page.title
-                }),
-            ]
-        }),
-        [
-            [undefined, ['Welcome']],
-            ['Guide', ['Intro']],
-        ],
-    )
-    assert.deepEqual(
-        openingPages(index, 'guide').map((group) => {
-            return group.label
-        }),
-        ['Guide'],
-    )
+    assert.deepEqual(search(index, '  '), [])
+    assert.deepEqual(openingOf(), [
+        [undefined, ['Welcome']],
+        ['Guide', ['Intro', 'Setup']],
+        ['API', ['Client']],
+    ])
+    assert.deepEqual(openingOf('api'), [['API', ['Client']]])
 })
 
 // ── Snippets and marks ───────────────────────────────────────────────────────
@@ -283,22 +224,12 @@ test('marks cover the matched start of each word, accents included', () => {
 
 // ── Code, other scripts and typos ────────────────────────────────────────────
 
-test('a stretch of a page keeps the text of its code blocks, apart from its prose', () => {
-    const [intro, setup] = pageChunks({
-        html: '<p>Intro.</p><h2 id="setup">Setup</h2><p>Write it.</p><pre><code><span>defineJaadConfig</span>({ title })</code></pre>',
-        metadata: { headings: [{ depth: 2, slug: 'setup', text: 'Setup' }] },
-    })
-    assert.equal(intro.code, '')
-    assert.equal(setup.text, 'Write it.')
-    assert.equal(setup.code, 'defineJaadConfig({ title })')
-})
-
 test('a name written only in code finds its page, below one in the prose', () => {
     const index = indexOf(
-        { page: { title: 'Prose' }, entries: [[undefined, 'Call defineJaadConfig to type the file.']] },
-        { page: { title: 'Code' }, entries: [[undefined, 'The config file.', 'export default defineJaadConfig({})']] },
+        { page: { title: 'Prose' }, entries: [[undefined, 'Call defineConfig to type the file.']] },
+        { page: { title: 'Code' }, entries: [[undefined, 'The config file.', 'export default defineConfig({})']] },
     )
-    assert.deepEqual(titles(index, 'definejaadconfig'), ['Prose', 'Code'])
+    assert.deepEqual(titles(index, 'defineconfig'), ['Prose', 'Code'])
 })
 
 test('Chinese text, written without spaces, is found by one of its words', () => {

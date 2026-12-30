@@ -60,7 +60,7 @@ one is a directory with a `palette.js` and a manifest entry.
 
 ## Table of contents
 
-The block above is markdown you write yourself: nothing is generated, so the
+The block above is Markdown you write yourself: nothing is generated, so the
 entries, their order and their depth are yours. The label becomes the title, and
 the entry whose section is on screen is marked as current.
 
@@ -157,7 +157,7 @@ Click the image to open it full screen. Press **Esc**, click the backdrop or the
 <details>
 <summary>Click to expand</summary>
 
-The height is animated on open and close. Any markdown goes inside, lists and
+The height is animated on open and close. Any Markdown goes inside, lists and
 code included.
 
 ```js

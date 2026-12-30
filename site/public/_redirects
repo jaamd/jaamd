@@ -1,0 +1,6 @@
+# The documentation moved to docs.jaamd.org.
+/docs    https://docs.jaamd.org/jaamd   301
+/docs/   https://docs.jaamd.org/jaamd   301
+/jaad    https://docs.jaamd.org/site    301
+/docs/*  https://docs.jaamd.org/:splat  301
+/jaad/*  https://docs.jaamd.org/site    301

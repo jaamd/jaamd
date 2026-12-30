@@ -7,13 +7,14 @@ description: What the client script adds in the browser, and how it behaves from
 A dependency-free ES module enhances the rendered Markdown. The integration
 injects it on every page; it runs on the elements matching
 [`selector`](../04-configuration/03-selector.md), with the
-[`features`](../04-configuration/05-features.md) and
-[`labels`](../04-configuration/06-labels.md) of the integration. Events are delegated
-on `document`; per-element setup re-runs on every `astro:page-load`, so it
-keeps working across View Transitions.
+[`features`](../04-configuration/04-features.md) and
+[`labels`](../04-configuration/05-labels.md) of the integration. It runs again on every
+`astro:page-load`, so it keeps working across View Transitions.
 
 Table wrappers and heading anchors come from the build. The module adds them
-only to markup that skipped the processor (`set:html`, HTML from a CMS).
+only where the build could not: to markup that skipped the processor
+(`set:html`, HTML from a CMS), and to an MDX heading that holds an expression,
+whose text only the page knows.
 
 | Enhancement       | Behaviour                                                                                                                                                 |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -38,8 +39,8 @@ only to markup that skipped the processor (`set:html`, HTML from a CMS).
 
 Under `prefers-reduced-motion: reduce` JAAMD's CSS transitions are disabled.
 
-With scripting disabled, tables still scroll, heading anchors work and every
-code tab panel is shown.
+With scripting disabled, tables still scroll, heading anchors work, every code
+tab panel is shown and spoilers are readable.
 
 ## Image lightbox
 

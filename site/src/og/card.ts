@@ -5,7 +5,7 @@
  * satori lays the card out as SVG, with the text as paths; sharp makes it a PNG.
  * The fonts are static Fontsource cuts: satori reads neither woff2 nor variable fonts.
  */
-import type { OgImagePage } from '@jaamd/jaab'
+import type { OgImagePage } from '@jaamd/site'
 import satori from 'satori'
 import sharp from 'sharp'
 import interSemiBold from './fonts/inter-latin-600-normal.woff?inline'
@@ -20,10 +20,8 @@ const CONTENT_WIDTH = 1000
 const COLORS = {
     background: '#faf8f5',
     bright: '#1a1a1a',
-    // --identity-foreground-secondary, 72% of #3a3a3a on the background.
-    secondary: '#706f6e',
-    // --identity-foreground-muted, for the address alone.
-    muted: '#908f8d',
+    // --identity-foreground-secondary: 72% of #3a3a3a on the background.
+    secondary: '#6b6a69',
 }
 
 const DAY = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' })
@@ -136,7 +134,7 @@ function card(domain: string, page: OgImagePage): CardNode {
             fontFamily: 'Inter',
             fontWeight: 600,
             fontSize: 18,
-            color: COLORS.muted,
+            color: COLORS.secondary,
         },
         addressOf(domain, page),
     )

@@ -22,48 +22,15 @@ export default defineConfig({
     },
     overrides: [
         {
-            files: ['packages/core/**'],
+            files: ['packages/site/src/content/**'],
             rules: {
                 'no-restricted-imports': [
                     'error',
                     {
                         patterns: [
                             {
-                                group: [
-                                    'astro',
-                                    'astro/*',
-                                    'astro:*',
-                                    '@astrojs/*',
-                                    'react',
-                                    'react/*',
-                                    'react-dom',
-                                    'react-dom/*',
-                                    '@jaamd/astro',
-                                    '@jaamd/astro/*',
-                                    '@jaamd/jaad',
-                                    '@jaamd/jaad/*',
-                                    '@jaamd/react',
-                                    '@jaamd/react/*',
-                                    '@jaamd/site',
-                                    '@jaamd/site/*',
-                                ],
-                                message: 'core is framework-agnostic and sits below the adapters.',
-                            },
-                        ],
-                    },
-                ],
-            },
-        },
-        {
-            files: ['packages/site/**'],
-            rules: {
-                'no-restricted-imports': [
-                    'error',
-                    {
-                        patterns: [
-                            {
-                                group: ['@jaamd/jaad', '@jaamd/jaad/*', '**/jaad/**'],
-                                message: 'the site shell sits below JAAD and JAAB: it may not import them.',
+                                group: ['**/shell/**', '**/setup/**', '**/*.css', '**/*.woff2'],
+                                message: 'the content layer serves projects with their own pages: no look, no setup.',
                             },
                         ],
                     },

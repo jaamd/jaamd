@@ -1,0 +1,147 @@
+---
+import type { PageMeta } from './meta.ts'
+import config from 'virtual:jaamd/site'
+import { absoluteAuthorUrl, authorHref } from './authors.ts'
+import { scriptJson } from './helpers.ts'
+import { openGraphLocale } from './locales.ts'
+import { imageType, pageImageUrl } from './meta.ts'
+import { feedOf } from './runtime.ts'
+import { withDeploymentBase } from './urls.ts'
+
+/** What a page tells search engines, social previews and agents about itself,
+ *  for its `<head>`; the `<title>` stays the page's. `<Meta {...meta} />` with
+ *  the `meta` of a post or of a docs page, `<Meta title="…" description="…" />`
+ *  anywhere else. */
+type Props = PageMeta
+
+const {
+    title,
+    description,
+    keywords = [],
+    authors = [],
+    image: ownImage = config.ogImage,
+    imageAlt = title,
+    imageSize,
+    modified,
+    language = config.lang,
+    alternates = [],
+    xDefault,
+    markdown,
+    article,
+    structuredData,
+    noindex = false,
+} = Astro.props
+const { site, url } = Astro
+const deploymentBase = import.meta.env.BASE_URL
+
+// With `build.format: 'file'` Astro names the file, while links and the sitemap go without it.
+const address = url.href.replace(/\/index\.html$/, '/').replace(/\.html$/, '')
+// A page kept out of search results, as a 404 served at any missing address, has no url of its own to give.
+const canonical = site && !noindex ? address : null
+const image = pageImageUrl(ownImage, deploymentBase, site)
+
+// The feed in the page's language, which a reader subscribing from it wants.
+const feed = feedOf(language)
+
+const people = authors.map((author) => {
+    return {
+        name: author.name,
+        href: authorHref(author, deploymentBase),
+        url: absoluteAuthorUrl(author, deploymentBase, site),
+    }
+})
+
+/** The page as schema.org describes it, with every url absolute. */
+function describePage({ type, headline, breadcrumbs }: NonNullable<PageMeta['structuredData']>, site: URL) {
+    const writers = people.map(({ name, url }) => {
+        return { '@type': 'Person', name, url: url ?? undefined }
+    })
+    const steps = breadcrumbs.map(({ label, href }, at) => {
+        return {
+            '@type': 'ListItem',
+            position: at + 1,
+            name: label,
+            item: href === null ? undefined : new URL(href, site).href,
+        }
+    })
+
+    return {
+        '@context': 'https://schema.org',
+        '@type': type,
+        headline,
+        description,
+        url: address,
+        mainEntityOfPage: address,
+        inLanguage: language,
+        keywords: keywords.length > 0 ? keywords : undefined,
+        author: writers.length > 0 ? writers : undefined,
+        datePublished: article?.published,
+        dateModified: modified,
+        // The image Open Graph has: Google asks an article for one.
+        image: image ?? undefined,
+        isPartOf: { '@type': 'WebSite', name: config.title, url: new URL(deploymentBase, site).href },
+        breadcrumb: { '@type': 'BreadcrumbList', itemListElement: steps },
+    }
+}
+
+// A crawler can do nothing with relative urls: without `site`, the page is not described.
+const jsonLd = site && structuredData ? describePage(structuredData, site) : null
+---
+
+<meta name="description" content={description} />
+{noindex && <meta name="robots" content="noindex" />}
+{keywords.length > 0 && <meta name="keywords" content={keywords.join(', ')} />}
+{people.map((person) => (
+    <meta name="author" content={person.name} />
+))}
+{people.map((person) => person.href && <link rel="author" href={person.href} />)}
+{canonical && <link rel="canonical" href={canonical} />}
+{site &&
+    alternates.map((alternate) => (
+        <link rel="alternate" hreflang={alternate.tag} href={new URL(alternate.href, site).href} />
+    ))}
+{site && xDefault && <link rel="alternate" hreflang="x-default" href={new URL(xDefault, site).href} />}
+
+{markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
+{feed && (
+    <link
+        rel="alternate"
+        type="application/rss+xml"
+        title={feed.title}
+        href={withDeploymentBase(feed.path, deploymentBase)}
+    />
+)}
+
+{canonical && <meta property="og:url" content={canonical} />}
+<meta property="og:type" content={article ? 'article' : 'website'} />
+<meta property="og:site_name" content={config.title} />
+<meta property="og:locale" content={openGraphLocale(language)} />
+{alternates
+    .filter((alternate) => alternate.tag !== language)
+    .map((alternate) => (
+        <meta property="og:locale:alternate" content={openGraphLocale(alternate.tag)} />
+    ))}
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+{article && <meta property="article:published_time" content={article.published.toISOString()} />}
+{modified && <meta property="article:modified_time" content={modified.toISOString()} />}
+{/* Open Graph wants a profile, which is a url; a name is what most readers take in its place. */}
+{article && people.map((person) => <meta property="article:author" content={person.url ?? person.name} />)}
+{article?.tags.map((tag) => (
+    <meta property="article:tag" content={tag} />
+))}
+{image && (
+    <>
+        <meta property="og:image" content={image} />
+        {imageType(image) && <meta property="og:image:type" content={imageType(image)} />}
+        {imageSize && <meta property="og:image:width" content={String(imageSize.width)} />}
+        {imageSize && <meta property="og:image:height" content={String(imageSize.height)} />}
+        <meta property="og:image:alt" content={imageAlt} />
+    </>
+)}
+
+{/* The rest of the card is read from Open Graph. */}
+<meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+{image && <meta name="twitter:image:alt" content={imageAlt} />}
+
+{jsonLd && <script type="application/ld+json" set:html={scriptJson(jsonLd)} is:inline />}

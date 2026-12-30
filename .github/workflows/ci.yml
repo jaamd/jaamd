@@ -31,15 +31,11 @@ jobs:
             - run: pnpm format:check
             - run: pnpm lint
 
-    # On a pull request that touches only packages/ and site/, runs the changed
-    # projects and their dependents. Anything else runs every project, and so does
-    # a change to a fixture: it is a project of its own, built by its package's tests.
     packages:
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
-                  fetch-depth: 0
                   persist-credentials: false
             - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
             - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -48,39 +44,10 @@ jobs:
                   cache: pnpm
             - run: pnpm install --frozen-lockfile
 
-            - name: Select projects
-              id: scope
-              run: |
-                  [ "$GITHUB_EVENT_NAME" = pull_request ] || exit 0
-
-                  changed="$(git diff --name-only "origin/$GITHUB_BASE_REF...HEAD")"
-                  if echo "$changed" | grep -qvE '^(packages|site)/' ||
-                     echo "$changed" | grep -qE '^packages/[^/]+/tests/fixture[^/]*/'; then
-                    exit 0
-                  fi
-
-                  filter="--filter=...[origin/$GITHUB_BASE_REF]"
-                  # The site checks its palette against the shell's stylesheet.
-                  if echo "$changed" | grep -qE '^packages/site/src/styles/'; then
-                    filter="$filter --filter=site"
-                  fi
-                  # docs.jaamd.org draws its cards with the site's code.
-                  if echo "$changed" | grep -qE '^site/src/og/'; then
-                    filter="$filter --filter=docs"
-                  fi
-                  echo "filter=$filter" >> "$GITHUB_OUTPUT"
-
-            # The filter goes through the environment: a step output never becomes shell source.
-            - run: pnpm -r $FILTER --if-present run check
-              env:
-                  FILTER: ${{ steps.scope.outputs.filter }}
-            - run: pnpm -r $FILTER --if-present run test
-              env:
-                  FILTER: ${{ steps.scope.outputs.filter }}
+            - run: pnpm check
+            - run: pnpm test
             # Builds each fixture, jaamd's on Sätteri and unified, and the site.
-            - run: pnpm -r $FILTER --if-present run test:build
-              env:
-                  FILTER: ${{ steps.scope.outputs.filter }}
+            - run: pnpm test:build
 
     # Packs the tarballs and installs them into throwaway projects.
     consumer:

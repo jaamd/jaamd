@@ -24,8 +24,8 @@ export function Post({ html }: { html: string }) {
 | `children`  | `ReactNode` | -       | Elements, in place of `html`.                                                             |
 | `as`        | `HTMLTag`   | `"div"` | The HTML element to render as.                                                            |
 | `className` | `string`    | -       | Extra CSS classes appended to the wrapper.                                                |
-| `features`  | `object`    | all on  | The [features](../../../astro/docs/04-configuration/05-features.md) to turn off.          |
-| `labels`    | `object`    | English | The [text](../../../astro/docs/04-configuration/06-labels.md) JAAMD writes.               |
+| `features`  | `object`    | all on  | The [features](../../../astro/docs/04-configuration/04-features.md) to turn off.          |
+| `labels`    | `object`    | English | The [text](../../../astro/docs/04-configuration/05-labels.md) JAAMD writes.               |
 | _...rest_   | -           | -       | All standard HTML attributes for the chosen `as` element (e.g. `id`, `data-*`, `aria-*`). |
 
 ## HTML or children

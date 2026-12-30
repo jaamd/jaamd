@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { after, before, describe, test } from 'node:test'
-import { cleanupTemporaryDirectories, installedProject, run } from './helpers.mjs'
+import { before, describe, test } from 'node:test'
+import { installedProject, run } from '../../../../tests/consumer.mjs'
 
 const LAYOUT = `
 import '@jaamd/react/default.css'
@@ -45,15 +45,14 @@ describe('a Next.js project that installed the packed tarball', () => {
 
     before(() => {
         const dependencies = { next: '^16.0.0', react: '^19.2.0', 'react-dom': '^19.2.0' }
-        project = installedProject('next', dependencies, {
+        const files = {
             'app/layout.jsx': LAYOUT,
             'app/page.jsx': SERVER_PAGE,
             'app/client/page.jsx': CLIENT_PAGE,
-        })
+        }
+        project = installedProject('react', { files, dependencies })
         run('npx', ['next', 'build'], project)
     })
-
-    after(cleanupTemporaryDirectories)
 
     const htmlOf = (page) => {
         return readFileSync(join(project, '.next/server/app', page), 'utf8')

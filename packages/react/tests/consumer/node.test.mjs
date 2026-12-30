@@ -1,8 +1,8 @@
 /** The packed tarball in plain Node, on the oldest React it supports: no bundler, no framework. */
 
 import assert from 'node:assert/strict'
-import { after, before, describe, test } from 'node:test'
-import { cleanupTemporaryDirectories, installedProject, run } from './helpers.mjs'
+import { before, describe, test } from 'node:test'
+import { installedProject, run } from '../../../../tests/consumer.mjs'
 
 const SCRIPT = `
 import { readFileSync } from 'node:fs'
@@ -68,11 +68,9 @@ describe('a Node project that installed the packed tarball', () => {
             'react-dom': '^18.2.0',
             typescript: '^6.0.0',
         }
-        project = installedProject('node', dependencies, { 'run.mjs': SCRIPT, 'page.tsx': TYPED })
+        project = installedProject('react', { files: { 'run.mjs': SCRIPT, 'page.tsx': TYPED }, dependencies })
         output = JSON.parse(run('node', ['run.mjs'], project))
     })
-
-    after(cleanupTemporaryDirectories)
 
     test('the components and `renderMarkdown()` run', () => {
         assert.match(output.version, /^18\./)

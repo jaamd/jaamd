@@ -33,7 +33,6 @@
         ".": "./index.ts",
         "./components": "./src/components/MarkdownContent.astro",
         "./client": "./src/client.ts",
-        "./frontmatter": "./src/frontmatter.ts",
         "./themes": "./src/themes.ts",
         "./starlight": "./src/starlight.ts",
         "./default.css": "./dist/default.css",
@@ -47,7 +46,7 @@
     },
     "scripts": {
         "build": "node scripts/build.mjs",
-        "prepare": "node scripts/build.mjs",
+        "prepare": "pnpm build",
         "check": "tsc --noEmit && tsc --noEmit -p tests",
         "test": "node --test \"tests/*.test.ts\"",
         "test:consumer": "pnpm --filter \"@jaamd/astro...\" run build && node --test \"tests/consumer/**/*.test.mjs\"",

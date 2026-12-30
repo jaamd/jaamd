@@ -36,7 +36,7 @@ const { remarkPlugins, rehypePlugins } = unifiedPlugins()
 import { satteriPlugins } from '@jaamd/core/satteri'
 import { markdownToHtml } from 'satteri'
 
-const html = await markdownToHtml(source, satteriPlugins())
+const { html } = await markdownToHtml(source, satteriPlugins())
 ```
 
 ```ts

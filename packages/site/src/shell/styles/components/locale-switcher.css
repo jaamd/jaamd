@@ -1,0 +1,28 @@
+.site-locale-trigger {
+    gap: 0.375rem;
+    width: auto;
+    padding-inline: 0.5rem;
+}
+.site-locale-code {
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1rem;
+    text-transform: uppercase;
+}
+.site-locale-chevron {
+    flex: none;
+    width: 0.75rem;
+    height: 0.75rem;
+}
+.site-locale-menu {
+    padding: 0.25rem;
+}
+.site-locale-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.site-locale-item[aria-current] {
+    font-weight: 600;
+}

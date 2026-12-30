@@ -1,0 +1,48 @@
+---
+import { getPost, postPaths } from '@jaamd/site/blog'
+import Icon from '../../components/Icon.astro'
+import PostToc from '../../components/PostToc.astro'
+import { formatDay } from '../../format-day.ts'
+import Page from '../../layouts/Page.astro'
+import '../../styles/blog.css'
+
+export const getStaticPaths = postPaths
+
+const { post, headings, ownHeading, Content, indexHref, meta } = await getPost(Astro.props.post)
+---
+
+<Page {meta}>
+    <section class="blog blog-post-layout">
+        <div class="blog-post-main">
+            <article class="blog-post">
+                <p class="blog-post-meta">
+                    <time datetime={post.date.toISOString()}>{formatDay(post.date)}</time>
+                    <span aria-hidden="true">·</span>
+                    <span>{post.readingTime} min read</span>
+                </p>
+                {!ownHeading && <h1 class="blog-title">{post.title}</h1>}
+                {headings.length > 0 && (
+                    <details class="blog-toc-inline">
+                        <summary>On this page</summary>
+                        <PostToc headings={headings} />
+                    </details>
+                )}
+                <div class="jaamd-content blog-content">
+                    <Content />
+                </div>
+            </article>
+
+            <a class="blog-back" href={indexHref}>
+                <Icon name="back" />
+                All posts
+            </a>
+        </div>
+
+        {headings.length > 0 && (
+            <nav class="blog-toc" aria-labelledby="blog-toc-title">
+                <p id="blog-toc-title">On this page</p>
+                <PostToc headings={headings} />
+            </nav>
+        )}
+    </section>
+</Page>

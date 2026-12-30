@@ -1,0 +1,97 @@
+---
+import { ui } from '../../content/runtime.ts'
+import Icon from './Icon.astro'
+
+interface Props {
+    /** `search-index.json` in the reader's language. */
+    indexUrl: string
+    /** The full field on wide screens, not just its icon. */
+    prominent?: boolean | undefined
+    locale: string
+}
+
+const { indexUrl, prominent = false, locale } = Astro.props
+const t = ui(locale)
+---
+
+<site-search
+    data-index-url={indexUrl}
+    data-loading={t('search.loading')}
+    data-failed={t('search.failed')}
+    data-empty={t('search.empty')}
+>
+    <button data-trigger hidden={!prominent} class="site-search-trigger" aria-label={t('search.label')}>
+        <Icon name="search" class="site-search-trigger-icon" />
+        <span class="site-search-trigger-label">{t('search.trigger')}</span>
+        <kbd data-shortcut class="site-search-shortcut">
+            Ctrl K
+        </kbd>
+    </button>
+
+    <button
+        data-trigger
+        class:list={['site-icon-button', prominent && 'site-search-trigger-compact']}
+        aria-label={t('search.label')}
+    >
+        <Icon name="search" class="site-icon" />
+    </button>
+
+    {/* Opened with showModal(): the browser keeps focus inside, closes it with
+         Escape and gives focus back. */}
+    <dialog class="site-search-dialog" aria-label={t('search.label')}>
+        <div class="site-search-bar">
+            <Icon name="search" class="site-search-bar-icon" />
+            <input
+                data-input
+                type="text"
+                placeholder={t('search.placeholder')}
+                class="site-search-input"
+                autocomplete="off"
+                spellcheck="false"
+                role="combobox"
+                aria-expanded="true"
+                aria-controls="search-results"
+                aria-autocomplete="list"
+                aria-label={t('search.label')}
+            />
+            <button type="button" data-close class="site-search-close" aria-label={t('search.close')}>
+                ESC
+            </button>
+        </div>
+
+        <div data-filters hidden class="site-search-filters" role="group" aria-label={t('search.sections')}>
+            <button type="button" data-filter="" aria-pressed="true" class="site-search-filter">
+                {t('search.all')}
+            </button>
+        </div>
+
+        <div
+            data-results
+            id="search-results"
+            class="site-search-results"
+            role="listbox"
+            aria-label={t('search.results')}
+        ></div>
+
+        <div class="site-search-footer">
+            <span>
+                <kbd class="site-search-key">↑↓</kbd>
+                {t('search.navigate')}
+            </span>
+            <span>
+                <kbd class="site-search-key">↵</kbd>
+                {t('search.open')}
+            </span>
+            <span>
+                <kbd class="site-search-key">esc</kbd>
+                {t('search.close')}
+            </span>
+        </div>
+    </dialog>
+</site-search>
+
+<script>
+    import { defineSiteSearch } from './search-palette.ts'
+
+    defineSiteSearch()
+</script>

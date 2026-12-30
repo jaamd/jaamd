@@ -1,0 +1,62 @@
+---
+import type { DocsNavGroup } from '../../../content/docs/index.ts'
+import { ui } from '../../../content/runtime.ts'
+import DocsNavTree from './DocsNavTree.astro'
+
+interface Props {
+    groups: DocsNavGroup[]
+    locale: string
+}
+
+const { groups, locale } = Astro.props
+const t = ui(locale)
+---
+
+<aside class="docs-sidebar-left site-sidebar">
+    <nav aria-label={t('nav.documentation')}>
+        <DocsNavTree {groups} />
+    </nav>
+</aside>
+
+{/* Inline, so the sidebar is in place before the page is painted. */}
+<script is:inline>
+    ;(() => {
+        const KEY = 'jaamd-sidebar'
+        const sidebar = document.querySelector('.docs-sidebar-left')
+        const groups = [...sidebar.querySelectorAll('details[data-group]')]
+
+        // Where the reader left it, for this visit; storage throws when the browser blocks it.
+        let left = {}
+        try {
+            left = JSON.parse(sessionStorage.getItem(KEY)) ?? {}
+        } catch {}
+
+        for (const group of groups) {
+            group.open ||= Boolean(left.open?.includes(group.dataset.group))
+        }
+        sidebar.scrollTop = left.scrollTop ?? 0
+
+        // Brought to the middle only when the entry of the page is out of sight.
+        const current = sidebar.querySelector('[aria-current="page"]')
+        if (current) {
+            const box = sidebar.getBoundingClientRect()
+            const item = current.getBoundingClientRect()
+            if (item.top < box.top || item.bottom > box.bottom) {
+                sidebar.scrollTop += item.top - box.top - (box.height - item.height) / 2
+            }
+        }
+
+        addEventListener('pagehide', () => {
+            const open = groups
+                .filter((group) => {
+                    return group.open
+                })
+                .map((group) => {
+                    return group.dataset.group
+                })
+            try {
+                sessionStorage.setItem(KEY, JSON.stringify({ scrollTop: sidebar.scrollTop, open }))
+            } catch {}
+        })
+    })()
+</script>

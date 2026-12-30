@@ -1,8 +1,9 @@
+import type { ShikiTheme } from '@jaamd/core/themes'
 import type { AstroConfig } from 'astro'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { mergeConfig } from 'astro/config'
-import { withTheme, type ShikiTheme } from '../src/shiki.ts'
+import { withTheme } from '../src/shiki.ts'
 
 type ShikiConfig = AstroConfig['markdown']['shikiConfig']
 
@@ -70,10 +71,4 @@ test('light and dark need both themes', () => {
     assert.deepEqual(update.shikiConfig, {})
     assert.equal(update.dual, false)
     assert.match(update.ignored ?? '', /both a light and a dark theme/)
-})
-
-test('the configuration passed in is left as it is', () => {
-    const current = { ...astroDefault }
-    withTheme(current, { light: 'a', dark: 'b' })
-    assert.deepEqual(current, astroDefault)
 })

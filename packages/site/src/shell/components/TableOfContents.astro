@@ -1,0 +1,27 @@
+---
+import type { PageHeading } from '../../content/rendered.ts'
+import { ui } from '../../content/runtime.ts'
+import TocList from './TocList.astro'
+
+interface Props {
+    headings: PageHeading[]
+    locale: string
+}
+
+const { headings, locale } = Astro.props
+const t = ui(locale)
+---
+
+{headings.length > 0 && (
+    <nav id="site-toc" aria-label={t('toc.label')} class="site-toc">
+        <h2 class="site-toc-title">{t('toc.title')}</h2>
+        <TocList {headings} />
+    </nav>
+)}
+
+<script>
+    import { initToc } from '@jaamd/astro/client'
+
+    // As in JAAMD's `:::toc`.
+    initToc(document, { selector: '#site-toc' })
+</script>

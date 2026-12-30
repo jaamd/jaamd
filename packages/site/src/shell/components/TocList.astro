@@ -1,0 +1,19 @@
+---
+import type { PageHeading } from '../../content/rendered.ts'
+
+interface Props {
+    headings: PageHeading[]
+}
+
+const { headings } = Astro.props
+---
+
+<ul class="site-toc-list">
+    {headings.map((heading) => (
+        <li>
+            <a href={`#${heading.slug}`} class:list={['site-toc-link', heading.depth === 3 && 'site-toc-link-nested']}>
+                {heading.text}
+            </a>
+        </li>
+    ))}
+</ul>

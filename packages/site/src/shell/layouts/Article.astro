@@ -1,0 +1,41 @@
+---
+import type { ContentPage } from '../../content/pages.ts'
+import type { PageHeading } from '../../content/rendered.ts'
+import type { ComponentProps } from 'astro/types'
+import Footer from '../components/Footer.astro'
+import PageActions from '../components/PageActions.astro'
+import PageNav from '../components/PageNav.astro'
+import TableOfContents from '../components/TableOfContents.astro'
+import Shell from './Shell.astro'
+
+/** An article and what surrounds it: a page of the docs, or a post. */
+interface Props extends Omit<ComponentProps<typeof Shell>, 'locale'> {
+    page: ContentPage
+    headings: PageHeading[]
+    neighbours: ComponentProps<typeof PageNav>
+}
+
+const { page, headings, neighbours, ...shell } = Astro.props
+const { locale } = page
+---
+
+<Shell {...shell} {locale}>
+    <div class="site-page site-page-columns">
+        <slot name="sidebar" />
+
+        <main class="site-page-main">
+            <slot name="before" />
+            <article>
+                <slot />
+            </article>
+            <PageNav {...neighbours} />
+        </main>
+
+        <aside class="site-page-aside site-sidebar">
+            <TableOfContents {headings} {locale} />
+            <PageActions {page} />
+        </aside>
+
+        <Footer {locale} />
+    </div>
+</Shell>

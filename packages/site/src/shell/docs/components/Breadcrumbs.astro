@@ -1,0 +1,29 @@
+---
+import type { Breadcrumb } from '../../../content/docs/index.ts'
+import { ui } from '../../../content/runtime.ts'
+
+interface Props {
+    crumbs: Breadcrumb[]
+    locale: string
+}
+
+const { crumbs, locale } = Astro.props
+const t = ui(locale)
+---
+
+{crumbs.length > 0 && (
+    <nav aria-label={t('breadcrumb.label')} class="docs-breadcrumbs">
+        {crumbs.map((crumb, at) => (
+            <>
+                {at > 0 && <span aria-hidden="true">·</span>}
+                {crumb.href ? (
+                    <a href={crumb.href} class="docs-breadcrumbs-link">
+                        {crumb.label}
+                    </a>
+                ) : (
+                    <span>{crumb.label}</span>
+                )}
+            </>
+        ))}
+    </nav>
+)}

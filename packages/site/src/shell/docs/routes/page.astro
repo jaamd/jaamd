@@ -1,0 +1,58 @@
+---
+import MarkdownContent from '@jaamd/astro/components'
+import { docPaths, getDoc } from '../../../content/docs/index.ts'
+import { DOCS, docsUrls } from '../../../content/docs/runtime.ts'
+import { fill, formatDay } from '../../../content/helpers.ts'
+import { languageOf, ui } from '../../../content/runtime.ts'
+import { fileHref } from '../../../content/urls.ts'
+import Authors from '../../components/Authors.astro'
+import Article from '../../layouts/Article.astro'
+import Breadcrumbs from '../components/Breadcrumbs.astro'
+import DocsMobileNav from '../components/DocsMobileNav.astro'
+import DocsSidebarLeft from '../components/DocsSidebarLeft.astro'
+
+export const getStaticPaths = docPaths
+
+const { page } = Astro.props
+const { Content, headings, ownHeading, navigation, previous, next, alternates, meta } = await getDoc(page)
+
+const { locale, authors, readingTime } = page
+const t = ui(locale)
+const language = languageOf(locale)
+const updated = page.entry.data.lastUpdated
+
+const neighbours = {
+    label: t('nav.page'),
+    previous: previous && { href: previous.href, title: previous.label },
+    next: next && { href: next.href, title: next.label },
+}
+const search = { indexUrl: fileHref('search-index.json', docsUrls(locale)), prominent: true }
+---
+
+<Article {page} {meta} {alternates} {search} {headings} {neighbours}>
+    <DocsSidebarLeft slot="sidebar" groups={navigation} {locale} />
+    <DocsMobileNav slot="before" {page} groups={navigation} {headings} />
+
+    <Breadcrumbs crumbs={page.breadcrumbs} {locale} />
+    {(authors.length > 0 || DOCS.readingTime) && (
+        <p class="site-page-meta">
+            {authors.length > 0 && (
+                <span>
+                    <Authors {authors} {language} />
+                </span>
+            )}
+            {authors.length > 0 && DOCS.readingTime && <span aria-hidden="true">·</span>}
+            {DOCS.readingTime && <span>{fill(t('page.minutes'), { minutes: readingTime })}</span>}
+        </p>
+    )}
+    <MarkdownContent id="content">
+        {!ownHeading && <h1>{page.title}</h1>}
+        <Content />
+    </MarkdownContent>
+
+    {updated && (
+        <p class="docs-updated">
+            {t('page.lastUpdated')} <time datetime={updated.toISOString()}>{formatDay(updated, language, 'long')}</time>
+        </p>
+    )}
+</Article>

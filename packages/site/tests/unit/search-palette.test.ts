@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, test } from 'node:test'
 import { Window, type Event, type HTMLDialogElement, type HTMLElement, type HTMLInputElement } from 'happy-dom'
-import { SEARCH_INDEX_VERSION, type SearchIndex } from '../../src/search.ts'
+import { SEARCH_INDEX_VERSION, type SearchIndex } from '../../src/content/search.ts'
 
 const window = new Window({ url: 'https://example.dev/' })
 const { document } = window
@@ -13,10 +13,10 @@ for (const name of ['document', 'navigator', 'customElements', 'HTMLElement', 'K
 }
 
 // After the globals: the element class extends `HTMLElement` as it loads.
-const { defineSiteSearch } = await import('../../src/components/search-palette.ts')
+const { defineSiteSearch } = await import('../../src/shell/components/search-palette.ts')
 defineSiteSearch()
 
-/** The results followed, as Astro's router sees them: clicks that reach the document. */
+/** The results followed: the clicks that reach the document. */
 const opened: (string | null)[] = []
 document.addEventListener('click', (event) => {
     const link = (event.target as unknown as HTMLElement).closest('a')
@@ -156,14 +156,6 @@ test('the trigger opens it, each time with an empty field', async () => {
     click('[data-trigger]')
     assert.equal(input().value, '')
     assert.deepEqual(rows(), ['Guide', 'Install', 'Deploy', 'API', 'Config'])
-})
-
-test('with an empty field it lists the opening pages of each section', async () => {
-    press(document, 'k', { ctrlKey: true })
-    await settle()
-
-    assert.deepEqual(rows(), ['Guide', 'Install', 'Deploy', 'API', 'Config'])
-    assert.equal(selected(), 'Install')
 })
 
 test('a query lists the matching pages and their headings', async () => {

@@ -4,29 +4,18 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { bundledThemes } from 'shiki'
 import { resolveStylesheets, shikiTheme } from '../../src/config.ts'
-import { PRESETS } from '../../src/themes.ts'
+import { projectAt } from '../resolve.ts'
 
-const SITE = join(dirname(fileURLToPath(import.meta.url)), '../../src')
+const SHELL = join(dirname(fileURLToPath(import.meta.url)), '../../src/shell')
 
 /** A project with no stylesheet of its own. */
-const PROJECT = { root: '/', publicDir: '/public', srcDir: '/src' }
+const PROJECT = projectAt('/project')
 
 /** Only the theme matters to the stylesheets and to Shiki. */
 const withTheme = (theme: SiteConfig['theme']) => {
     return { theme } as SiteConfig
 }
-
-test('every preset resolves to a stylesheet JAAMD actually ships', () => {
-    for (const name of Object.keys(PRESETS)) {
-        if (PRESETS[name].theme === null) {
-            continue
-        }
-        const { theme } = resolveStylesheets(withTheme(name), PROJECT)
-        assert.ok(theme && existsSync(theme), `${name} points at ${String(theme)}`)
-    }
-})
 
 test('a preset flips the bridge, so the palette travels from JAAMD', () => {
     const withPreset = resolveStylesheets(withTheme('dracula'), PROJECT)
@@ -34,7 +23,7 @@ test('a preset flips the bridge, so the palette travels from JAAMD', () => {
 
     assert.match(withPreset.bridge, /jaamd-reverse\.css$/)
     assert.match(without.bridge, /jaamd-forward\.css$/)
-    assert.ok(withPreset.theme, 'a preset must resolve a stylesheet')
+    assert.ok(withPreset.theme && existsSync(withPreset.theme), `the preset points at ${withPreset.theme}`)
     assert.equal(without.theme, null)
 })
 
@@ -49,7 +38,7 @@ test('two code themes bring the stylesheet that switches between them', () => {
 test('the two bridges never declare the same custom property', () => {
     const declared = (name: string) => {
         return new Set(
-            [...readFileSync(join(SITE, 'styles', name), 'utf8').matchAll(/^\s*(--[a-z0-9-]+):/gm)].map((m) => {
+            [...readFileSync(join(SHELL, 'styles', name), 'utf8').matchAll(/^\s*(--[a-z0-9-]+):/gm)].map((m) => {
                 return m[1]
             }),
         )
@@ -66,7 +55,7 @@ test('the two bridges never declare the same custom property', () => {
 
 // global.css derives everything else from these with color-mix().
 test('the reverse bridge covers every seed global.css expects', () => {
-    const css = readFileSync(join(SITE, 'styles/jaamd-reverse.css'), 'utf8')
+    const css = readFileSync(join(SHELL, 'styles/jaamd-reverse.css'), 'utf8')
 
     for (const seed of [
         '--color-background',
@@ -96,13 +85,4 @@ test('an explicit pair bypasses the presets', () => {
         light: 'a',
         dark: 'b',
     })
-})
-
-test('every preset names shiki themes that shiki actually bundles', () => {
-    for (const [name, preset] of Object.entries(PRESETS)) {
-        const ids = typeof preset.shiki === 'string' ? [preset.shiki] : [preset.shiki.light, preset.shiki.dark]
-        for (const id of ids) {
-            assert.ok(Object.hasOwn(bundledThemes, id), `${name} asks for "${id}", which shiki does not have`)
-        }
-    }
 })

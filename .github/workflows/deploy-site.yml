@@ -1,7 +1,7 @@
 name: Deploy site
 
 # jaamd.org follows main: the landing page, its live editor and the blog, built
-# with the workspace's @jaamd/core and @jaamd/jaab, which brings astro and site.
+# with the workspace's @jaamd/core and @jaamd/site, which brings astro.
 on:
     push:
         branches: [main]
@@ -13,8 +13,6 @@ on:
             - '!packages/astro/tests/**'
             - 'packages/site/**'
             - '!packages/site/tests/**'
-            - 'packages/jaab/**'
-            - '!packages/jaab/tests/**'
             - 'package.json'
             - 'pnpm-lock.yaml'
             - 'pnpm-workspace.yaml'

@@ -1,0 +1,57 @@
+---
+import type { LocaleAlternate } from '../../content/locales.ts'
+import config from 'virtual:jaamd/site'
+import { DEFAULT_LOCALE, ui } from '../../content/runtime.ts'
+import { withDeploymentBase } from '../../content/urls.ts'
+import FeedLink from './FeedLink.astro'
+import LocaleSwitcher from './LocaleSwitcher.astro'
+import Nav from './Nav.astro'
+import NavMobile from './NavMobile.astro'
+import SearchPalette from './SearchPalette.astro'
+import SocialLinks from './SocialLinks.astro'
+import ThemeSwitcher from './ThemeSwitcher.astro'
+
+interface Props {
+    /** The code of the page's language; the site's when unset. */
+    locale?: string | undefined
+    /** The page in every language, for the switcher. */
+    alternates?: LocaleAlternate[] | undefined
+    /** Left out on pages no search index covers. */
+    search?: { indexUrl: string; prominent?: boolean } | undefined
+}
+
+const { locale = DEFAULT_LOCALE, alternates = [], search } = Astro.props
+const t = ui(locale)
+const homeHref = withDeploymentBase(config.homeLink, import.meta.env.BASE_URL)
+const logoSrc = config.logo ? withDeploymentBase(config.logo, import.meta.env.BASE_URL) : null
+---
+
+<header class="site-header">
+    <div class="site-header-inner">
+        <div class="site-header-row">
+            <span class="site-brand">
+                <a href={homeHref} title={t('home')} class="site-brand-link">
+                    {logoSrc ? <img src={logoSrc} alt={config.title} class="site-logo" /> : config.title}
+                </a>
+            </span>
+
+            <div class="site-header-actions">
+                {search && <SearchPalette {...search} {locale} />}
+                <Nav />
+                <SocialLinks />
+                <FeedLink {locale} />
+                {config.appearance === 'auto' && <ThemeSwitcher {locale} />}
+                {alternates.length > 1 && <LocaleSwitcher {alternates} current={locale} />}
+                <NavMobile {locale} />
+            </div>
+        </div>
+    </div>
+</header>
+
+<script>
+    // A chosen link closes its menu: the page may stay, or come back as it was left.
+    document.addEventListener('click', (event) => {
+        const link = (event.target as Element).closest('.site-menu a')
+        link?.closest<HTMLElement>('.site-menu')?.hidePopover()
+    })
+</script>

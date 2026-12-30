@@ -1,5 +1,4 @@
 export default {
-    light: null,
     dark: {
         recessed: '#21252b',
         base: '#282c34',
@@ -26,7 +25,6 @@ export default {
             'blockquote-fg': '#5c6370',
             'table-header-bg': '#21252b',
             'details-bg': '#2c313c',
-            'details-border': '#3e4451',
         },
     },
 }

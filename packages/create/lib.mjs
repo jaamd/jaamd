@@ -3,44 +3,22 @@ import { join, resolve } from 'node:path'
 import { parseArgs as parse } from 'node:util'
 import { TEMPLATES } from './templates.mjs'
 
-// Where the help's descriptions start, under the options'.
-const HELP_COLUMN = ' '.repeat(30)
-
-/** The templates' column of the help: each name, padded, then what it makes. */
-function templateLines() {
-    const names = Object.keys(TEMPLATES)
-    const width = Math.max(
-        ...names.map((name) => {
-            return name.length
-        }),
-    )
-    return names
-        .map((name) => {
-            return `${HELP_COLUMN}${name.padEnd(width)}  ${TEMPLATES[name].hint}`
-        })
-        .join('\n')
-}
-
 /** The usage of `npm create @jaamd`. */
-export function helpOf() {
-    return `Usage: npm create @jaamd@latest [directory] -- [options]
+export const HELP = `Usage: npm create @jaamd@latest [directory] -- [options]
 
 npm hands options on only after --; pnpm, yarn and bun need no --.
 
-  --here                    Set up the project in the current directory.
-  --template <name>         What to create:
-${templateLines()}
-  --title <title>           Site title.
-  --install                 Install dependencies.
-  --no-install              Write the files and stop.
-  -h, --help                Show this.
+  --here               Set up the project in the current directory.
+  --template <name>    What to create:
+                       docs       docs at /
+                       site       landing page at /, docs at /docs
+                       blog       posts at /
+                       docs-blog  docs at /, blog at /blog
+  --title <title>      Site title.
+  --install            Install dependencies.
+  --no-install         Write the files and stop.
+  -h, --help           Show this.
 `
-}
-
-/** Errors are thrown without the command's name, which the entry point adds. */
-export function fail(message) {
-    throw new Error(message)
-}
 
 /** A prompt answer reaches no shell, so `~` is expanded here. */
 function expandHome(dir) {
@@ -53,17 +31,15 @@ function expandHome(dir) {
     return dir
 }
 
-/** A path naming the current directory is --here, however it was spelled. */
-export function normaliseDir(args) {
-    if (typeof args.dir === 'string') {
-        const dir = expandHome(args.dir.trim())
-        args.dir = dir === '' ? null : dir
+/** Where the project goes: a directory or, however it was spelled, the current one. */
+export function placeOf(typed) {
+    const dir = expandHome(typed.trim())
+    if (dir === '') {
+        return { dir: null, here: false }
     }
-    if (args.dir && resolve(args.dir) === resolve('.')) {
-        args.here = true
-        args.dir = null
-    }
-    return args
+
+    const here = resolve(dir) === resolve('.')
+    return { dir: here ? null : dir, here }
 }
 
 const OPTIONS = {
@@ -71,19 +47,7 @@ const OPTIONS = {
     template: { type: 'string' },
     title: { type: 'string' },
     install: { type: 'boolean' },
-    'no-install': { type: 'boolean' },
     help: { type: 'boolean', short: 'h', default: false },
-}
-
-/** Whether to install dependencies, null when no option says so. */
-function installChoice(values) {
-    if (values.install && values['no-install']) {
-        fail('--install and --no-install cannot be used together.')
-    }
-    if (values.install) {
-        return true
-    }
-    return values['no-install'] ? false : null
 }
 
 export function parseArgs(argv) {
@@ -91,21 +55,23 @@ export function parseArgs(argv) {
     const args = argv.filter((arg) => {
         return arg !== '--'
     })
-    const { values, positionals } = parse({ args, options: OPTIONS, allowPositionals: true })
-    const { here, template = null, title = null, help } = values
-    const [dir = null, ...others] = positionals
+    const { values, positionals } = parse({ args, options: OPTIONS, allowPositionals: true, allowNegative: true })
+    const { here, template } = values
+    // A blank one, as an unset variable gives, is none.
+    const title = values.title?.trim() || undefined
 
-    if (others.length > 0) {
-        fail('only one directory can be provided.')
+    if (positionals.length > 1) {
+        throw new Error('only one directory can be provided.')
     }
-    if (here && dir) {
-        fail('--here cannot be used together with a directory.')
+    if (here && positionals.length > 0) {
+        throw new Error('--here cannot be used together with a directory.')
     }
-    if (template !== null && !Object.hasOwn(TEMPLATES, template)) {
-        fail(`unknown template ${template}; available: ${Object.keys(TEMPLATES).join(', ')}.`)
+    if (template !== undefined && !Object.hasOwn(TEMPLATES, template)) {
+        throw new Error(`unknown template ${template}; available: ${Object.keys(TEMPLATES).join(', ')}.`)
     }
 
-    return normaliseDir({ here, dir, template, title, install: installChoice(values), help })
+    const [dir = ''] = positionals
+    return { ...values, title, ...(here ? { dir: null } : placeOf(dir)) }
 }
 
 /** Quotes a path for the commands we print. */
@@ -137,20 +103,16 @@ export function packageManager() {
     return 'npm'
 }
 
-const PACKAGE_RUNNERS = {
+const RUNNERS = {
     npm: 'npx',
     pnpm: 'pnpm exec',
     yarn: 'yarn',
     bun: 'bunx',
 }
 
-/** How to start Astro: the `dev` script, unless the project uses that name for something else. */
-export function devCommand(pm, scripts = {}) {
-    const dev = scripts.dev
-    if (typeof dev !== 'string' || /\bastro\b/.test(dev)) {
-        return `${pm} run dev`
-    }
-    return `${PACKAGE_RUNNERS[pm]} astro dev`
+/** What starts Astro. The project's own `dev` script may start something else. */
+export function devCommand(pm, dev) {
+    return dev.includes('astro') ? `${pm} run dev` : `${RUNNERS[pm]} astro dev`
 }
 
 const SCRIPTS = {
@@ -168,53 +130,32 @@ const SCRIPTS = {
 export function completeManifest(existing, { name, dependencies }) {
     const manifest = existing ? structuredClone(existing) : { name, private: true, type: 'module' }
 
-    const scripts = { ...manifest.scripts }
+    manifest.scripts = { ...manifest.scripts }
     for (const [script, command] of Object.entries(SCRIPTS)) {
-        if (!(script in scripts)) {
-            scripts[script] = command
-        }
+        manifest.scripts[script] ??= command
     }
-    manifest.scripts = scripts
 
     const declared = { ...manifest.devDependencies, ...manifest.dependencies }
-    const missing = Object.entries(dependencies).filter(([dependency]) => {
-        return !(dependency in declared)
-    })
-    if (missing.length > 0) {
-        manifest.dependencies = { ...manifest.dependencies, ...Object.fromEntries(missing) }
+    for (const [dependency, range] of Object.entries(dependencies)) {
+        if (!(dependency in declared)) {
+            manifest.dependencies = { ...manifest.dependencies, [dependency]: range }
+        }
     }
 
     return manifest
 }
 
 /** The manifest as text, indented as the file it replaces. */
-export function formatManifest(manifest, source = null) {
-    const indent = source?.match(/^[ \t]+(?=")/m)?.[0] ?? 2
+export function formatManifest(manifest, source = '') {
+    const indent = source.match(/^[ \t]+(?=")/m)?.[0] ?? 2
     return JSON.stringify(manifest, null, indent) + '\n'
-}
-
-export function missingAnswers(args) {
-    const missing = []
-    if (!args.here && !args.dir) {
-        missing.push('directory ([directory] or --here)')
-    }
-    if (!args.template) {
-        missing.push('template (--template <name>)')
-    }
-    if (!args.title) {
-        missing.push('title (--title <title>)')
-    }
-    if (args.install === null) {
-        missing.push('installation (--install or --no-install)')
-    }
-    return missing
 }
 
 const pad = (value) => {
     return String(value).padStart(2, '0')
 }
 
-/** The day of `date` where its author is, as `2026-11-22`, as `jaab new` dates a post. */
+/** The day of `date` where its author is, as `2026-11-22`. */
 export function localDay(date) {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }

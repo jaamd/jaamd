@@ -1,0 +1,35 @@
+---
+import type { PageMeta } from '../../content/meta.ts'
+import type { ComponentProps } from 'astro/types'
+import config from 'virtual:jaamd/site'
+import { languageOf } from '../../content/runtime.ts'
+import Head from '../components/Head.astro'
+import Header from '../components/Header.astro'
+// The project's own rules come last.
+import '../styles/site.css'
+import '../styles/jaamd-typography.css'
+import '@jaamd/astro/default.css'
+import '@jaamd/astro/styles.css'
+import 'virtual:jaamd/theme.css'
+import 'virtual:jaamd/code.css'
+import 'virtual:jaamd/bridge.css'
+import 'virtual:jaamd/user.css'
+
+/** The document of every ready-made page: its head and the header, then the page. */
+interface Props extends ComponentProps<typeof Header> {
+    meta: PageMeta
+}
+
+const { meta, ...header } = Astro.props
+---
+
+<!doctype html>
+<html lang={languageOf(header.locale)} class={config.appearance === 'dark' ? 'dark' : undefined}>
+    <head>
+        <Head {...meta} />
+    </head>
+    <body class="site-body">
+        <Header {...header} />
+        <slot />
+    </body>
+</html>

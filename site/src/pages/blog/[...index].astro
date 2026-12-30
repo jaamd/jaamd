@@ -1,0 +1,52 @@
+---
+import { getBlogIndex, indexPagePaths } from '@jaamd/site/blog'
+import Icon from '../../components/Icon.astro'
+import { formatDay } from '../../format-day.ts'
+import Page from '../../layouts/Page.astro'
+import '../../styles/blog.css'
+
+export const getStaticPaths = indexPagePaths
+
+const { posts, heading, ownHeading, Content, newerHref, olderHref, feedHref, meta } = await getBlogIndex(Astro.props)
+---
+
+<Page {meta}>
+    <section class="blog">
+        <header class="blog-head">
+            {!ownHeading && <h1 class="blog-title">{heading}</h1>}
+            <div class="blog-intro">{Content && <Content />}</div>
+        </header>
+
+        <ol class="blog-list">
+            {posts.map((post) => (
+                <li class="blog-item">
+                    <p class="blog-item-meta">
+                        <time datetime={post.date.toISOString()}>{formatDay(post.date)}</time>
+                        <span aria-hidden="true">·</span>
+                        <span>{post.readingTime} min read</span>
+                    </p>
+                    {/* The title's link covers the whole row, in the CSS. */}
+                    <a class="blog-item-title" href={post.href}>
+                        {post.title}
+                    </a>
+                    {post.description && <p>{post.description}</p>}
+                    <span class="blog-item-read" aria-hidden="true">
+                        Read
+                        <Icon name="arrow" />
+                    </span>
+                </li>
+            ))}
+        </ol>
+
+        <nav class="blog-pages" aria-label="Pages">
+            {newerHref && <a href={newerHref}>Newer posts</a>}
+            {olderHref && <a href={olderHref}>Older posts</a>}
+            {feedHref && (
+                <a class="blog-feed" href={feedHref}>
+                    RSS feed
+                    <Icon name="arrow" />
+                </a>
+            )}
+        </nav>
+    </section>
+</Page>

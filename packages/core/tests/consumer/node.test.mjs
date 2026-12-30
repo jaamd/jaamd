@@ -1,13 +1,8 @@
 /** The packed tarball in plain Node: no bundler, no framework. */
 
 import assert from 'node:assert/strict'
-import { writeFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { after, before, describe, test } from 'node:test'
-import { fileURLToPath } from 'node:url'
-import { cleanupTemporaryDirectories, packPackage, run, temporaryDirectory } from './helpers.mjs'
-
-const CORE = fileURLToPath(new URL('../..', import.meta.url))
+import { before, describe, test } from 'node:test'
+import { installedProject, run } from '../../../../tests/consumer.mjs'
 
 const SCRIPT = `
 import { readFileSync } from 'node:fs'
@@ -33,13 +28,13 @@ const viaUnified = String(
         .use(rehypeStringify, { allowDangerousHtml: true })
         .process(source),
 )
-const viaSatteri = await markdownToHtml(source, satteriPlugins())
+const { html: viaSatteri } = await markdownToHtml(source, satteriPlugins())
 const css = (specifier) => readFileSync(fileURLToPath(import.meta.resolve(specifier)), 'utf8')
 
 console.log(
     JSON.stringify({
         viaUnified,
-        viaSatteri: typeof viaSatteri === 'string' ? viaSatteri : viaSatteri.html,
+        viaSatteri,
         themes: themes.map((theme) => theme.slug),
         enhance: typeof enhance,
         styles: css('@jaamd/core/styles.css'),
@@ -54,30 +49,16 @@ describe('a Node project that installed the packed tarball', () => {
     let output
 
     before(() => {
-        const project = temporaryDirectory('jaamd-core-node-')
-        writeFileSync(
-            join(project, 'package.json'),
-            JSON.stringify({
-                name: 'core-consumer-test',
-                private: true,
-                type: 'module',
-                dependencies: {
-                    '@jaamd/core': `file:${packPackage(CORE)}`,
-                    'rehype-stringify': '^10.0.1',
-                    'remark-parse': '^11.0.0',
-                    'remark-rehype': '^11.1.2',
-                    satteri: '^0.10.5',
-                    unified: '^11.0.0',
-                },
-            }),
-        )
-        writeFileSync(join(project, 'run.mjs'), SCRIPT)
-
-        run('npm', ['install', '--no-audit', '--no-fund'], project)
+        const dependencies = {
+            'rehype-stringify': '^10.0.1',
+            'remark-parse': '^11.0.0',
+            'remark-rehype': '^11.1.2',
+            satteri: '^0.10.5',
+            unified: '^11.0.0',
+        }
+        const project = installedProject('core', { files: { 'run.mjs': SCRIPT }, dependencies })
         output = JSON.parse(run('node', ['run.mjs'], project))
     })
-
-    after(cleanupTemporaryDirectories)
 
     test('the unified plugins run', () => {
         assert.match(output.viaUnified, /class="markdown-alert markdown-alert-tip"/)

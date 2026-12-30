@@ -1,0 +1,45 @@
+---
+import type { LocaleAlternate } from '../../content/locales.ts'
+import { ui } from '../../content/runtime.ts'
+import Icon from './Icon.astro'
+
+interface Props {
+    /** The page in every language. */
+    alternates: LocaleAlternate[]
+    /** The code of the language it is in. */
+    current: string
+}
+
+const { alternates, current } = Astro.props
+const label = ui(current)('locale.change')
+const flag = alternates.find(({ locale }) => {
+    return locale.code === current
+})?.locale.flag
+---
+
+<button
+    type="button"
+    popovertarget="site-locale-menu"
+    aria-label={label}
+    title={label}
+    class="site-icon-button site-locale-trigger"
+>
+    {flag && <span aria-hidden="true">{flag}</span>}
+    <span class="site-locale-code">{current}</span>
+    <Icon name="chevronDown" class="site-locale-chevron" />
+</button>
+
+<div id="site-locale-menu" popover class="site-menu site-locale-menu">
+    {alternates.map(({ locale, href }) => (
+        <a
+            {href}
+            hreflang={locale.tag}
+            lang={locale.tag}
+            aria-current={locale.code === current ? 'true' : undefined}
+            class="site-menu-item site-locale-item"
+        >
+            {locale.flag && <span aria-hidden="true">{locale.flag}</span>}
+            <span>{locale.name}</span>
+        </a>
+    ))}
+</div>
