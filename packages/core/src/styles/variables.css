@@ -3,8 +3,7 @@
  * To rebrand, override the seed tokens below; the rest derive from them via
  * color-mix(). Any individual token can still be overridden by name.
  *
- * Values live in @layer jaamd.defaults, so an unlayered :root rule always wins.
- * The Astro integration leaves this file out with `defaultVariables: false`. */
+ * Values live in @layer jaamd.defaults, so an unlayered :root rule always wins. */
 
 @layer jaamd.defaults;
 
@@ -73,7 +72,7 @@
 
         /* ── Headings ───────────────────────────────────────────── */
 
-        --jaamd-heading-border-color: rgb(from var(--jaamd-color-primary) r g b / 0.4);
+        --jaamd-heading-border-color: color-mix(in srgb, var(--jaamd-color-primary) 40%, transparent);
 
         /** Rest offset of an anchored heading (raise it to clear a sticky header) */
         --jaamd-scroll-margin-top: 80px;
@@ -111,7 +110,7 @@
 
         /* ── Horizontal rule (<hr>) ─────────────────────────────── */
 
-        --jaamd-hr-color: rgb(from var(--jaamd-color-primary) r g b / 0.4);
+        --jaamd-hr-color: color-mix(in srgb, var(--jaamd-color-primary) 40%, transparent);
 
         /* ── Tables ─────────────────────────────────────────────── */
 
@@ -191,7 +190,7 @@
         --_alert-tint: 10%;
 
         --jaamd-color-primary-light: color-mix(in oklab, var(--jaamd-color-primary) 71%, var(--jaamd-bg));
-        --jaamd-heading-border-color: rgb(from var(--jaamd-color-primary) r g b / 0.3);
-        --jaamd-hr-color: rgb(from var(--jaamd-color-primary) r g b / 0.3);
+        --jaamd-heading-border-color: color-mix(in srgb, var(--jaamd-color-primary) 30%, transparent);
+        --jaamd-hr-color: color-mix(in srgb, var(--jaamd-color-primary) 30%, transparent);
     }
 }

@@ -1,28 +1,23 @@
 /** Sätteri mdast and hast plugins. `:::` blocks require `features.directive`. */
 
-import type { Features } from '../features.ts'
-import type { Labels } from '../markup.ts'
 import type {
-    HastNode,
     HastPluginDefinition,
     HastPluginEntry,
-    HastVisitorContext,
     MdastPluginDefinition,
+    MdastPluginEntry,
+    MdastPluginList,
     MdastVisitorContext,
 } from 'satteri'
-import { resolveFeatures } from '../features.ts'
+import { resolveFeatures, type CommonOptions } from '../features.ts'
 import { CLASS, DEFAULT_LABELS, withLabels } from '../markup.ts'
 import {
-    alertData,
-    alertTitle,
-    codeTabsGroupId,
-    codeTabsNode,
-    groupCodeTabs,
+    alertParts,
+    codeTabsBlocks,
+    codeTabsIds,
+    hasExpression,
     headingLinkElement,
-    isDirectiveLabel,
-    readAlertMarker,
     spoilerData,
-    tocNode,
+    tocBlock,
 } from '../render.ts'
 
 /** GitHub-style `> [!NOTE]` alerts. */
@@ -30,58 +25,28 @@ export function satteriAlert(): MdastPluginDefinition {
     return {
         name: 'jaamd-alert',
         blockquote(node, ctx) {
-            const paragraph = node.children[0]
-            if (paragraph?.type !== 'paragraph') {
-                return
+            const alert = alertParts(node)
+            if (alert) {
+                ctx.replaceNode(node, { ...node, ...alert })
             }
-
-            const found = readAlertMarker(paragraph.children)
-            if (!found) {
-                return
-            }
-
-            const { type, first, second } = found
-            if (found.emptiesParagraph) {
-                ctx.removeNode(paragraph)
-            } else if (found.rest === null) {
-                ctx.removeNode(first)
-                if (found.dropsBreak && second) {
-                    ctx.removeNode(second)
-                }
-            } else if (first.type === 'text') {
-                ctx.setProperty(first, 'value', found.rest)
-            }
-
-            ctx.setProperty(node, 'data', alertData(type))
-            ctx.prependChild(node, alertTitle(type))
         },
     }
 }
 
 /** `:::code-tabs` container wrapping fenced blocks. */
-export function satteriCodeTabs(): MdastPluginDefinition {
-    // Group counter per document, keyed on its data bag.
-    const tabGroups = new WeakMap<object, number>()
+export function satteriCodeTabs(): MdastPluginEntry {
+    return ({ source }) => {
+        const nextId = codeTabsIds(source)
 
-    return {
-        name: 'jaamd-code-tabs',
-        containerDirective(node, ctx) {
-            if (node.name !== 'code-tabs') {
-                return
-            }
-
-            const { leading, tabs } = groupCodeTabs(node.children, (child) => {
-                return child.type === 'code'
-            })
-            if (tabs.length === 0) {
-                return
-            }
-
-            const groupIndex = tabGroups.get(ctx.data) ?? 0
-            tabGroups.set(ctx.data, groupIndex + 1)
-
-            ctx.replaceNode(node, [...leading, codeTabsNode(codeTabsGroupId(ctx.source, groupIndex), tabs)])
-        },
+        return {
+            name: 'jaamd-code-tabs',
+            containerDirective(node, ctx) {
+                const blocks = node.name === 'code-tabs' ? codeTabsBlocks(node, nextId) : null
+                if (blocks) {
+                    ctx.replaceNode(node, blocks)
+                }
+            },
+        }
     }
 }
 
@@ -97,25 +62,10 @@ export function satteriToc(options: SatteriTocOptions = {}): MdastPluginDefiniti
     return {
         name: 'jaamd-toc',
         containerDirective(node, ctx) {
-            if (node.name !== 'toc') {
-                return
+            const toc = node.name === 'toc' ? tocBlock(node, fallback) : null
+            if (toc) {
+                ctx.replaceNode(node, toc)
             }
-
-            const children = [...node.children]
-
-            // `[label]` arrives as a flagged paragraph.
-            const first = children[0]
-            let title = ''
-            if (isDirectiveLabel(first)) {
-                title = ctx.textContent(first).trim()
-                children.shift()
-            }
-
-            if (children.length === 0) {
-                return
-            }
-
-            ctx.replaceNode(node, tocNode(title, fallback, children))
         },
     }
 }
@@ -195,60 +145,47 @@ export function satteriTableWrapper(): HastPluginDefinition {
     }
 }
 
-/** Text of a heading, as the name of its anchor. */
-export type HeadingText = (node: HastNode, ctx: HastVisitorContext) => string
-
 export interface SatteriHeadingLinksOptions {
-    /** The plugin that gives headings their ids, run first. */
-    ids?: HastPluginEntry | undefined
-    /** Reads a heading's text. The node's text content by default. */
-    text?: HeadingText | undefined
     /** Prefix of the anchor's name: "Link to section: Setup". */
     label?: string
 }
 
-/** Appends the anchor to headings that have an id. */
-export function satteriHeadingLinks(options: SatteriHeadingLinksOptions = {}): HastPluginEntry {
-    const {
-        ids,
-        text = (node, ctx) => {
-            return ctx.textContent(node)
-        },
-        label = DEFAULT_LABELS.headingLink,
-    } = options
+/** Appends the anchor to headings that have an id. Runs after the plugin that assigns the ids. */
+export function satteriHeadingLinks(options: SatteriHeadingLinksOptions = {}): HastPluginDefinition {
+    const label = options.label ?? DEFAULT_LABELS.headingLink
 
-    const headingLinks: HastPluginDefinition = {
+    return {
         name: 'jaamd-heading-links',
         element: {
             filter: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
             visit(node, ctx) {
                 const id = node.properties?.id
-                // A heading with no text has an empty id: a link to `#` would jump to the top.
-                if (typeof id !== 'string' || id === '') {
+                // An MDX expression has no text yet: left to the client. No id, no target.
+                if (typeof id !== 'string' || id === '' || hasExpression(node)) {
                     return
                 }
-                ctx.appendChild(node, headingLinkElement(id, text(node, ctx), label))
+                ctx.appendChild(node, headingLinkElement(id, ctx.textContent(node), label))
             },
         },
     }
-
-    return ids ? [ids, headingLinks] : headingLinks
 }
 
-export interface SatteriOptions {
-    features?: Features | undefined
-    labels?: Partial<Labels> | undefined
-    /** The plugin that gives headings their ids. Without one, only headings
-     *  that already have an id get a link. */
+export interface SatteriOptions extends CommonOptions {
+    /** The plugin that gives headings their ids, placed before the links that
+     *  read them. Without one, only headings that already have an id get a link. */
     headingIds?: HastPluginEntry | undefined
-    headingText?: HeadingText | undefined
+    /** The project's own mdast plugins, placed between the blocks and the directive fallback. */
+    mdastPlugins?: MdastPluginList | undefined
+    /** Render the directives no plugin claims. Off where another tool does.
+     *  @default true */
+    directiveFallback?: boolean | undefined
 }
 
 /** JAAMD's plugins for Sätteri, in the order they have to run, and the parser
  *  features they need. */
 export function satteriPlugins(options: SatteriOptions = {}): {
     features: { directive: boolean }
-    mdastPlugins: MdastPluginDefinition[]
+    mdastPlugins: MdastPluginEntry[]
     hastPlugins: HastPluginEntry[]
 } {
     const on = resolveFeatures(options.features)
@@ -261,17 +198,15 @@ export function satteriPlugins(options: SatteriOptions = {}): {
             ...(on.codeTabs ? [satteriCodeTabs()] : []),
             ...(on.toc ? [satteriToc({ label: labels.toc })] : []),
             ...(on.spoilers ? [satteriSpoiler()] : []),
-            ...(on.directives ? [satteriDirectiveFallback()] : []),
+            ...((options.mdastPlugins ?? []) as MdastPluginEntry[]),
+            ...(on.directives && options.directiveFallback !== false ? [satteriDirectiveFallback()] : []),
         ],
         hastPlugins: [
             ...(on.tables ? [satteriTableWrapper()] : []),
             ...(on.headingLinks
                 ? [
-                      satteriHeadingLinks({
-                          ids: options.headingIds,
-                          text: options.headingText,
-                          label: labels.headingLink,
-                      }),
+                      ...(options.headingIds ? [options.headingIds] : []),
+                      satteriHeadingLinks({ label: labels.headingLink }),
                   ]
                 : []),
         ],

@@ -48,12 +48,6 @@ already cover both modes and have no `/dark`:
 import '@jaamd/astro/themes/dracula/dark.css'
 ```
 
-> [!IMPORTANT]
-> A preset declares a palette, not the whole variable set: surfaces, borders and
-> the table-of-contents card are derived from it by `default.css`. Load the
-> defaults alongside it. With `defaultVariables: false`, a page without
-> `<MarkdownContent>` has no derived tokens, and those parts lose their colours.
-
 Each theme declares itself, so a picker can be built from data:
 
 ```ts
@@ -61,9 +55,18 @@ import { themes } from '@jaamd/astro/themes'
 // [{ slug: "dracula", name: "Dracula", mode: "dark", shiki: "dracula" }, …]
 ```
 
-Each preset is generated from a `palette.js` of fourteen colours, so every theme
-declares the same token set. The `.css` files are build output: to customise a
-preset, copy its directory and edit the palette. To add one, see
+To change a preset, override its [variables](01-variables.md) after importing it,
+on `:root`, or on `html.dark` for the dark half of a dual one:
+
+```css
+@import '@jaamd/astro/themes/catppuccin.css';
+
+html.dark {
+    --jaamd-color-primary: #89b4fa;
+}
+```
+
+To add one to JAAMD, see
 [CONTRIBUTING.md](https://github.com/jaamd/jaamd/blob/main/CONTRIBUTING.md#themes).
 
 ## Dual-theme Shiki

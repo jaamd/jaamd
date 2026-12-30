@@ -1,10 +1,8 @@
+import type { ShikiTheme } from '@jaamd/core/themes'
 import type { Element, Root } from 'hast'
 import type { Plugin } from 'unified'
 import { toString } from 'hast-util-to-string'
 import { CONTINUE, SKIP, visit } from 'unist-util-visit'
-
-/** A theme's name, or one for each mode of the page. */
-export type ShikiTheme = string | { light: string; dark: string }
 
 type Colours = { theme: string } | { themes: { light: string; dark: string }; defaultColor: false }
 
@@ -18,7 +16,7 @@ export interface Highlighter {
     ): Root
 }
 
-export interface HighlightOptions {
+interface HighlightOptions {
     highlighter: Highlighter
     theme?: ShikiTheme | undefined
 }

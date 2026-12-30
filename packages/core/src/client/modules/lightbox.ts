@@ -2,15 +2,14 @@ import type { Labels } from '../../markup.ts'
 import { CLASS, ICON, ID, labelled } from '../../markup.ts'
 
 /**
- * Modal `<dialog>` driven by invoker commands: the triggers open it, the close
- * button and a click outside (`closedby="any"`) close it. Escape, focus trap and
- * focus return are the browser's.
+ * Adds the modal `<dialog>` to the page, once. Invoker commands drive it: the
+ * triggers open it, the close button and a click outside (`closedby="any"`)
+ * close it. Escape, focus trap and focus return are the browser's.
  */
-function lightbox(labels: Labels): HTMLDialogElement {
+function addDialog(labels: Labels): void {
     // Looked up each time: View Transitions swap <body>.
-    const existing = document.getElementById(ID.lightbox)
-    if (existing instanceof HTMLDialogElement) {
-        return existing
+    if (document.getElementById(ID.lightbox)) {
+        return
     }
 
     const dialog = document.createElement('dialog')
@@ -45,7 +44,6 @@ function lightbox(labels: Labels): HTMLDialogElement {
     })
 
     document.body.appendChild(dialog)
-    return dialog
 }
 
 /** Wraps each image in a button. Opt out with `data-no-lightbox`. Linked images
@@ -91,7 +89,7 @@ export function addImageLightbox(root: ParentNode, labels: Labels, wrap: boolean
         return
     }
 
-    lightbox(labels)
+    addDialog(labels)
     triggers.forEach((trigger) => {
         trigger.setAttribute('commandfor', ID.lightbox)
         trigger.setAttribute('command', 'show-modal')

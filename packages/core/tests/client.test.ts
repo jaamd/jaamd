@@ -47,7 +47,7 @@ const MARKDOWN = `
 ${tabs}
 `
 
-/** A wrapper with the markdown in it, attached to the page. */
+/** A wrapper with the Markdown in it, attached to the page. */
 function mount(html = MARKDOWN): HTMLElement {
     const root = document.createElement('div')
     root.className = 'jaamd-content'
@@ -215,6 +215,21 @@ test('the first tab opens when the open one is taken away', () => {
 
     dispose()
     again()
+})
+
+test('a spoiler written by hand keeps its attributes, and opens', () => {
+    const root = mount('<p class="jaamd-spoiler" role="note" aria-label="The ending" tabindex="5">Hidden</p>')
+    const dispose = enhance(root)
+
+    const spoiler = root.querySelector('.jaamd-spoiler')!
+    assert.equal(spoiler.getAttribute('role'), 'note')
+    assert.equal(spoiler.getAttribute('aria-label'), 'The ending')
+    assert.equal(spoiler.getAttribute('tabindex'), '5')
+
+    click(spoiler)
+    assert.ok(spoiler.hasAttribute('data-revealed'))
+
+    dispose()
 })
 
 test('a revealed spoiler is plain content again, and a click inside keeps it so', () => {
@@ -523,7 +538,7 @@ test('at the end of the page, the TOC lights the heading the address names', () 
     window.location.hash = ''
 })
 
-test("the cleanup of an earlier TOC run leaves a later run's observer alone", () => {
+test('a TOC run replaces the one before it, whose cleanup leaves the new one alone', () => {
     const root = mount('<h2 id="setup">Setup</h2><nav class="jaamd-toc"><a href="#setup">Setup</a></nav>')
 
     withObserver(FakeObserver, () => {

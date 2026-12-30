@@ -36,11 +36,13 @@ export default defineConfig({
 })
 ```
 
-Both take the integration's [`features` and `labels`](../04-configuration/05-features.md).
-To add plugins of your own, spread the preset's lists: on Sätteri, keep
-`jaamd-directive-fallback`, the last mdast plugin, after yours, since it keeps
-directives no plugin claimed. The plugins one by one are in `@jaamd/core`, see
-[Other frameworks](./03-other-frameworks.md).
+Both take the integration's [`features` and `labels`](../04-configuration/04-features.md).
+Pass a plugin that renders directives of your own, as `:badge[new]`, to the
+preset: `satteriPlugins({ mdastPlugins: [badge] })` on Sätteri,
+`unifiedPlugins({ remarkPlugins: [badge] })` on unified. After the last plugin of
+the preset, which writes the directives nobody claimed as text, it would find
+none. The plugins one by one are in `@jaamd/core`, see
+[Other frameworks](./02-other-frameworks.md).
 
 Then load the styles and run the client script yourself, with the same
 `features` and `labels` if you set them:

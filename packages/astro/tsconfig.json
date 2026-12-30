@@ -1,24 +1,7 @@
 {
+    "extends": "astro/tsconfigs/strictest",
     "compilerOptions": {
-        "target": "ES2022",
-        "module": "ESNext",
-        "moduleResolution": "bundler",
-        "strict": true,
-        // As astro/tsconfigs/strictest: projects check these sources with their own options.
-        "noFallthroughCasesInSwitch": true,
-        "noImplicitOverride": true,
-        "noImplicitReturns": true,
-        "noUnusedLocals": true,
-        "noUnusedParameters": true,
-        "noUncheckedIndexedAccess": true,
-        "exactOptionalPropertyTypes": true,
-        "allowUnreachableCode": false,
-        "allowUnusedLabels": false,
-        "noEmit": true,
-        "skipLibCheck": true,
-        "verbatimModuleSyntax": true,
         "erasableSyntaxOnly": true,
-        "allowImportingTsExtensions": true,
         "types": ["astro/client"]
     },
     "include": ["index.ts", "src/**/*"]

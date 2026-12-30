@@ -1,18 +1,14 @@
-import type { Features } from '../features.ts'
-import type { Labels } from '../markup.ts'
-import { resolveFeatures } from '../features.ts'
+import { resolveFeatures, type CommonOptions } from '../features.ts'
 import { DEFAULT_SELECTOR, withLabels } from '../markup.ts'
 import { initCodeTabs, onTabClick, onTabKeydown } from './modules/code-tabs.ts'
-import { addCopyButtons, onCopyClick } from './modules/copy-buttons.ts'
+import { addCopyButtons } from './modules/copy-buttons.ts'
 import { addHeadingLinks } from './modules/heading-links.ts'
 import { addImageLightbox } from './modules/lightbox.ts'
 import { initSpoilers, onSpoilerClick, onSpoilerKeydown } from './modules/spoilers.ts'
 import { wrapTables } from './modules/tables.ts'
 import { initToc } from './modules/toc.ts'
 
-export interface EnhanceOptions {
-    features?: Features | undefined
-    labels?: Partial<Labels> | undefined
+export interface EnhanceOptions extends CommonOptions {
     /**
      * Wraps the tables and the images the build did not. Off, no node changes
      * place: for markup a framework owns, which fails to remove one that moved.
@@ -25,7 +21,6 @@ function onClick(e: MouseEvent): void {
     if (!(e.target instanceof Element)) {
         return
     }
-    void onCopyClick(e.target)
     onTabClick(e.target)
     onSpoilerClick(e.target)
 }
@@ -43,7 +38,7 @@ function onKeydown(e: KeyboardEvent): void {
 const live = new Set<symbol>()
 
 /**
- * Enhances the markdown inside `root`: an element, or a selector for every
+ * Enhances the Markdown inside `root`: an element, or a selector for every
  * wrapper on the page. Safe to call again on the same markup.
  *
  * Returns the cleanup: it releases the listeners and observers the call holds.
@@ -104,5 +99,5 @@ export function enhance(root: ParentNode | string = DEFAULT_SELECTOR, options: E
 
 export { DEFAULT_SELECTOR }
 export { initToc, type TocOptions } from './modules/toc.ts'
-export type { Feature, Features } from '../features.ts'
+export type { CommonOptions, Feature, Features } from '../features.ts'
 export type { Labels } from '../markup.ts'

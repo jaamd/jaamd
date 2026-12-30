@@ -3,11 +3,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { pageCss, readBuilt } from '../../../../tests/dist.mjs'
+import { openBuild } from '../../../../tests/dist.mjs'
 
-const DIST = fileURLToPath(new URL('../fixture-expressive-code/dist', import.meta.url))
-
-const html = readBuilt(DIST, 'index.html')
+const site = openBuild(fileURLToPath(new URL('../fixture-expressive-code/dist', import.meta.url)))
+const html = site.read('index.html')
 
 /** The markup of each tab panel, in order. */
 const panels = html.split('class="jaamd-code-tab-panel"').slice(1)
@@ -49,7 +48,7 @@ test('each frame brings its own copy button', () => {
 })
 
 test("JAAMD's block styles stop at the frames", () => {
-    const css = pageCss(DIST, 'index.html')
+    const css = site.cssOf('index.html')
     assert.match(css, /& pre:not\(:where\(\.expressive-code \*\)\)\{/)
     assert.doesNotMatch(css, /& pre( code)?\{/)
 })

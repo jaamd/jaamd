@@ -45,7 +45,7 @@ has it; the client then adds its attributes.
 | ----------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | Code tabs         | the group                                                        | `data-tabs-init`                                                       |
 | Table of contents | the link of the section in view                                  | `aria-current="location"`                                              |
-| Spoiler           | each spoiler                                                     | `role="button"`, `tabindex`, `aria-expanded`, `data-spoiler-init`      |
+| Spoiler           | each spoiler                                                     | `role="button"`, `tabindex`, `aria-expanded`, `aria-label`             |
 | Revealed spoiler  | the spoiler, once open                                           | `data-revealed`                                                        |
 | Copy button       | `button.jaamd-copy-btn`, last child of `pre`                     | `data-copied`: `"true"` after a copy, `"manual"` when selected instead |
 | Copy icons        | `svg.jaamd-copy-icon` and `svg.jaamd-copied-icon`, in the button | —                                                                      |

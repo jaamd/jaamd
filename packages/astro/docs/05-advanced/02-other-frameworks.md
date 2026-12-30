@@ -53,19 +53,22 @@ to run:
 import { unifiedPlugins } from '@jaamd/core/unified'
 import rehypeSlug from 'rehype-slug'
 import rehypeStringify from 'rehype-stringify'
+import remarkGfm from 'remark-gfm'
 import remarkParse from 'remark-parse'
 import remarkRehype from 'remark-rehype'
 import { unified } from 'unified'
 
 const { remarkPlugins, rehypePlugins } = unifiedPlugins({ headingIds: rehypeSlug })
 
-const html = await unified()
+const processor = unified()
     .use(remarkParse)
+    .use(remarkGfm)
     .use(remarkPlugins)
     .use(remarkRehype)
     .use(rehypePlugins)
     .use(rehypeStringify)
-    .process(source)
+
+const html = String(await processor.process(source))
 ```
 
 HTML written in the Markdown is dropped. For Markdown you trust,
@@ -94,7 +97,7 @@ function headingIds() {
     }
 }
 
-const html = await markdownToHtml(source, satteriPlugins({ headingIds: headingIds() }))
+const { html } = await markdownToHtml(source, satteriPlugins({ headingIds: headingIds() }))
 ```
 
 Heading links are added to headings that have an `id`. Core assigns none:
@@ -104,8 +107,8 @@ points also export each plugin on its own.
 ### Options
 
 Both functions, and `enhance()` below, take the
-[`features`](../04-configuration/05-features.md) and
-[`labels`](../04-configuration/06-labels.md) options of the Astro
+[`features`](../04-configuration/04-features.md) and
+[`labels`](../04-configuration/05-labels.md) options of the Astro
 integration: `features` turns a feature off, `labels` replaces the English
 strings JAAMD writes. Pass the same values to the build and to `enhance()`.
 

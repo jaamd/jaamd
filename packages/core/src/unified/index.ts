@@ -1,9 +1,8 @@
 /** remark and rehype plugins for the unified processor. */
 
-import type { Labels } from '../markup.ts'
 import type { Pluggable, PluggableList } from 'unified'
 import remarkDirective from 'remark-directive'
-import { resolveFeatures, type Features } from '../features.ts'
+import { resolveFeatures, type CommonOptions } from '../features.ts'
 import { withLabels } from '../markup.ts'
 import { remarkAlert } from './alert.ts'
 import { remarkCodeTabs } from './code-tabs.ts'
@@ -12,15 +11,18 @@ import { rehypeHeadingLinks, rehypeLightbox, rehypeTableWrapper } from './rehype
 import { remarkSpoiler } from './spoiler.ts'
 import { remarkToc } from './toc.ts'
 
-export interface UnifiedOptions {
-    features?: Features | undefined
-    labels?: Partial<Labels> | undefined
+export interface UnifiedOptions extends CommonOptions {
     /** The plugin that gives headings their ids, placed before the links that
      *  read them. Without one, only headings that already have an id get a link. */
     headingIds?: Pluggable | undefined
     /** Wrap images in the lightbox's buttons, for a page whose client script
      *  runs with `wrap: false`. Off by default: the script wraps them. */
     wrapImages?: boolean | undefined
+    /** The project's own remark plugins, placed between the blocks and the directive fallback. */
+    remarkPlugins?: PluggableList | undefined
+    /** Render the directives no plugin claims. Off where another tool does.
+     *  @default true */
+    directiveFallback?: boolean | undefined
 }
 
 /** JAAMD's plugins for a unified processor, in the order they have to run. */
@@ -39,8 +41,8 @@ export function unifiedPlugins(options: UnifiedOptions = {}): {
             ...(on.codeTabs ? [remarkCodeTabs] : []),
             ...(on.toc ? [[remarkToc, { label: labels.toc }] satisfies Pluggable] : []),
             ...(on.spoilers ? [remarkSpoiler] : []),
-            // After every plugin that claims directives, the user's included.
-            ...(on.directives ? [remarkDirectiveFallback] : []),
+            ...(options.remarkPlugins ?? []),
+            ...(on.directives && options.directiveFallback !== false ? [remarkDirectiveFallback] : []),
         ],
         rehypePlugins: [
             ...(on.tables ? [rehypeTableWrapper] : []),

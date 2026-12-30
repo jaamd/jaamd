@@ -1,4 +1,6 @@
-/** What JAAMD adds to markdown, each of which can be turned off. */
+import type { Labels } from './markup.ts'
+
+/** What JAAMD adds to Markdown, each of which can be turned off. */
 const FEATURES = [
     'alerts',
     'codeTabs',
@@ -16,7 +18,15 @@ export type Feature = (typeof FEATURES)[number]
 /** Unset is on. */
 export type Features = Partial<Record<Feature, boolean>>
 
-export type ResolvedFeatures = Record<Feature, boolean>
+/** What the plugins and the client script both take. */
+export interface CommonOptions {
+    /** Features to turn off. All on by default. */
+    features?: Features | undefined
+    /** Text JAAMD writes into the page. English by default. */
+    labels?: Partial<Labels> | undefined
+}
+
+type ResolvedFeatures = Record<Feature, boolean>
 
 /** Every feature, with `directives` forced on while a block written in it is. */
 export function resolveFeatures(features: Features = {}): ResolvedFeatures {

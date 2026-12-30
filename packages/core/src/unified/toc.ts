@@ -1,20 +1,12 @@
-import type { Nodes, Root } from 'mdast'
+import type { Root } from 'mdast'
 import type { Plugin } from 'unified'
 import { visit } from 'unist-util-visit'
 import { DEFAULT_LABELS } from '../markup.ts'
-import { isDirectiveLabel, tocNode } from '../render.ts'
+import { tocBlock } from '../render.ts'
 
 export interface RemarkTocOptions {
     /** Name of a landmark written without a title. */
     label?: string
-}
-
-/** Plain text of a label paragraph. */
-function textOf(node: Nodes): string {
-    if ('value' in node) {
-        return node.value
-    }
-    return 'children' in node ? node.children.map(textOf).join('') : ''
 }
 
 /**
@@ -28,30 +20,16 @@ function textOf(node: Nodes): string {
  *
  * Requires remark-directive to run before this plugin.
  */
-export const remarkToc: Plugin<[RemarkTocOptions?], Root> = function remarkJaamdToc(options = {}) {
+export const remarkToc: Plugin<[RemarkTocOptions?], Root> = (options = {}) => {
     const fallback = options.label ?? DEFAULT_LABELS.toc
 
     return (tree) => {
         visit(tree, 'containerDirective', (node, index, parent) => {
-            if (node.name !== 'toc' || index === undefined || !parent) {
+            const toc = node.name === 'toc' ? tocBlock(node, fallback) : null
+            if (!toc || index === undefined || !parent) {
                 return
             }
-
-            const children = [...node.children]
-
-            // remark-directive puts `[label]` in a flagged paragraph.
-            const first = children[0]
-            let title = ''
-            if (isDirectiveLabel(first)) {
-                title = textOf(first).trim()
-                children.shift()
-            }
-
-            if (children.length === 0) {
-                return
-            }
-
-            parent.children[index] = tocNode(title, fallback, children)
+            parent.children[index] = toc
             return index + 1
         })
     }

@@ -1,10 +1,11 @@
-import type { PluginOptions } from './processors.ts'
+import type { CommonOptions } from '@jaamd/core/client'
+import type { ShikiTheme } from '@jaamd/core/themes'
 import type { AstroIntegration } from 'astro'
 import { DEFAULT_SELECTOR } from '@jaamd/core/client'
 import { own, pageScript, setupPlugins } from './setup.ts'
-import { withTheme, type ShikiTheme } from './shiki.ts'
+import { withTheme } from './shiki.ts'
 
-export interface JaamdOptions extends PluginOptions {
+export interface JaamdOptions extends CommonOptions {
     /**
      * Elements the client script enhances. `<MarkdownContent>` renders
      * `.jaamd-content`; a wrapper of your own needs its selector here.
@@ -18,14 +19,6 @@ export interface JaamdOptions extends PluginOptions {
      * own default theme becomes "github-light".
      */
     theme?: ShikiTheme
-
-    /**
-     * Injects the default `--jaamd-*` values into every page. They are layered,
-     * so any `:root` value of yours wins either way: `false` only drops the file.
-     * `<MarkdownContent>` imports them anyway.
-     * @default true
-     */
-    defaultVariables?: boolean
 }
 
 const STYLES = {
@@ -34,9 +27,9 @@ const STYLES = {
     markdown: JSON.stringify(own('../dist/styles.css')),
 }
 
-/** Registers JAAMD's plugins on Astro's markdown processor and injects its styles and client script. */
+/** Registers JAAMD's plugins on Astro's Markdown processor and injects its styles and client script. */
 export default function jaamd(options: JaamdOptions = {}): AstroIntegration {
-    const { selector = DEFAULT_SELECTOR, theme, defaultVariables = true, features, labels } = options
+    const { selector = DEFAULT_SELECTOR, theme, features, labels } = options
 
     return {
         name: '@jaamd/astro',
@@ -54,14 +47,13 @@ export default function jaamd(options: JaamdOptions = {}): AstroIntegration {
                 })
 
                 // "page-ssr": the stylesheets render as <link> tags in every page's <head>.
-                injectScript(
-                    'page-ssr',
-                    [
-                        ...(defaultVariables ? [`import ${STYLES.variables};`] : []),
-                        ...(dual ? [`import ${STYLES.shikiDual};`] : []),
-                        `import ${STYLES.markdown};`,
-                    ].join('\n'),
-                )
+                const stylesheets = dual
+                    ? [STYLES.variables, STYLES.shikiDual, STYLES.markdown]
+                    : [STYLES.variables, STYLES.markdown]
+                const imports = stylesheets.map((path) => {
+                    return `import ${path};`
+                })
+                injectScript('page-ssr', imports.join('\n'))
 
                 injectScript('page', pageScript(selector, { features, labels }))
             },

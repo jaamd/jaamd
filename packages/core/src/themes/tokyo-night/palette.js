@@ -1,5 +1,4 @@
 export default {
-    light: null,
     dark: {
         recessed: '#16161e',
         base: '#1a1b26',

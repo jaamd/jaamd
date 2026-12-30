@@ -7,7 +7,20 @@ import { describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { bundledThemes } from 'shiki'
 import { render } from '../scripts/themes.mjs'
-import { REQUIRED_TOKENS, themes } from '../src/themes/index.ts'
+import { themes } from '../src/themes/index.ts'
+
+/** Seeds a theme must declare; everything else derives from them in variables.css. */
+const REQUIRED_TOKENS: string[] = [
+    '--jaamd-bg',
+    '--jaamd-color-fg',
+    '--jaamd-color-fg-bright',
+    '--jaamd-color-primary',
+    '--jaamd-alert-note-color',
+    '--jaamd-alert-tip-color',
+    '--jaamd-alert-important-color',
+    '--jaamd-alert-warning-color',
+    '--jaamd-alert-caution-color',
+]
 
 const THEMES = fileURLToPath(new URL('../src/themes', import.meta.url))
 

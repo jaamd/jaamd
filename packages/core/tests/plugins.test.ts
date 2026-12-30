@@ -13,7 +13,7 @@ import remarkRehype from 'remark-rehype'
 import { markdownToHtml } from 'satteri'
 import { unified } from 'unified'
 import { CONTINUE, SKIP, visit } from 'unist-util-visit'
-import { headingLinkElement, splitCodeTabMeta } from '../src/render.ts'
+import { hasExpression, headingLinkElement, splitCodeTabMeta, tocBlock } from '../src/render.ts'
 import { satteriPlugins, type SatteriOptions } from '../src/satteri/index.ts'
 import { remarkAlert, unifiedPlugins, type UnifiedOptions } from '../src/unified/index.ts'
 
@@ -137,11 +137,13 @@ const count = (html: string, pattern: RegExp) => {
 
 for (const [name, render] of Object.entries(processors)) {
     describe(name, () => {
-        test('alert', async () => {
-            const html = await render()
-            assert.match(html, /<div class="markdown-alert markdown-alert-warning" dir="auto">/)
-            assert.match(html, /<p class="markdown-alert-title" dir="auto">/)
-            assert.doesNotMatch(html, /\[!WARNING\]/)
+        test('alerts, of the five types', async () => {
+            for (const type of ['note', 'tip', 'important', 'warning', 'caution']) {
+                const html = await render({}, `> [!${type.toUpperCase()}]\n> Body.\n`)
+                assert.match(html, new RegExp(`<div class="markdown-alert markdown-alert-${type}" dir="auto">`))
+                assert.match(html, /<p class="markdown-alert-title" dir="auto">/)
+                assert.doesNotMatch(html, /\[!/)
+            }
         })
 
         // A file saved on Windows, or checked out there with core.autocrlf.
@@ -160,11 +162,40 @@ for (const [name, render] of Object.entries(processors)) {
             assert.equal(count(html, /class="jaamd-code-tab-panel" data-active/g), 1)
         })
 
+        test('each tab names its panel and each panel its tab, and Tab stops on the open one alone', async () => {
+            const page = new Window().document
+            page.body.innerHTML = await render()
+
+            const tabs = [...page.querySelectorAll('[role="tab"]')]
+            const panels = [...page.querySelectorAll('[role="tabpanel"]')]
+            const ids = (elements: typeof tabs) => {
+                return elements.map((element) => {
+                    return element.id
+                })
+            }
+            const attributes = (elements: typeof tabs, name: string) => {
+                return elements.map((element) => {
+                    return element.getAttribute(name)
+                })
+            }
+
+            assert.equal(new Set(ids([...tabs, ...panels])).size, 4)
+            assert.deepEqual(attributes(tabs, 'aria-controls'), ids(panels))
+            assert.deepEqual(attributes(panels, 'aria-labelledby'), ids(tabs))
+            assert.deepEqual(attributes(tabs, 'tabindex'), ['0', '-1'])
+        })
+
         test('table of contents', async () => {
             const html = await render()
             assert.match(html, /<nav class="jaamd-toc" aria-label="On this page">/)
             assert.match(html, /<p class="jaamd-toc-title">On this page<\/p>/)
             assert.match(html, /<nav class="jaamd-toc" aria-label="Table of contents">\s*<ul>/)
+        })
+
+        test('the title of a table of contents keeps its times and the text of its images', async () => {
+            const html = await render({}, ':::toc[From 10:30 ![to noon](noon.png)]\n- [Setup](#setup)\n:::\n')
+            assert.match(html, /<nav class="jaamd-toc" aria-label="From 10:30 to noon">/)
+            assert.match(html, /<p class="jaamd-toc-title">From 10:30 to noon<\/p>/)
         })
 
         test('spoilers, inline and as a block', async () => {
@@ -292,7 +323,7 @@ for (const [name, render] of Object.entries(processors)) {
             assert.match(html, /tabindex="0">npm<\/button>/)
         })
 
-        test('a feature turned off leaves its markdown alone', async () => {
+        test('a feature turned off leaves its Markdown alone', async () => {
             const html = await render({ features: { alerts: false, tables: false, headingLinks: false } })
             assert.doesNotMatch(html, /markdown-alert|jaamd-table-wrapper|jaamd-heading-link/)
             assert.match(html, /<blockquote>/)
@@ -340,6 +371,20 @@ test('a code tab label stops where the annotations start', () => {
 test('a heading link holds no text: a reader of the heading text takes nothing from it', () => {
     const link = headingLinkElement('setup', 'Setup', 'Link to section')
     assert.equal(collectedValues(link), '')
+})
+
+// `## Version {frontmatter.version}`: the source of the expression is not what the page shows.
+test('an MDX expression has no text yet: a heading waits for the client, a title leaves it out', () => {
+    const inline = [
+        { type: 'text', value: 'Version ' },
+        { type: 'mdxTextExpression', value: 'frontmatter.version' },
+    ]
+    assert.equal(hasExpression({ type: 'element', tagName: 'h2', children: inline } as Element), true)
+
+    const label = { type: 'paragraph', data: { directiveLabel: true }, children: inline }
+    const list = { type: 'list', children: [] }
+    const toc = tocBlock({ children: [label, list] } as Parameters<typeof tocBlock>[0], 'Contents')
+    assert.equal(toc?.data?.hProperties?.ariaLabel, 'Version')
 })
 
 test('without an id plugin, headings that have no id get no link', async () => {

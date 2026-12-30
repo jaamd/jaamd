@@ -1,6 +1,5 @@
 export { default } from './src/integration.ts'
 export type { JaamdOptions } from './src/integration.ts'
 export { satteriPlugins, unifiedPlugins } from './src/processors.ts'
-export type { PluginOptions } from './src/processors.ts'
-export type { ShikiTheme } from './src/shiki.ts'
-export type { Feature, Features, Labels } from '@jaamd/core/client'
+export type { CommonOptions as PluginOptions, Feature, Features, Labels } from '@jaamd/core/client'
+export type { ShikiTheme } from '@jaamd/core/themes'

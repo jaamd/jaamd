@@ -3,10 +3,7 @@ import { CLASS, ICON, ID } from '../../markup.ts'
 
 const RESET_MS = 2000
 
-const resetTimers = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>()
-/** What each button announces, in the language it was added with. */
-const messages = new WeakMap<Element, Pick<Labels, 'copied' | 'copySelected'>>()
-
+/** Adds a copy button to each code block that has none. */
 export function addCopyButtons(root: ParentNode, labels: Labels): void {
     root.querySelectorAll<HTMLElement>('pre').forEach((pre) => {
         if (pre.querySelector(`.${CLASS.copyButton}`)) {
@@ -24,45 +21,35 @@ export function addCopyButtons(root: ParentNode, labels: Labels): void {
         btn.setAttribute('aria-label', labels.copy)
         // Both icons: `data-copied` picks one in CSS.
         btn.innerHTML = ICON.copy + ICON.copied
-        messages.set(btn, labels)
+
+        let reset: ReturnType<typeof setTimeout> | undefined
+        btn.addEventListener('click', async () => {
+            const copied = await copyCode(pre)
+            btn.dataset.copied = copied ? 'true' : 'manual'
+            announce(copied ? labels.copied : labels.copySelected)
+
+            // Restart on every click.
+            clearTimeout(reset)
+            reset = setTimeout(() => {
+                delete btn.dataset.copied
+            }, RESET_MS)
+        })
 
         pre.appendChild(btn)
     })
 }
 
-/** The only clipboard write in the package. */
-export async function onCopyClick(target: Element): Promise<void> {
-    const btn = target.closest<HTMLElement>(`.${CLASS.copyButton}`)
-    const code = btn?.parentElement?.querySelector<HTMLElement>('code')
-    const labels = btn && messages.get(btn)
-    if (!btn || !code || !labels) {
-        return
-    }
-
-    let copied = true
+/** Copies the code of a block, or selects it where there is no clipboard:
+ *  non-secure context, denied, blocked. Returns whether it was copied. */
+async function copyCode(pre: HTMLElement): Promise<boolean> {
+    const code = pre.querySelector('code') ?? pre
     try {
         await navigator.clipboard.writeText(code.textContent)
+        return true
     } catch {
-        // No clipboard (non-secure context, denied, blocked): select the code.
-        copied = false
-        const range = document.createRange()
-        range.selectNodeContents(code)
-        const selection = getSelection()
-        selection?.removeAllRanges()
-        selection?.addRange(range)
+        getSelection()?.selectAllChildren(code)
+        return false
     }
-
-    btn.dataset.copied = copied ? 'true' : 'manual'
-    announce(copied ? labels.copied : labels.copySelected)
-
-    // Restart on every click.
-    clearTimeout(resetTimers.get(btn))
-    resetTimers.set(
-        btn,
-        setTimeout(() => {
-            delete btn.dataset.copied
-        }, RESET_MS),
-    )
 }
 
 /** One polite live region. Looked up each time: View Transitions swap <body>. */

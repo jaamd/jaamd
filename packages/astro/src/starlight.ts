@@ -1,17 +1,14 @@
-import type { PluginOptions } from './processors.ts'
 import type { StarlightPlugin } from '@astrojs/starlight/types'
-import type { Features, Labels } from '@jaamd/core/client'
+import type { CommonOptions, Features } from '@jaamd/core/client'
 import type { AstroIntegration } from 'astro'
 import { own, pageScript, setupPlugins } from './setup.ts'
 
 /** What JAAMD adds to Starlight. */
 type StarlightFeature = 'alerts' | 'codeTabs' | 'toc' | 'spoilers' | 'lightbox'
 
-export interface JaamdStarlightOptions {
+export interface JaamdStarlightOptions extends CommonOptions {
     /** Features to turn off. All on by default. */
     features?: Pick<Features, StarlightFeature> | undefined
-    /** Text JAAMD writes into the page. English by default. */
-    labels?: Partial<Labels> | undefined
 }
 
 /** What Starlight already does: its anchors, its tables, and the copy buttons of Expressive Code. */
@@ -21,7 +18,7 @@ const LEFT_TO_STARLIGHT: Features = { headingLinks: false, tables: false, copyBu
 const SELECTOR = '.sl-markdown-content'
 
 /** Registers the plugins and the client script, as `jaamd()` does. */
-function blocksIntegration(options: PluginOptions): AstroIntegration {
+function blocksIntegration(options: CommonOptions): AstroIntegration {
     return {
         name: '@jaamd/astro/starlight',
         hooks: {

@@ -25,12 +25,12 @@ yours; JAAMD only changes how Markdown looks and behaves.
 | `@jaamd/astro`  | The Astro integration and the `<MarkdownContent>` component. Install this one.     |
 | `@jaamd/react`  | The same Markdown, styles and themes for [React](../../react/docs/00-overview.md). |
 | `@jaamd/core`   | The plugins, the client script and the styles, with no framework around them.      |
-| `@jaamd/site`   | [Documentation and a blog](https://docs.jaamd.org/site) built on JAAMD.            |
+| `@jaamd/site`   | [Documentation and a blog](../../site/docs/00-overview.md) built on JAAMD.         |
 | `@jaamd/create` | Sets up docs, a blog or both: `npm create @jaamd@latest`.                          |
 
 `@jaamd/astro` brings `@jaamd/core` with it: an Astro project never installs
 core itself. To use JAAMD with another framework, see
-[Other frameworks](./05-advanced/03-other-frameworks.md); on a Starlight site, see
-[Starlight](./05-advanced/05-starlight.md).
+[Other frameworks](./05-advanced/02-other-frameworks.md); on a Starlight site, see
+[Starlight](./05-advanced/04-starlight.md).
 
 Start with [Installation](./01-getting-started/01-installation.md).

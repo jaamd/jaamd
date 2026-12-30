@@ -1,50 +1,71 @@
 import type { AstroConfig } from 'astro'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { rehypeHeadingLinks, remarkAlert, remarkToc } from '@jaamd/core/unified'
-import { registerPlugins, satteriPlugins, unifiedPlugins } from '../src/processors.ts'
+import { unified } from '@astrojs/markdown-remark'
+import { satteri } from '@astrojs/markdown-satteri'
+import { satteriAlert } from '@jaamd/core/satteri'
+import { rehypeHeadingLinks, remarkAlert } from '@jaamd/core/unified'
+import { registerPlugins, satteriPlugins, unifiedPlugins, type RegisterOptions } from '../src/processors.ts'
 
 type Processor = AstroConfig['markdown']['processor']
 
-const satteri = (options: object = {}) => {
-    return {
-        name: 'satteri',
-        options: { mdastPlugins: [], hastPlugins: [], features: {}, ...options },
-    } as Processor & {
-        options: { mdastPlugins: { name?: string }[]; hastPlugins: unknown[]; features: Record<string, unknown> }
-    }
+/** Sets JAAMD up on a processor, whose package can be another version than the
+ *  one Astro has, with types of its own. */
+const register = (processor: object, options?: RegisterOptions): boolean => {
+    return registerPlugins(processor as Processor, options)
 }
 
-const unified = (options: object = {}) => {
-    return { name: 'unified', options: { remarkPlugins: [], rehypePlugins: [], ...options } } as Processor & {
-        options: { remarkPlugins: unknown[]; rehypePlugins: unknown[] }
-    }
-}
-
-/** The names of registered plugins, nested entries and `[plugin, options]` pairs included. */
-const names = (entries: unknown[]): string[] => {
-    return entries.flatMap((entry) => {
-        if (Array.isArray(entry)) {
-            return names(entry)
+/** The names of registered plugins, `[plugin, options]` pairs included. A
+ *  Sätteri factory names the plugin it makes for a document. */
+const names = (entries: readonly unknown[]): string[] => {
+    return entries.map((entry) => {
+        const plugin = Array.isArray(entry) ? entry[0] : entry
+        if (typeof plugin === 'string') {
+            return plugin.split('/').pop()!
         }
-        if (typeof entry === 'function') {
-            return [entry.name]
+        if (typeof plugin === 'function' && plugin.name === '') {
+            return plugin({ source: '' }).name
         }
-        if (typeof entry === 'string') {
-            return [entry.split('/').pop()!]
-        }
-        if (entry && typeof entry === 'object' && 'name' in entry) {
-            return [String(entry.name)]
-        }
-        return []
+        return plugin.name
     })
 }
 
-test('Sätteri: blocks ahead of the user, the directive fallback last, the hast plugins after the user', () => {
-    const user = { name: 'user' }
-    const processor = satteri({ mdastPlugins: [user], hastPlugins: [user] })
-    const registration = registerPlugins(processor)
+const SOURCE = `## Setup
 
+> [!NOTE]
+> At 10:30.
+
+:::code-tabs
+\`\`\`bash npm
+npm install
+\`\`\`
+:::
+
+:::toc
+- [Setup](#setup)
+:::
+
+The butler :spoiler[did it].
+
+| a |
+| - |
+| 1 |
+`
+
+/** The page a processor writes once JAAMD is set up on it, `times` over. */
+const render = async (processor: object, times = 1) => {
+    for (let i = 0; i < times; i++) {
+        register(processor)
+    }
+    const renderer = await (processor as Processor).createRenderer({})
+    return (await renderer.render(SOURCE)).code
+}
+
+test('Sätteri: blocks ahead of the user, the directive fallback last, the hast plugins after the user', () => {
+    const user = { name: 'user', text() {} }
+    const processor = satteri({ mdastPlugins: [user], hastPlugins: [user] })
+
+    assert.equal(register(processor), true)
     assert.deepEqual(names(processor.options.mdastPlugins), [
         'jaamd-alert',
         'jaamd-code-tabs',
@@ -53,97 +74,103 @@ test('Sätteri: blocks ahead of the user, the directive fallback last, the hast 
         'user',
         'jaamd-directive-fallback',
     ])
-    assert.deepEqual(names(processor.options.hastPlugins).slice(0, 2), ['user', 'jaamd-table-wrapper'])
-    assert.equal(names(processor.options.hastPlugins).at(-1), 'jaamd-heading-links')
+    assert.deepEqual(names(processor.options.hastPlugins), [
+        'user',
+        'jaamd-table-wrapper',
+        'heading-ids',
+        'jaamd-heading-links',
+    ])
     assert.equal(processor.options.features.directive, true)
-    assert.deepEqual(registration, { added: 7, total: 7 })
-})
-
-test('Sätteri: a second run adds nothing', () => {
-    const processor = satteri()
-    registerPlugins(processor)
-    const before = [...processor.options.mdastPlugins]
-    assert.deepEqual(registerPlugins(processor), { added: 0, total: 7 })
-    assert.deepEqual(processor.options.mdastPlugins, before)
-})
-
-test('the directive fallback can be left to another tool, on either processor', () => {
-    const onSatteri = satteri()
-    const onUnified = unified()
-    registerPlugins(onSatteri, { directiveFallback: false })
-    registerPlugins(onUnified, { directiveFallback: false })
-
-    assert.equal(names(onSatteri.options.mdastPlugins).at(-1), 'jaamd-spoiler')
-    assert.equal(names(onUnified.options.remarkPlugins).at(-1), 'remarkJaamdSpoiler')
-    // The blocks still need the syntax.
-    assert.equal(onSatteri.options.features.directive, true)
 })
 
 test('unified: remark ahead of the user, the directive fallback last, Astro ids right before the links', () => {
     const user = function user() {}
     const processor = unified({ remarkPlugins: [user], rehypePlugins: [user] })
-    registerPlugins(processor)
 
+    assert.equal(register(processor), true)
     assert.deepEqual(names(processor.options.remarkPlugins), [
-        'remarkJaamdAlert',
+        'remarkAlert',
         'remarkDirective',
-        'remarkJaamdCodeTabs',
-        'remarkJaamdToc',
-        'remarkJaamdSpoiler',
+        'remarkCodeTabs',
+        'remarkToc',
+        'remarkSpoiler',
         'user',
-        'remarkJaamdDirectiveFallback',
+        'remarkDirectiveFallback',
     ])
     assert.deepEqual(names(processor.options.rehypePlugins), [
         'user',
-        'rehypeJaamdTableWrapper',
+        'rehypeTableWrapper',
         'rehype-heading-ids.js',
-        'rehypeJaamdHeadingLinks',
+        'rehypeHeadingLinks',
     ])
 })
 
-test('unified: plugins the user registered are not added again, ids included', () => {
-    const processor = unified({ remarkPlugins: [remarkAlert, [remarkToc, {}]], rehypePlugins: [rehypeHeadingLinks] })
-    const registration = registerPlugins(processor)
+test('the directive fallback can be left to another tool, on either processor', () => {
+    const onSatteri = satteri()
+    const onUnified = unified()
+    register(onSatteri, { directiveFallback: false })
+    register(onUnified, { directiveFallback: false })
 
-    // Once each: the user's alert and toc are not added again.
-    assert.deepEqual(names(processor.options.remarkPlugins), [
-        'remarkDirective',
-        'remarkJaamdCodeTabs',
-        'remarkJaamdSpoiler',
-        'remarkJaamdAlert',
-        'remarkJaamdToc',
-        'remarkJaamdDirectiveFallback',
-    ])
-    assert.deepEqual(names(processor.options.rehypePlugins), ['rehypeJaamdHeadingLinks', 'rehypeJaamdTableWrapper'])
-    assert.deepEqual(registration, { added: 5, total: 9 })
+    assert.equal(names(onSatteri.options.mdastPlugins).at(-1), 'jaamd-spoiler')
+    assert.equal(names(onUnified.options.remarkPlugins).at(-1), 'remarkSpoiler')
+    // The blocks still need the syntax.
+    assert.equal(onSatteri.options.features.directive, true)
 })
 
-test('unified: a third-party plugin with the name of a JAAMD one does not replace it', () => {
-    // remark-toc's default export is a function named remarkToc.
-    const thirdPartyToc = function remarkToc() {}
-    const processor = unified({ remarkPlugins: [thirdPartyToc] })
-    registerPlugins(processor)
+test('a second run, the manual setup or a single plugin registered by hand give the same page', async () => {
+    const onSatteri = await render(satteri())
+    assert.match(onSatteri, /class="jaamd-code-tabs"/)
+    assert.equal(await render(satteri(), 2), onSatteri)
+    assert.equal(await render(satteri(satteriPlugins())), onSatteri)
+    assert.equal(await render(satteri({ mdastPlugins: [satteriAlert()] })), onSatteri)
 
-    const registered = names(processor.options.remarkPlugins)
-    assert.ok(registered.includes('remarkJaamdToc'), "JAAMD's :::toc plugin was skipped")
-    assert.ok(registered.includes('remarkToc'))
+    const onUnified = await render(unified())
+    assert.match(onUnified, /class="jaamd-code-tabs"/)
+    assert.equal(await render(unified(), 2), onUnified)
+    assert.equal(await render(unified(unifiedPlugins())), onUnified)
+    assert.equal(await render(unified({ remarkPlugins: [remarkAlert] })), onUnified)
+})
+
+test('a plugin registered by hand keeps its options', async () => {
+    const label = 'Vai a'
+    const processors = [
+        satteri(satteriPlugins({ labels: { headingLink: label } })),
+        unified(unifiedPlugins({ labels: { headingLink: label } })),
+    ]
+    for (const processor of processors) {
+        assert.match(await render(processor), /aria-label="Vai a: Setup"/)
+    }
+})
+
+// Astro compares the config as JSON, and renders its content again when it differs.
+test('other options change the config, which clears the content Astro has rendered', () => {
+    for (const createProcessor of [satteri, unified]) {
+        const configWith = (options: RegisterOptions) => {
+            const processor = createProcessor()
+            register(processor, options)
+            return JSON.stringify(processor)
+        }
+
+        assert.equal(configWith({}), configWith({}))
+        assert.notEqual(configWith({ labels: { headingLink: 'Vai a' } }), configWith({}))
+    }
 })
 
 test('features turn plugins off on both processors', () => {
     const features = { alerts: false, codeTabs: false, toc: false, spoilers: false, directives: false }
 
-    const s = satteri()
-    registerPlugins(s, { features })
-    assert.deepEqual(names(s.options.mdastPlugins), [])
-    assert.equal(s.options.features.directive, undefined)
+    const onSatteri = satteri()
+    register(onSatteri, { features })
+    assert.deepEqual(onSatteri.options.mdastPlugins, [])
+    assert.equal(onSatteri.options.features.directive, undefined)
 
-    const u = unified()
-    registerPlugins(u, { features })
-    assert.deepEqual(u.options.remarkPlugins, [])
+    const onUnified = unified()
+    register(onUnified, { features })
+    assert.deepEqual(onUnified.options.remarkPlugins, [])
 })
 
 test('another processor is left alone', () => {
-    assert.equal(registerPlugins({ name: 'mdx', options: {} } as unknown as Processor), null)
+    assert.equal(register({ name: 'mdx', options: {} }), false)
 })
 
 test('the plugins for manual setup carry the labels', () => {

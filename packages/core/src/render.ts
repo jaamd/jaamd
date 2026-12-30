@@ -1,69 +1,9 @@
 /** Markup shared by the remark and Sätteri plugins: nodes, never strings of HTML,
  *  so that what an author types stays text in every renderer. */
 
-import type { Element } from 'hast'
-import type { Blockquote, Code, Data, Emphasis, Paragraph } from 'mdast'
+import type { Element, ElementContent } from 'hast'
+import type { Blockquote, Code, Data, Emphasis, Paragraph, RootContent } from 'mdast'
 import { CLASS, HEADING_LINK_ICON, ID, labelled } from './markup.ts'
-
-const ALERT_MARKER = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/i
-
-/** An inline node as both processors give it: text has a `value`. */
-interface InlineNode {
-    type: string
-    value?: string
-}
-
-export interface AlertMarker<Node extends InlineNode = InlineNode> {
-    /** The alert's type, lower case: `note`, `tip`, `important`, `warning`, `caution`. */
-    type: string
-    /** The text node the marker opens, and the node after it. */
-    first: Node
-    second: Node | undefined
-    /** What the first text node keeps once the marker line is gone, or null
-     *  when the marker was all of it. */
-    rest: string | null
-    /** The marker line ended with a hard break, which goes with it. */
-    dropsBreak: boolean
-    /** Nothing else is in the paragraph: it goes too. */
-    emptiesParagraph: boolean
-}
-
-/**
- * The marker a blockquote's first paragraph opens with. As on GitHub, it must
- * be alone on its line: `> [!NOTE] text` stays a plain blockquote.
- */
-export function readAlertMarker<Node extends InlineNode>(children: readonly Node[]): AlertMarker<Node> | null {
-    const [first, second] = children
-    if (first?.type !== 'text' || first.value === undefined) {
-        return null
-    }
-
-    const match = first.value.match(ALERT_MARKER)
-    const type = match?.[1]
-    if (!match || type === undefined) {
-        return null
-    }
-    const found = { type: type.toLowerCase(), first, second }
-
-    const afterMarker = first.value.slice(match[0].length)
-    const lineEnd = /^[ \t]*\r?\n/.exec(afterMarker)
-    if (lineEnd) {
-        return { ...found, rest: afterMarker.slice(lineEnd[0].length), dropsBreak: false, emptiesParagraph: false }
-    }
-
-    if (afterMarker.trim() !== '') {
-        return null
-    }
-
-    // The marker filled the text node: the line ends with the paragraph or a hard break.
-    if (second === undefined) {
-        return { ...found, rest: null, dropsBreak: false, emptiesParagraph: true }
-    }
-    if (second.type === 'break') {
-        return { ...found, rest: null, dropsBreak: true, emptiesParagraph: children.length === 2 }
-    }
-    return null
-}
 
 /** mdast `data` that renders the node as another hast element. */
 function asHast(hProperties: Record<string, unknown>, hName?: string): Data {
@@ -71,19 +11,55 @@ function asHast(hProperties: Record<string, unknown>, hName?: string): Data {
 }
 
 type Block = Blockquote['children'][number]
+type ContainerDirective = Extract<RootContent, { type: 'containerDirective' }>
 
 /** An element around blocks. */
 function box(tagName: string, properties: Record<string, unknown>, children: Block[]): Blockquote {
     return { type: 'blockquote', data: asHast(properties, tagName), children }
 }
 
-/** Blockquote `data` for the alert wrapper. */
-export function alertData(alertType: string): Data {
-    return asHast({ className: [CLASS.alert, `${CLASS.alert}-${alertType}`], dir: 'auto' }, 'div')
+/** A line with nothing but the marker. */
+const ALERT_MARKER = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][ \t]*(\r?\n|$)/i
+
+/**
+ * What a blockquote opening with `[!NOTE]` becomes, or null for a plain one. As on
+ * GitHub, the marker must be alone on its line: `> [!NOTE] text` stays a blockquote.
+ */
+export function alertParts(blockquote: Pick<Blockquote, 'children'>): { data: Data; children: Block[] } | null {
+    const [paragraph, ...blocks] = blockquote.children
+    if (paragraph?.type !== 'paragraph') {
+        return null
+    }
+
+    const [marker, next, ...others] = paragraph.children
+    const match = marker?.type === 'text' ? ALERT_MARKER.exec(marker.value) : null
+    if (marker?.type !== 'text' || !match) {
+        return null
+    }
+
+    const [line, type = '', lineEnd] = match
+    const alertType = type.toLowerCase()
+    const afterMarker: Paragraph['children'] = [{ type: 'text', value: marker.value.slice(line.length) }]
+    if (lineEnd === '') {
+        // The marker filled its text node: only a hard break ends the line.
+        if (next && next.type !== 'break') {
+            return null
+        }
+        afterMarker.pop()
+    } else if (next) {
+        afterMarker.push(next)
+    }
+
+    const inline = [...afterMarker, ...others]
+    const body: Block[] = inline.length > 0 ? [{ ...paragraph, children: inline }, ...blocks] : blocks
+    return {
+        data: asHast({ className: [CLASS.alert, `${CLASS.alert}-${alertType}`], dir: 'auto' }, 'div'),
+        children: [alertTitle(alertType), ...body],
+    }
 }
 
 /** Title paragraph: icon plus the type, as GitHub writes it: "Note". */
-export function alertTitle(alertType: string): Paragraph {
+function alertTitle(alertType: string): Paragraph {
     const title = alertType.charAt(0).toUpperCase() + alertType.slice(1)
 
     return {
@@ -158,67 +134,51 @@ function hash(text: string): string {
     return (value >>> 0).toString(36)
 }
 
-/** The last document `codeTabsGroupId` hashed, and its hash. */
-let hashed: { source: string | undefined; hash: string } = { source: undefined, hash: '' }
-
 /**
- * Id of one `:::code-tabs` group: a hash of the document's source and the
+ * Names the `:::code-tabs` groups of a document: a hash of its source and of the
  * group's position in it. Groups of two documents on one page differ unless
  * the two documents are the same.
  */
-export function codeTabsGroupId(source: string, index: number): string {
-    // Hashed once per document: each group hashing all of it made a page of hundreds of groups take seconds.
-    if (source !== hashed.source) {
-        hashed = { source, hash: hash(source) }
+export function codeTabsIds(source: string): () => string {
+    const document = hash(source)
+    let groups = 0
+
+    return () => {
+        return `${ID.codeTabs}${hash(`${groups++}\0${document}`)}`
     }
-    return `${ID.codeTabs}${hash(`${index}\0${hashed.hash}`)}`
 }
 
 /** The `[label]` remark-directive and Sätteri put in a flagged paragraph. */
-export function isDirectiveLabel<N extends { type: string; data?: unknown }>(
-    node: N | undefined,
-): node is Extract<N, { type: 'paragraph' }> {
-    const data = node?.data as { directiveLabel?: boolean } | undefined
-    return node?.type === 'paragraph' && data?.directiveLabel === true
+function isDirectiveLabel(node: RootContent | undefined): node is Paragraph {
+    return node?.type === 'paragraph' && node.data?.directiveLabel === true
 }
 
 /**
- * The children of a `:::code-tabs` block, sorted into tabs: each code block
- * opens one, and what follows it up to the next goes in its panel. What comes
- * before the first code block stays ahead of the tabs; a `[label]` is dropped.
+ * What a `:::code-tabs` becomes, or null without code: each code block opens a
+ * tab, and what follows it up to the next goes in its panel. What comes before
+ * the first one stays ahead of the tabs; a `[label]` is dropped.
  */
-export function groupCodeTabs<N extends { type: string; data?: unknown }, C extends N>(
-    children: readonly N[],
-    isCode: (node: N) => node is C,
-): { leading: N[]; tabs: { code: C; after: N[] }[] } {
-    const leading: N[] = []
-    const tabs: { code: C; after: N[] }[] = []
+export function codeTabsBlocks(directive: Pick<ContainerDirective, 'children'>, nextId: () => string): Block[] | null {
+    const leading: Block[] = []
+    const tabs: { code: Code; after: Block[] }[] = []
 
-    for (const child of children) {
-        if (isCode(child)) {
+    for (const child of directive.children) {
+        if (child.type === 'code') {
             tabs.push({ code: child, after: [] })
-            continue
-        }
-        if (isDirectiveLabel(child)) {
-            continue
-        }
-
-        const current = tabs.at(-1)
-        if (current) {
-            current.after.push(child)
-        } else {
-            leading.push(child)
+        } else if (!isDirectiveLabel(child)) {
+            const current = tabs.at(-1)?.after ?? leading
+            current.push(child)
         }
     }
 
-    return { leading, tabs }
+    return tabs.length > 0 ? [...leading, codeTabsNode(nextId(), tabs)] : null
 }
 
 /**
  * One `:::code-tabs` group: the list of tabs, then a panel for each, around its
  * code block and what follows it.
  */
-export function codeTabsNode(group: string, tabs: readonly { code: Code; after: Block[] }[]): Blockquote {
+function codeTabsNode(group: string, tabs: readonly { code: Code; after: Block[] }[]): Blockquote {
     const tabId = (i: number) => {
         return `${group}-tab-${i}`
     }
@@ -268,19 +228,50 @@ export function codeTabsNode(group: string, tabs: readonly { code: Code; after: 
     return box('div', { className: [CLASS.codeTabs], id: group }, [list, ...panels])
 }
 
-/** The TOC landmark, named after its title or `fallback`. The title is a <p>:
- *  out of getHeadings(). */
-export function tocNode(title: string, fallback: string, children: Block[]): Blockquote {
+/** Plain text of a `[label]`: an image counts for its alt text, an MDX expression for nothing. */
+function textOf(node: Paragraph | Paragraph['children'][number]): string {
+    if ('value' in node) {
+        return isExpression(node) ? '' : node.value
+    }
+    if ('alt' in node) {
+        return node.alt ?? ''
+    }
+    // `10:30` parses as the directive `:30`.
+    if (node.type === 'textDirective' && node.children.length === 0) {
+        return `:${node.name}`
+    }
+    return 'children' in node ? node.children.map(textOf).join('') : ''
+}
+
+/** The landmark a `:::toc` becomes, or null when it holds nothing. It is named
+ *  after its `[label]` or `fallback`. The title is a <p>: out of getHeadings(). */
+export function tocBlock(directive: Pick<ContainerDirective, 'children'>, fallback: string): Blockquote | null {
+    const [first, ...others] = directive.children
+    const label = isDirectiveLabel(first) ? first : null
+    const children = label ? others : directive.children
+    if (children.length === 0) {
+        return null
+    }
+
+    const title = label ? textOf(label).trim() : ''
     const heading: Paragraph = {
         type: 'paragraph',
         data: asHast({ className: [CLASS.tocTitle] }),
         children: [{ type: 'text', value: title }],
     }
-
     return box('nav', { className: [CLASS.toc], ariaLabel: title || fallback }, [
         ...(title ? [heading] : []),
         ...children,
     ])
+}
+
+/** An MDX expression: only the page knows its text. */
+function isExpression(node: { type: string }): boolean {
+    return node.type === 'mdxTextExpression'
+}
+
+export function hasExpression(node: ElementContent): boolean {
+    return isExpression(node) || ('children' in node && node.children.some(hasExpression))
 }
 
 /** Anchor appended to a heading. It holds no text: Astro reads a heading's

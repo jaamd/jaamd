@@ -64,12 +64,12 @@ How to write them is in [Markdown syntax](../01-getting-started/02-markdown.md).
 - Asides, such as `:::note`, and the directives no plugin claims.
 - Heading anchors and tables.
 - Code blocks and their copy button. In a code tab, the options of the block come
-  after its label: see [Expressive Code](./04-expressive-code.md#code-tabs).
+  after its label: see [Expressive Code](./03-expressive-code.md#code-tabs).
 
 ## Options
 
 `features` turns off any of the five above, and
-[`labels`](../04-configuration/06-labels.md) replaces the text JAAMD writes:
+[`labels`](../04-configuration/05-labels.md) replaces the text JAAMD writes:
 
 ```ts
 jaamd({ features: { lightbox: false } })

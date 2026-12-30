@@ -1,8 +1,9 @@
+import type { ShikiTheme } from '@jaamd/core/themes'
 import type { AstroConfig } from 'astro'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { mergeConfig } from 'astro/config'
-import { withTheme, type ShikiTheme } from '../src/shiki.ts'
+import { withTheme } from '../src/shiki.ts'
 
 type ShikiConfig = AstroConfig['markdown']['shikiConfig']
 

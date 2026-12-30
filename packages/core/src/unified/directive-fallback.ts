@@ -9,7 +9,7 @@ import { visit } from 'unist-util-visit'
  * render as a `<div>` with their content. Runs after every plugin that reads
  * directives.
  */
-export const remarkDirectiveFallback: Plugin<[], Root> = function remarkJaamdDirectiveFallback() {
+export const remarkDirectiveFallback: Plugin<[], Root> = () => {
     return (tree, file) => {
         const source = String(file.value)
 

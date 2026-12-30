@@ -62,3 +62,25 @@ test('the lightbox sets its own margin, so a reset cannot pin it to a corner', (
 test("the keyboard does not stop on the anchor of the footnotes' hidden title", () => {
     assert.match(css, /\.sr-only \.jaamd-heading-link\s*\{\s*display:\s*none/)
 })
+
+const RULES = {
+    'an anchor of Markdown outside the wrapper stays hidden': /(^|\})\s*\.jaamd-heading-link\s*\{\s*display:\s*none/,
+    'an anchor shows on the hover of every heading':
+        /& :is\(h1, h2, h3, h4, h5, h6\)\s*\{[^}]*&:hover \.jaamd-heading-link\s*\{\s*opacity/,
+    'an anchored heading rests below the top, at every level':
+        /& :is\(h1, h2, h3, h4, h5, h6\)\s*\{[^}]*scroll-margin-top:/,
+    'a copied block shows the tick': /&\[data-copied='true'\] \.jaamd-copied-icon\s*\{\s*display:\s*inline/,
+    'each heading and a code block take a size of their own':
+        /--jaamd-font-size-code-block(?=[\s\S]*--jaamd-font-size-h1)(?=[\s\S]*--jaamd-font-size-h6)/,
+    // A browser that does not know `scripting` skips the rule: the hidden state cannot depend on it.
+    'without scripting every tab panel shows':
+        /@media \(scripting: none\)\s*\{[^@]*\.jaamd-code-tab-panel\s*\{\s*display:\s*block/,
+    'without scripting a spoiler is readable':
+        /@media \(scripting: none\)\s*\{\s*& \.jaamd-spoiler\s*\{\s*background-color:\s*var\(--jaamd-spoiler-revealed-bg\)/,
+}
+
+for (const [what, rule] of Object.entries(RULES)) {
+    test(what, () => {
+        assert.match(css, rule)
+    })
+}

@@ -20,10 +20,8 @@ Four seeds set most of the palette. These are the light defaults:
 }
 ```
 
-Surfaces, borders and the table-of-contents card are derived from them with
-`color-mix()`, supported in Chrome and Edge 111+, Safari 16.2+ and Firefox
-113+. Heading borders and rules use relative colours, `rgb(from …)`, which need
-Chrome and Edge 119+, Safari 16.4+ and Firefox 128+. Override any variable on
+Surfaces, borders and rules are derived from them with `color-mix()`, supported
+in Chrome and Edge 111+, Safari 16.2+ and Firefox 113+. Override any variable on
 `:root` in your own stylesheet; for example:
 
 ```css
