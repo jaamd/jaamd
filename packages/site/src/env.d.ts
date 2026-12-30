@@ -1,5 +1,3 @@
-/// <reference types="astro/client" />
-
 // Served by the site integration.
 declare module 'virtual:jaamd/site' {
     // oxlint-disable-next-line typescript/consistent-type-imports
