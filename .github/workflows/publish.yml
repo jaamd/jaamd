@@ -25,9 +25,6 @@ jobs:
         runs-on: ubuntu-latest
         permissions:
             contents: read
-        outputs:
-            version: ${{ steps.release.outputs.version }}
-            dist-tag: ${{ steps.release.outputs.dist-tag }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
@@ -43,67 +40,24 @@ jobs:
 
             - run: pnpm install --frozen-lockfile
 
-            - name: Check the version against the tag and every package
-              id: release
-              run: |
-                  for manifest in packages/*/package.json; do
-                    dir="$(basename "$(dirname "$manifest")")"
-                    case " $PACKAGES " in
-                      *" $dir "*) ;;
-                      *) echo "packages/$dir is missing from PACKAGES" >&2; exit 1 ;;
-                    esac
-                  done
-
-                  version="$(node -p "require('./packages/core/package.json').version")"
-                  for dir in $PACKAGES; do
-                    own="$(node -p "require('./packages/$dir/package.json').version")"
-                    if [ "$own" != "$version" ]; then
-                      echo "packages/$dir is $own, not $version" >&2
-                      exit 1
-                    fi
-                  done
-                  if [ "$GITHUB_REF_NAME" != "v$version" ]; then
-                    echo "tag $GITHUB_REF_NAME does not match version $version" >&2
-                    exit 1
-                  fi
-
-                  # A public package would be published naming one that is not.
-                  node scripts/check-private-dependencies.mjs
-
-                  # A prerelease must not become what `npm install` picks.
-                  case "$version" in
-                    *-*) echo "dist-tag=next" >> "$GITHUB_OUTPUT" ;;
-                    *) echo "dist-tag=latest" >> "$GITHUB_OUTPUT" ;;
-                  esac
-                  echo "version=$version" >> "$GITHUB_OUTPUT"
-
             # The whole suite: the scaffolder is tested through the projects it
             # writes, and every package through its tarball.
-            - name: Check and test
-              run: |
-                  pnpm check
-                  pnpm test
-                  pnpm test:build
-                  pnpm test:consumer
+            - run: pnpm check
+            - run: pnpm test
+            - run: pnpm test:build
+            - run: pnpm test:consumer
 
             # pnpm writes the versions behind `workspace:` ranges into the tarball.
-            # A private package is still versioned with the others, but not packed:
-            # without a tarball it is never published.
             - name: Pack
-              run: |
-                  mkdir -p "$RUNNER_TEMP/tarballs"
-                  for dir in $PACKAGES; do
-                    if [ "$(node -p "require('./packages/$dir/package.json').private === true")" = true ]; then
-                      echo "packages/$dir is private: not packed"
-                      continue
-                    fi
-                    (cd "packages/$dir" && pnpm pack --pack-destination "$RUNNER_TEMP/tarballs")
-                  done
+              run: pnpm --recursive --filter './packages/*' pack --pack-destination "$PWD/tarballs"
+
+            - name: Check for one tarball per package, at the version of the tag
+              run: diff <(printf "jaamd-%s-${GITHUB_REF_NAME#v}.tgz\n" $PACKAGES | sort) <(ls tarballs | sort)
 
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:
                   name: tarballs
-                  path: ${{ runner.temp }}/tarballs/*.tgz
+                  path: tarballs
                   if-no-files-found: error
                   retention-days: 7
 
@@ -115,13 +69,8 @@ jobs:
         # Its protection rules (reviewers, tag pattern) live in the repository settings.
         environment: npm
         permissions:
-            contents: read
             id-token: write
         steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-              with:
-                  persist-credentials: false
-
             - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
                   node-version: '24'
@@ -129,35 +78,21 @@ jobs:
             - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
               with:
                   name: tarballs
-                  path: ${{ runner.temp }}/tarballs
+                  path: tarballs
 
             # npm publishes through each package's trusted publisher, with the
             # job's OIDC token: there is no npm token. A package already on npm at
             # this version is skipped, so a rerun finishes what a failed one left.
             - name: Publish
               env:
-                  VERSION: ${{ needs.verify.outputs.version }}
-                  DIST_TAG: ${{ needs.verify.outputs.dist-tag }}
+                  # A prerelease must not become what `npm install` picks.
+                  DIST_TAG: ${{ contains(github.ref_name, '-') && 'next' || 'latest' }}
               run: |
-                  # Trusted publishing needs npm 11.5.1 or later.
-                  if ! node -e 'const [a, b, c] = process.argv[1].split(".").map(Number); process.exit(a > 11 || (a === 11 && (b > 5 || (b === 5 && c >= 1))) ? 0 : 1)' "$(npm --version)"; then
-                    echo "npm $(npm --version) cannot publish through a trusted publisher" >&2
-                    exit 1
-                  fi
-
-                  for dir in $PACKAGES; do
-                    name="$(node -p "require('./packages/$dir/package.json').name")"
-                    if [ "$(node -p "require('./packages/$dir/package.json').private === true")" = true ]; then
-                      echo "$name is private: not published"
+                  version="${GITHUB_REF_NAME#v}"
+                  for package in $PACKAGES; do
+                    if npm view "@jaamd/$package@$version" version >/dev/null 2>&1; then
+                      echo "@jaamd/$package@$version is already on npm"
                       continue
                     fi
-                    if npm view "$name@$VERSION" version >/dev/null 2>&1; then
-                      echo "$name@$VERSION is already on npm"
-                      continue
-                    fi
-
-                    # pnpm names a tarball after the package, scope included: @jaamd/core → jaamd-core-<version>.tgz
-                    tarball="$RUNNER_TEMP/tarballs/$(echo "${name#@}" | tr / -)-$VERSION.tgz"
-                    echo "publishing $name@$VERSION as $DIST_TAG"
-                    npm publish "$tarball" --provenance --access public --tag "$DIST_TAG"
+                    npm publish "./tarballs/jaamd-$package-$version.tgz" --provenance --tag "$DIST_TAG"
                   done

@@ -170,19 +170,17 @@ Every package is released together, at one version, from a clean `main`:
 
 ```bash
 node scripts/release.mjs 1.0.0
-git push origin HEAD v1.0.0
+git push --atomic origin main v1.0.0
 ```
 
 - The script stops unless `main` is checked out, clean and level with
-  `origin/main`, and the tag exists neither locally nor on `origin`. It sets the
-  version of every package, commits, and creates the `v<version>` tag.
+  `origin/main`. It sets the version of every package, commits, and creates the
+  `v<version>` tag. The push goes through whole or not at all.
 - The tag deploys docs.jaamd.org and runs
   [`publish.yml`](/.github/workflows/publish.yml), which tests the whole
   workspace and publishes with provenance, in dependency order: core, astro,
-  react, site, create.
-- A private package gets the version but is not published, and a public
-  package that depends on a private one stops the release before anything is
-  published.
+  react, site, create. The order is its `PACKAGES`, which names every package
+  under `packages/`: one left out stops the release before anything is published.
 - A package already on npm at that version is skipped, so running the workflow
   again from the tag finishes a release that failed halfway.
 - A version with a suffix, such as `1.0.0-rc.1`, is published under the `next`
