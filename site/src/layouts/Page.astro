@@ -12,9 +12,7 @@ interface Props {
     description?: string
     /** A page served at any missing address, so it has no url of its own to give. */
     notFound?: boolean
-    /** schema.org data of the page. */
-    jsonLd?: Record<string, unknown>
-    /** The metadata of a page of the blog, its title included, in place of the rest. */
+    /** What a page of the blog says of itself, in place of the rest. */
     meta?: PageMeta
 }
 
@@ -22,24 +20,18 @@ const {
     title,
     description = 'Markdown, refined: alerts, code tabs, a table of contents, spoilers, heading anchors, copy buttons, a lightbox and themes.',
     notFound = false,
-    jsonLd,
-    meta,
+    // public/og-image.png is 1200×630; the blog's pages have cards of their own.
+    meta = {
+        title: title ? `${title} | JAAMD` : 'JAAMD',
+        description,
+        image: '/og-image.png',
+        imageSize: { width: 1200, height: 630 },
+        noindex: notFound,
+    },
 } = Astro.props
-const pageTitle = meta?.head.title ?? (title ? `${title} | JAAMD` : 'JAAMD')
-
-// public/og-image.png is 1200×630; the blog's pages have cards of their own.
-const head = {
-    title: pageTitle,
-    description,
-    image: '/og-image.png',
-    imageSize: { width: 1200, height: 630 },
-    noindex: notFound,
-}
-
-// `<` escaped, so a `</script>` in a value cannot close the element.
-const json = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : null
 
 // Before paint: the theme picked with ThemeToggle, else the system's colour scheme.
+// On `pageshow` too: Back shows a page as it was left, before a choice made since.
 // Storage throws when the browser blocks the site's data: the system's choice applies.
 const darkScript = `(function () {
   var query = matchMedia("(prefers-color-scheme: dark)");
@@ -57,6 +49,7 @@ const darkScript = `(function () {
   }
   apply();
   query.addEventListener("change", apply);
+  addEventListener("pageshow", apply);
 })();`
 ---
 
@@ -65,9 +58,8 @@ const darkScript = `(function () {
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>{pageTitle}</title>
-        <Meta {...(meta ?? { head })} />
-        {json && <script type="application/ld+json" set:html={json} is:inline />}
+        <title>{meta.title}</title>
+        <Meta {...meta} />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <Font cssVariable="--font-inter" preload />
         <Font cssVariable="--font-merriweather" preload />

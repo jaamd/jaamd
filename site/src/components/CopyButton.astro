@@ -12,19 +12,16 @@ const { text } = Astro.props
     <Icon name="copy" class="copy-idle" />
     <Icon name="check" class="copy-done" />
 </button>
-{/* The check mark is not announced: a screen reader hears the outcome here. */}
-<span class="visually-hidden" role="status" data-copy-status></span>
+<span class="visually-hidden" role="status"></span>
 
 <script>
     // One listener for every copy button of the page; a copied one shows a check for a moment.
     const SHOWN_FOR = 1500
     const timers = new WeakMap<HTMLElement, number>()
 
+    /** The outcome for a screen reader, which does not hear of the check mark. */
     function announce(button: HTMLElement, message: string): void {
-        const status = button.nextElementSibling
-        if (status instanceof HTMLElement && status.matches('[data-copy-status]')) {
-            status.textContent = message
-        }
+        button.nextElementSibling!.textContent = message
     }
 
     function showCopied(button: HTMLElement): void {
@@ -58,7 +55,7 @@ const { text } = Astro.props
     async function copy(button: HTMLElement): Promise<void> {
         // Without a clipboard, as over plain http, the call throws as well.
         try {
-            await navigator.clipboard.writeText(button.dataset.copy ?? '')
+            await navigator.clipboard.writeText(button.dataset.copy!)
             showCopied(button)
         } catch {
             selectInstead(button)

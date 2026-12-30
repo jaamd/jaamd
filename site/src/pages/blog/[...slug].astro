@@ -16,7 +16,7 @@ const { post, headings, ownHeading, Content, indexHref, meta } = await getPost(A
         <div class="blog-post-main">
             <article class="blog-post">
                 <p class="blog-post-meta">
-                    <time datetime={post.day}>{formatDay(post.day)}</time>
+                    <time datetime={post.date.toISOString()}>{formatDay(post.date)}</time>
                     <span aria-hidden="true">·</span>
                     <span>{post.readingTime} min read</span>
                 </p>

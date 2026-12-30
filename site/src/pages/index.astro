@@ -24,7 +24,8 @@ const project = {
 }
 ---
 
-<Page jsonLd={project}>
+<Page>
+    <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(project)} />
     <style is:inline slot="head" set:html={previewCss()} />
 
     <Hero />

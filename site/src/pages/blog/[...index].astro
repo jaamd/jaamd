@@ -21,7 +21,7 @@ const { posts, heading, ownHeading, Content, newerHref, olderHref, feedHref, met
             {posts.map((post) => (
                 <li class="blog-item">
                     <p class="blog-item-meta">
-                        <time datetime={post.day}>{formatDay(post.day)}</time>
+                        <time datetime={post.date.toISOString()}>{formatDay(post.date)}</time>
                         <span aria-hidden="true">·</span>
                         <span>{post.readingTime} min read</span>
                     </p>
