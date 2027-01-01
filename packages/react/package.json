@@ -1,6 +1,6 @@
 {
     "name": "@jaamd/react",
-    "version": "3.0.1",
+    "version": "3.1.0",
     "description": "JAAMD for React: Markdown with alerts, code tabs, spoilers, a lightbox and themes, rendered on a server, at build time or in the browser.",
     "keywords": [
         "markdown",

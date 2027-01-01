@@ -1,6 +1,6 @@
 {
     "name": "@jaamd/core",
-    "version": "3.0.1",
+    "version": "3.1.0",
     "description": "The framework-agnostic core of JAAMD: Markdown plugins, markup, client-side enhancements, styles and themes.",
     "keywords": [
         "markdown",
