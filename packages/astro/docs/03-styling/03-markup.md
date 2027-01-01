@@ -33,6 +33,9 @@ it unless [`selector`](../04-configuration/03-selector.md) names another.
 | Tab panel         | `div.jaamd-code-tab-panel[role=tabpanel]` around the `pre`       | `data-active` on the open one, `data-tab-index`, `aria-labelledby`    |
 | Table of contents | `nav.jaamd-toc`: an optional `p.jaamd-toc-title`, then your list | `aria-label`                                                          |
 | Steps             | `ol.jaamd-steps`, the numbered list of a `:::steps`              | `role="list"`                                                         |
+| File tree         | `div.jaamd-file-tree` around nested `ul`                         | `role="list"` on each `ul`                                            |
+| File tree entry   | `li`, in the tree                                                | `data-type`: `file`, `folder` or `more`; `data-ext` on a file         |
+| File tree comment | `span.jaamd-file-tree-comment`, after the name                   | —                                                                     |
 | Inline spoiler    | `span.jaamd-spoiler`, from `:spoiler[…]`                         | —                                                                     |
 | Block spoiler     | `div.jaamd-spoiler`, from `:::spoiler`                           | —                                                                     |
 

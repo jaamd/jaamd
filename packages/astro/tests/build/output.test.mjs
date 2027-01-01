@@ -27,6 +27,7 @@ test('every block of the Markdown is rendered', () => {
         'jaamd-toc',
         'jaamd-spoiler',
         'jaamd-steps',
+        'jaamd-file-tree',
         'jaamd-table-wrapper',
     ]
 

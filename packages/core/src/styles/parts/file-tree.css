@@ -1,0 +1,78 @@
+.jaamd-content {
+    & .jaamd-file-tree {
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
+        padding: 1rem 1.25rem;
+        overflow-x: auto;
+        border: 1px solid var(--jaamd-file-tree-border);
+        border-radius: 0.5rem;
+        background-color: var(--jaamd-file-tree-bg);
+        font-size: calc(var(--jaamd-font-size) * 0.8);
+        font-family: var(--jaamd-font-mono);
+
+        & ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* A guide from a folder down to its last entry. */
+        & ul ul {
+            margin-inline-start: 0.5em;
+            padding-inline-start: 1.1em;
+            border-inline-start: 1px solid var(--jaamd-file-tree-guide);
+        }
+
+        & li {
+            margin: 0;
+            font-size: inherit;
+            line-height: 1.9;
+            white-space: nowrap;
+
+            /* A mask, so the icon takes the colour of the text. */
+            &::before {
+                content: '';
+                display: inline-block;
+                width: var(--jaamd-file-tree-icon-size);
+                height: var(--jaamd-file-tree-icon-size);
+                margin-inline-end: calc(var(--jaamd-file-tree-icon-size) * 0.5);
+                vertical-align: -0.15em;
+                background-color: currentColor;
+                mask: var(--jaamd-file-tree-file-icon) center / contain no-repeat;
+            }
+
+            &[data-type='folder']::before {
+                background-color: var(--jaamd-file-tree-folder-color);
+                mask-image: var(--jaamd-file-tree-folder-icon);
+            }
+
+            &[data-type='more']::before {
+                visibility: hidden;
+            }
+
+            /* A highlighted entry. */
+            & > strong {
+                padding: 0.05em 0.3em;
+                border-radius: 0.2em;
+                background-color: var(--jaamd-mark-bg);
+                color: var(--jaamd-mark-fg);
+            }
+
+            /* A name in backticks is a name as the others. */
+            & > code,
+            & > strong > code {
+                padding: 0;
+                border: none;
+                background-color: transparent;
+                color: inherit;
+                font-size: inherit;
+            }
+        }
+    }
+
+    & .jaamd-file-tree-comment {
+        margin-inline-start: 0.5rem;
+        font-family: var(--jaamd-font-sans);
+        opacity: 0.75;
+    }
+}

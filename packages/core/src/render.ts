@@ -2,7 +2,7 @@
  *  so that what an author types stays text in every renderer. */
 
 import type { Element, ElementContent } from 'hast'
-import type { Blockquote, Code, Data, Emphasis, List, Paragraph, RootContent, Text } from 'mdast'
+import type { Blockquote, Code, Data, Emphasis, List, ListItem, Paragraph, RootContent, Text } from 'mdast'
 import { CLASS, HEADING_LINK_ICON, ID, labelled } from './markup.ts'
 
 /** mdast `data` that renders the node as another hast element. */
@@ -11,6 +11,7 @@ function asHast(hProperties: Record<string, unknown>, hName?: string): Data {
 }
 
 type Block = Blockquote['children'][number]
+type Inline = Paragraph['children'][number]
 type ContainerDirective = Extract<RootContent, { type: 'containerDirective' }>
 
 /** An element around blocks. */
@@ -120,6 +121,100 @@ export function stepsBlocks(directive: Pick<ContainerDirective, 'name' | 'childr
         // With `list-style: none`, Safari stops announcing a list that has no role.
         return isOrdered(child) ? { ...child, data: asHast({ className: [CLASS.steps], role: 'list' }) } : child
     })
+}
+
+/** What a `:::file-tree` holds, with its lists drawn as trees of files. Null
+ *  without one, or for a directive that another plugin claimed. */
+export function fileTreeBlocks(directive: Pick<ContainerDirective, 'name' | 'children' | 'data'>): Block[] | null {
+    const hasList = directive.children.some((child) => {
+        return child.type === 'list'
+    })
+    if (directive.name !== 'file-tree' || isClaimed(directive) || !hasList) {
+        return null
+    }
+
+    return directive.children.map((child) => {
+        return child.type === 'list' ? box('div', { className: [CLASS.fileTree] }, [fileList(child)]) : child
+    })
+}
+
+/** One level of a file tree. Never spread: blank lines between the entries would make paragraphs of them. */
+function fileList(list: List): List {
+    return {
+        ...list,
+        ordered: false,
+        spread: false,
+        data: asHast({ role: 'list' }, 'ul'),
+        children: list.children.map(fileEntry),
+    }
+}
+
+/** Keeps a name and its comment two words, for a search index or a screen reader. */
+const SPACE: Text = { type: 'text', value: ' ' }
+
+/** A file, a folder, or `…` for the entries left out. */
+function fileEntry(item: ListItem): ListItem {
+    const [first, ...others] = item.children
+    if (first?.type !== 'paragraph') {
+        return item
+    }
+
+    const { name, comment } = splitFileName(first.children)
+    const text = name.map(textOf).join('').trim()
+    const hasEntries = others.some((child) => {
+        return child.type === 'list'
+    })
+    const line: Paragraph = { ...first, children: comment.length > 0 ? [...name, SPACE, fileComment(comment)] : name }
+    const nested = others.map((child) => {
+        return child.type === 'list' ? fileList(child) : child
+    })
+
+    return {
+        ...item,
+        spread: false,
+        data: asHast(fileProperties(text, hasEntries)),
+        children: [line, ...nested],
+    }
+}
+
+function fileProperties(name: string, hasEntries: boolean): Record<string, unknown> {
+    if (hasEntries || name.endsWith('/')) {
+        return { dataType: 'folder' }
+    }
+    if (name === '…' || name === '...') {
+        return { dataType: 'more' }
+    }
+
+    // For a stylesheet that gives a kind of file an icon of its own.
+    const extension = /\.([^.]+)$/.exec(name)?.[1]
+    return { dataType: 'file', ...(extension ? { dataExt: extension.toLowerCase() } : {}) }
+}
+
+/** The name ends at the first space outside formatting: one with spaces goes in bold or in backticks. */
+function splitFileName(line: Inline[]): { name: Inline[]; comment: Inline[] } {
+    const at = line.findIndex((node) => {
+        return node.type === 'text' && /\s/.test(node.value)
+    })
+    const node = line[at]
+    if (node?.type !== 'text') {
+        return { name: line, comment: [] }
+    }
+
+    const space = node.value.search(/\s/)
+    const before: Text = { type: 'text', value: node.value.slice(0, space) }
+    const after: Text = { type: 'text', value: node.value.slice(space).trimStart() }
+    const isNotEmpty = (child: Inline) => {
+        return child.type !== 'text' || child.value !== ''
+    }
+
+    return {
+        name: [...line.slice(0, at), before].filter(isNotEmpty),
+        comment: [after, ...line.slice(at + 1)].filter(isNotEmpty),
+    }
+}
+
+function fileComment(children: Inline[]): Emphasis {
+    return { type: 'emphasis', data: asHast({ className: [CLASS.fileTreeComment] }, 'span'), children }
 }
 
 /** Whether a plugin has already said how a directive renders. */

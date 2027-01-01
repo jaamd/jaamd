@@ -1,5 +1,5 @@
 ---
-description: Add JAAMD's alerts, code tabs, steps, spoilers and table of contents to a Starlight site.
+description: Add JAAMD's alerts, code tabs, steps, file trees, spoilers and table of contents to a Starlight site.
 ---
 
 # Starlight
@@ -54,6 +54,7 @@ stops.
 | `alerts`   | `> [!NOTE]` blockquotes, in the shape of Starlight's asides |
 | `codeTabs` | `:::code-tabs` blocks                                       |
 | `steps`    | `:::steps` blocks, without MDX                              |
+| `fileTree` | `:::file-tree` blocks, without MDX                          |
 | `toc`      | `:::toc` blocks                                             |
 | `spoilers` | `:spoiler[…]` and `:::spoiler`                              |
 | `lightbox` | Images open in a dialog                                     |
@@ -69,7 +70,7 @@ How to write them is in [Markdown syntax](../01-getting-started/02-markdown.md).
 
 ## Options
 
-`features` turns off any of the six above, and
+`features` turns off any of the seven above, and
 [`labels`](../04-configuration/05-labels.md) replaces the text JAAMD writes:
 
 ```ts

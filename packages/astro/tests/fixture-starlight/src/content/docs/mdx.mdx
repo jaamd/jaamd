@@ -55,3 +55,15 @@ The butler :spoiler[did it].
 2. Add the plugin.
 
 :::
+
+:::file-tree
+
+- **astro.config.mjs** the integration goes here
+- package.json
+- src/
+    - content/
+        - 01-welcome.md
+        - …
+- public/
+
+:::

@@ -15,6 +15,7 @@ import {
     asideBlock,
     codeTabsBlocks,
     codeTabsIds,
+    fileTreeBlocks,
     hasExpression,
     headingLinkElement,
     isClaimed,
@@ -124,6 +125,20 @@ export function satteriSteps(): MdastPluginDefinition {
     }
 }
 
+/** `:::file-tree` container: its nested list, drawn as files and folders. Runs
+ *  after the project's plugins, which can claim the name for themselves. */
+export function satteriFileTree(): MdastPluginDefinition {
+    return {
+        name: 'jaamd-file-tree',
+        containerDirective(node, ctx) {
+            const blocks = fileTreeBlocks(node)
+            if (blocks) {
+                ctx.replaceNode(node, blocks)
+            }
+        },
+    }
+}
+
 function keepAsDiv(node: Directive, ctx: MdastVisitorContext): void {
     if (isClaimed(node)) {
         return
@@ -201,7 +216,7 @@ export interface SatteriOptions extends CommonOptions {
     /** The plugin that gives headings their ids, placed before the links that
      *  read them. Without one, only headings that already have an id get a link. */
     headingIds?: HastPluginEntry | undefined
-    /** The project's own mdast plugins, placed ahead of the asides and the steps. */
+    /** The project's own mdast plugins, placed ahead of the asides, the steps and the file trees. */
     mdastPlugins?: MdastPluginList | undefined
     /** Render the directives no plugin claims. Off where another tool does.
      *  @default true */
@@ -228,6 +243,7 @@ export function satteriPlugins(options: SatteriOptions = {}): {
             ...((options.mdastPlugins ?? []) as MdastPluginEntry[]),
             ...(on.asides ? [satteriAside()] : []),
             ...(on.steps ? [satteriSteps()] : []),
+            ...(on.fileTree ? [satteriFileTree()] : []),
             ...(on.directives && options.directiveFallback !== false ? [satteriDirectiveFallback()] : []),
         ],
         hastPlugins: [

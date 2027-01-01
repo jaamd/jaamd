@@ -13,6 +13,7 @@
 @import './parts/alerts.css';
 @import './parts/spoilers.css';
 @import './parts/steps.css';
+@import './parts/file-tree.css';
 @import './parts/footnotes.css';
 @import './parts/toc.css';
 @import './parts/lightbox.css';

@@ -12,6 +12,9 @@
         --jaamd-color-primary: var(--sl-color-text-accent);
         --jaamd-border: var(--sl-color-gray-5);
 
+        /* The highlighted names of a file tree. */
+        --jaamd-mark-bg: var(--sl-color-accent-low);
+
         /* The text of an alert's title; its border is below. */
         --jaamd-alert-note-color: var(--sl-color-blue-high);
         --jaamd-alert-note-bg: var(--sl-color-blue-low);
@@ -28,7 +31,7 @@
 
 .sl-markdown-content {
     /* Starlight's own spacing between blocks. */
-    & :is(.jaamd-code-tabs, .markdown-alert, .jaamd-toc, .jaamd-steps, div.jaamd-spoiler) {
+    & :is(.jaamd-code-tabs, .markdown-alert, .jaamd-toc, .jaamd-steps, .jaamd-file-tree, div.jaamd-spoiler) {
         margin-block: revert-layer;
     }
 

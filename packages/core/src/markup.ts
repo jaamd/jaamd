@@ -13,6 +13,8 @@ export const CLASS = {
     codeTabPanel: 'jaamd-code-tab-panel',
     spoiler: 'jaamd-spoiler',
     steps: 'jaamd-steps',
+    fileTree: 'jaamd-file-tree',
+    fileTreeComment: 'jaamd-file-tree-comment',
     copyButton: 'jaamd-copy-btn',
     copyIcon: 'jaamd-copy-icon',
     copiedIcon: 'jaamd-copied-icon',

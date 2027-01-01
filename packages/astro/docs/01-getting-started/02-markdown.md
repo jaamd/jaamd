@@ -1,6 +1,6 @@
 ---
 description: The blocks JAAMD adds to CommonMark and GitHub Flavored Markdown, each with its result.
-keywords: [alerts, asides, code tabs, steps, toc, spoilers, directives]
+keywords: [alerts, asides, code tabs, steps, file tree, toc, spoilers, directives]
 ---
 
 # Markdown syntax
@@ -162,6 +162,43 @@ block without a numbered list stays as it is.
 
 With a `:::` block inside a step, write the outer one with four colons, `::::steps`
 and `::::`: some parsers would otherwise end it where the inner one ends.
+
+## File trees
+
+A `:::file-tree` block draws a nested list as files and folders.
+
+```markdown
+:::file-tree
+
+- **astro.config.mjs** the integration goes here
+- package.json
+- src/
+    - content/
+        - 01-welcome.md
+        - …
+- public/
+
+:::
+```
+
+:::file-tree
+
+- **astro.config.mjs** the integration goes here
+- package.json
+- src/
+    - content/
+        - 01-welcome.md
+        - …
+- public/
+
+:::
+
+- A name that ends in `/`, or has entries of its own, is a folder.
+- A name in bold is highlighted.
+- What follows the name is a comment. A name with spaces goes in backticks.
+- `…` or `...` stands for the entries left out.
+
+To change the icons, see [File tree icons](../03-styling/01-variables.md#file-tree-icons).
 
 ## Table of contents
 

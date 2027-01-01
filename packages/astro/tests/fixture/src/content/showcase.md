@@ -14,6 +14,7 @@ you see below is the integration's own output.
 - [Details](#details)
 - [Spoilers](#spoilers)
 - [Steps](#steps)
+- [File trees](#file-trees)
 - [Tables](#tables)
 - [Typography scale](#typography-scale)
     - [Third level](#third-level)
@@ -226,6 +227,20 @@ Click the blurred text, or focus it with <kbd>Tab</kbd> and press
 
 ---
 
+## File trees
+
+:::file-tree
+- **astro.config.mjs** the integration goes here
+- package.json
+- src/
+    - content/
+        - 01-welcome.md
+        - …
+- public/
+:::
+
+---
+
 ## Tables
 
 Wrapped in a scroll container, so a wide table never pushes the page sideways.
@@ -242,6 +257,7 @@ Wrapped in a scroll container, so a wide table never pushes the page sideways.
 | Details           | `<details>`      | Animated in CSS          |
 | Spoilers          | `:spoiler[text]` | Click or Enter to reveal |
 | Steps             | `:::steps`       | Numbered by the list     |
+| File trees        | `:::file-tree`   | Icons set in CSS         |
 
 ---
 

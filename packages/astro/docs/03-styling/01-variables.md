@@ -82,6 +82,39 @@ the heading, whatever `-code` is. The copy button, code-tab labels and
 heading-link icons stay tied to `--jaamd-font-size`: they are JAAMD's chrome,
 not your document's typography.
 
+## File tree icons
+
+The two icons of a [file tree](../01-getting-started/02-markdown.md#file-trees)
+are variables as well:
+
+```css
+:root {
+    --jaamd-file-tree-folder-icon: url('/icons/folder.svg');
+    --jaamd-file-tree-file-icon: url('/icons/file.svg');
+    --jaamd-file-tree-folder-color: #c2410c;
+}
+```
+
+Every file carries its extension, so a kind of file can have its own icon:
+
+```css
+.jaamd-file-tree [data-ext='md'] {
+    --jaamd-file-tree-file-icon: url('/icons/markdown.svg');
+}
+```
+
+To leave the icons out, set their size to zero, with its unit:
+
+```css
+:root {
+    --jaamd-file-tree-icon-size: 0em;
+}
+```
+
+Only the shape of an SVG counts: its colour is that of the text, or
+`--jaamd-file-tree-folder-color`. Start its address with `/`, or write the SVG in
+the stylesheet as a `data:` URL: a relative one may not resolve from your file.
+
 ## Beyond the variables
 
 When no variable covers what you want to change, override the rule itself.

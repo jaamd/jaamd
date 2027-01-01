@@ -66,7 +66,14 @@ test("the stylesheet goes ahead of the site's, which can override it", () => {
 test('the blocks are registered, and what Starlight has of its own is not', () => {
     const { names, hastPlugins, script } = runIntegration(setUp(jaamd()).integrations[0]!)
 
-    assert.deepEqual(names, ['jaamd-alert', 'jaamd-code-tabs', 'jaamd-toc', 'jaamd-spoiler', 'jaamd-steps'])
+    assert.deepEqual(names, [
+        'jaamd-alert',
+        'jaamd-code-tabs',
+        'jaamd-toc',
+        'jaamd-spoiler',
+        'jaamd-steps',
+        'jaamd-file-tree',
+    ])
     assert.deepEqual(hastPlugins, [])
     assert.match(script, /enhance\("\.sl-markdown-content"/)
     assert.match(script, /"headingLinks":false,"tables":false,"copyButtons":false/)
@@ -74,7 +81,7 @@ test('the blocks are registered, and what Starlight has of its own is not', () =
 
 test('a feature turned off is left out', () => {
     const { names } = runIntegration(setUp(jaamd({ features: { alerts: false, toc: false } })).integrations[0]!)
-    assert.deepEqual(names, ['jaamd-code-tabs', 'jaamd-spoiler', 'jaamd-steps'])
+    assert.deepEqual(names, ['jaamd-code-tabs', 'jaamd-spoiler', 'jaamd-steps', 'jaamd-file-tree'])
 })
 
 test('jaamd() among the integrations stops the build, saying what to remove', () => {

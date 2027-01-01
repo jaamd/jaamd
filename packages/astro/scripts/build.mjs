@@ -27,7 +27,7 @@ const stylesheets = [
 ]
 
 /** Core's parts for JAAMD's own blocks. The others style the Markdown, as Starlight does. */
-const STARLIGHT_PARTS = ['code-tabs', 'alerts', 'spoilers', 'steps', 'toc', 'lightbox']
+const STARLIGHT_PARTS = ['code-tabs', 'alerts', 'spoilers', 'steps', 'file-tree', 'toc', 'lightbox']
 
 function read(path) {
     return readFileSync(new URL(path, import.meta.url), 'utf8')

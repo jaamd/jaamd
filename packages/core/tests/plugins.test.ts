@@ -196,6 +196,47 @@ for (const [name, render] of Object.entries(processors)) {
             assert.match(bullets, /<div>\s*<ul>/)
         })
 
+        test('a file tree tells files, folders and what is left out', async () => {
+            const source = [
+                ':::file-tree',
+                '',
+                '- **astro.config.mjs** the `key` at 10:30',
+                '- `my file.TXT`',
+                '- LICENSE',
+                '',
+                '- src',
+                '    - pages/',
+                '    - ...',
+                '- …',
+                '',
+                ':::',
+                '',
+            ].join('\n')
+            const page = new Window().document
+            page.body.innerHTML = await render({}, source)
+
+            const entries = [...page.querySelectorAll('.jaamd-file-tree li')].map((entry) => {
+                const line = (entry.textContent ?? '').trim().split('\n')[0]
+                return [line, entry.getAttribute('data-type'), entry.getAttribute('data-ext')]
+            })
+            assert.deepEqual(entries, [
+                ['astro.config.mjs the key at 10:30', 'file', 'mjs'],
+                ['my file.TXT', 'file', 'txt'],
+                ['LICENSE', 'file', null],
+                ['src', 'folder', null],
+                ['pages/', 'folder', null],
+                ['...', 'more', null],
+                ['…', 'more', null],
+            ])
+            assert.equal(page.querySelector('.jaamd-file-tree-comment')?.innerHTML, 'the <code>key</code> at 10:30')
+            assert.equal(page.querySelector('.jaamd-file-tree p'), null, 'the blank lines made paragraphs')
+        })
+
+        test('a file tree without a list stays a plain block', async () => {
+            const html = await render({}, ':::file-tree\nText.\n:::\n')
+            assert.match(html, /<div><p>Text\.<\/p><\/div>/)
+        })
+
         test('code tabs', async () => {
             const html = await render()
             assert.match(html, /<div class="jaamd-code-tabs" id="jaamd-tabs-[a-z0-9]+"/)
@@ -381,17 +422,21 @@ for (const [name, render] of Object.entries(processors)) {
             assert.match(html, /<div><p>Plain\.<\/p><\/div>/)
         })
 
-        test('asides and steps follow `directives`, unless they are turned on by name', async () => {
+        test('asides, steps and file trees follow `directives`, unless they are turned on by name', async () => {
             const off = { directives: false, codeTabs: false, toc: false, spoilers: false }
-            const source = ':::note\nBody.\n:::\n\n:::steps\n1. One\n:::\n'
+            const source = ':::note\nBody.\n:::\n\n:::steps\n1. One\n:::\n\n:::file-tree\n- a.md\n:::\n'
 
             const asides = await render({ features: { ...off, asides: true } }, source)
             assert.match(asides, /markdown-alert-note/)
-            assert.doesNotMatch(asides, /jaamd-steps/)
+            assert.doesNotMatch(asides, /jaamd-steps|jaamd-file-tree/)
 
             const steps = await render({ features: { ...off, steps: true } }, source)
             assert.match(steps, /jaamd-steps/)
-            assert.doesNotMatch(steps, /markdown-alert/)
+            assert.doesNotMatch(steps, /markdown-alert|jaamd-file-tree/)
+
+            const fileTree = await render({ features: { ...off, fileTree: true } }, source)
+            assert.match(fileTree, /jaamd-file-tree/)
+            assert.doesNotMatch(fileTree, /markdown-alert|jaamd-steps/)
         })
 
         test('a block keeps the directive syntax on, whatever `directives` says', async () => {

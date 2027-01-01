@@ -24,6 +24,7 @@ for (const [name, page] of [
             assert.match(html, /<nav class="jaamd-toc" aria-label="On this page">/)
             assert.match(html, /<span class="jaamd-spoiler">did it<\/span>/)
             assert.match(html, /<ol class="jaamd-steps" role="list">/)
+            assert.match(html, /<li data-type="folder">public\/<\/li>/)
         })
 
         test('keeps the asides, and the directives nobody claims as they are written', () => {
