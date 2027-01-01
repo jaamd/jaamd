@@ -6,6 +6,7 @@ you see below is the integration's own output.
 - [Themes](#themes)
 - [Table of contents](#table-of-contents)
 - [Alerts](#alerts)
+- [Asides](#asides)
 - [Code tabs](#code-tabs)
 - [Copy buttons](#copy-buttons)
 - [Heading links](#heading-links)
@@ -93,6 +94,26 @@ per space, punctuation dropped, underscores kept.
 
 > [!CAUTION]
 > This is a caution alert.
+
+---
+
+## Asides
+
+:::note
+This is a note aside.
+:::
+
+:::tip[Did you know?]
+An aside can have a title, with `code` in it or not.
+:::
+
+:::caution
+This is a caution aside, yellow as in Starlight.
+:::
+
+:::danger[Before you run `rm -rf`]
+This is a danger aside.
+:::
 
 ---
 
@@ -192,6 +213,7 @@ Wrapped in a scroll container, so a wide table never pushes the page sideways.
 | ----------------- | ---------------- | ------------------------ |
 | Table of contents | `:::toc`         | Marks the entry in view  |
 | Alerts            | `> [!NOTE]`      | Five variants            |
+| Asides            | `:::note`        | Four variants, titled    |
 | Code tabs         | `:::code-tabs`   | Keyboard navigable       |
 | Copy buttons      | any `pre`        | Resets after 2 s         |
 | Heading links     | `h1`–`h6`        | Links to the section     |

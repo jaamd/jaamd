@@ -5,6 +5,7 @@ import remarkDirective from 'remark-directive'
 import { resolveFeatures, type CommonOptions } from '../features.ts'
 import { withLabels } from '../markup.ts'
 import { remarkAlert } from './alert.ts'
+import { remarkAside } from './aside.ts'
 import { remarkCodeTabs } from './code-tabs.ts'
 import { remarkDirectiveFallback } from './directive-fallback.ts'
 import { rehypeHeadingLinks, rehypeLightbox, rehypeTableWrapper } from './rehype.ts'
@@ -18,7 +19,7 @@ export interface UnifiedOptions extends CommonOptions {
     /** Wrap images in the lightbox's buttons, for a page whose client script
      *  runs with `wrap: false`. Off by default: the script wraps them. */
     wrapImages?: boolean | undefined
-    /** The project's own remark plugins, placed between the blocks and the directive fallback. */
+    /** The project's own remark plugins, placed between the blocks and the asides. */
     remarkPlugins?: PluggableList | undefined
     /** Render the directives no plugin claims. Off where another tool does.
      *  @default true */
@@ -42,6 +43,7 @@ export function unifiedPlugins(options: UnifiedOptions = {}): {
             ...(on.toc ? [[remarkToc, { label: labels.toc }] satisfies Pluggable] : []),
             ...(on.spoilers ? [remarkSpoiler] : []),
             ...(options.remarkPlugins ?? []),
+            ...(on.asides ? [remarkAside] : []),
             ...(on.directives && options.directiveFallback !== false ? [remarkDirectiveFallback] : []),
         ],
         rehypePlugins: [
@@ -61,6 +63,7 @@ export function unifiedPlugins(options: UnifiedOptions = {}): {
 
 export {
     remarkAlert,
+    remarkAside,
     remarkCodeTabs,
     remarkDirective,
     remarkDirectiveFallback,

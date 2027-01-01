@@ -90,10 +90,19 @@ test('code tabs become labelled code blocks, without their annotations', () => {
 })
 
 test('the table of contents goes, a spoiler is plain text, other directives keep what they say', () => {
-    const markdown = exported(':::toc\n:::\n\nThe butler :spoiler[did it] at 10:30.\n\n:::note\nInner **text**.\n:::')
+    const markdown = exported(':::toc\n:::\n\nThe butler :spoiler[did it] at 10:30.\n\n:::other\nInner **text**.\n:::')
     assert.doesNotMatch(markdown, /toc|:::|spoiler/)
     assert.match(markdown, /The butler did it at 10:30\./)
     assert.match(markdown, /Inner \*\*text\*\*\./)
+})
+
+test('an aside is written as the GitHub alert it looks like, its title in bold', () => {
+    assert.match(exported(':::note\nShort.\n:::'), /^> \[!NOTE\]\n> Short\.$/m)
+    assert.match(
+        exported(':::caution[Mind the *gap*]\nFirst.\n\n- Second\n:::'),
+        /^> \[!WARNING\]\n> \*\*Mind the \*gap\*\*\*\n>\n> First\.\n>\n> - Second$/m,
+    )
+    assert.match(exported(':::danger\n- One\n:::'), /^> \[!CAUTION\]\n>\n> - One$/m)
 })
 
 test('GitHub alerts are written as they came', () => {

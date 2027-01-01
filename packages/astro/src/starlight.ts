@@ -11,8 +11,8 @@ export interface JaamdStarlightOptions extends CommonOptions {
     features?: Pick<Features, StarlightFeature> | undefined
 }
 
-/** What Starlight already does: its anchors, its tables, and the copy buttons of Expressive Code. */
-const LEFT_TO_STARLIGHT: Features = { headingLinks: false, tables: false, copyButtons: false }
+/** What Starlight already does: its asides, its anchors, its tables, and the copy buttons of Expressive Code. */
+const LEFT_TO_STARLIGHT: Features = { asides: false, headingLinks: false, tables: false, copyButtons: false }
 
 /** Starlight's wrapper of the rendered Markdown. */
 const SELECTOR = '.sl-markdown-content'

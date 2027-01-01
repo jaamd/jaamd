@@ -3,6 +3,7 @@ import type { Labels } from './markup.ts'
 /** What JAAMD adds to Markdown, each of which can be turned off. */
 const FEATURES = [
     'alerts',
+    'asides',
     'codeTabs',
     'toc',
     'spoilers',
@@ -28,12 +29,16 @@ export interface CommonOptions {
 
 type ResolvedFeatures = Record<Feature, boolean>
 
-/** Every feature, with `directives` forced on while a block written in it is. */
+/** Every feature, with `directives` forced on while a block written in it is.
+ *  Unset, `asides` follow `directives`: a project that turns the syntax off says nothing of them. */
 export function resolveFeatures(features: Features = {}): ResolvedFeatures {
     const resolved = Object.fromEntries(
         FEATURES.map((name) => {
             return [name, features[name] ?? true]
         }),
     ) as ResolvedFeatures
-    return { ...resolved, directives: resolved.directives || resolved.codeTabs || resolved.toc || resolved.spoilers }
+    const asides = features.asides ?? resolved.directives
+    const { directives, codeTabs, toc, spoilers } = resolved
+
+    return { ...resolved, asides, directives: directives || asides || codeTabs || toc || spoilers }
 }

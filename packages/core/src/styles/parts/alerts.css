@@ -31,6 +31,10 @@
             flex-shrink: 0;
             fill: currentColor;
         }
+
+        & code {
+            text-transform: none;
+        }
     }
 
     /* Each type sets the colours read above. */

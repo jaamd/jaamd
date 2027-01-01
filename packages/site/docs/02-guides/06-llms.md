@@ -37,7 +37,7 @@ Each page is served at its URL plus `.md`: `/guides/setup/` at
 - links to other pages lead to their Markdown, with the site's URL;
 - code tabs become one code block per tab, each under its label;
 - the table of contents is left out, and spoilers are plain text;
-- alerts stay as GitHub writes them, `> [!NOTE]`.
+- alerts stay as GitHub writes them, `> [!NOTE]`, and asides become alerts.
 
 The "Copy page" button copies the same Markdown. Each page also announces it in
 its head, for the agents that look for it there:

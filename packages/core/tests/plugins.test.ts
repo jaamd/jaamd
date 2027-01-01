@@ -1,7 +1,8 @@
 /** The plugins on a bare processor, with no framework around them. */
 
 import type { Element, Root } from 'hast'
-import type { HastPluginDefinition } from 'satteri'
+import type { Root as MdastRoot } from 'mdast'
+import type { HastPluginDefinition, MdastPluginDefinition } from 'satteri'
 import type { Plugin } from 'unified'
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
@@ -142,6 +143,35 @@ for (const [name, render] of Object.entries(processors)) {
             const html = await render({}, '> [!NOTE]\r\n> Body.\r\n')
             assert.match(html, /<div class="markdown-alert markdown-alert-note" dir="auto">/)
             assert.doesNotMatch(html, /\[!NOTE\]/)
+        })
+
+        test('asides, each in the colours Starlight gives it', async () => {
+            const alerts = { note: 'note', tip: 'tip', caution: 'warning', danger: 'caution' }
+
+            for (const [aside, alert] of Object.entries(alerts)) {
+                const title = aside.charAt(0).toUpperCase() + aside.slice(1)
+                const html = await render({}, `:::${aside}\nBody.\n:::\n`)
+                assert.match(html, new RegExp(`<div class="markdown-alert markdown-alert-${alert}" dir="auto">`))
+                assert.match(html, new RegExp(`<p class="markdown-alert-title" dir="auto"><svg.*</svg>${title}</p>`))
+                assert.match(html, /<p>Body\.<\/p>/)
+            }
+        })
+
+        test('the title of an aside keeps its formatting and its times, in one element', async () => {
+            const html = await render({}, ':::tip[Use `npm` at 10:30]{icon="heart"}\nBody.\n:::\n')
+            assert.match(html, /<\/svg><span>Use <code>npm<\/code> at 10:30<\/span><\/p>/)
+            assert.doesNotMatch(html, /heart/)
+        })
+
+        test('an aside with an empty title takes the name of its type', async () => {
+            const html = await render({}, ':::note[]\nBody.\n:::\n')
+            assert.match(html, /<\/svg>Note<\/p>/)
+        })
+
+        test('an aside can hold another, and the other blocks', async () => {
+            const html = await render({}, '::::note\n:::danger\nThe :spoiler[butler].\n:::\n::::\n')
+            assert.match(html, /markdown-alert-note[\s\S]*markdown-alert-caution/)
+            assert.match(html, /<span class="jaamd-spoiler">butler<\/span>/)
         })
 
         test('code tabs', async () => {
@@ -313,6 +343,17 @@ for (const [name, render] of Object.entries(processors)) {
             assert.match(html, /jaamd-code-tabs/)
         })
 
+        test('with `asides` off, `:::note` is a directive no plugin claimed', async () => {
+            const html = await render({ features: { asides: false } }, ':::note\nPlain.\n:::\n')
+            assert.match(html, /<div><p>Plain\.<\/p><\/div>/)
+        })
+
+        test('asides follow `directives`, unless they are turned on by name', async () => {
+            const off = { directives: false, codeTabs: false, toc: false, spoilers: false }
+            const html = await render({ features: { ...off, asides: true } }, ':::note\nBody.\n:::\n')
+            assert.match(html, /markdown-alert-note/)
+        })
+
         test('a block keeps the directive syntax on, whatever `directives` says', async () => {
             const html = await render({ features: { directives: false } })
             assert.match(html, /jaamd-code-tabs/)
@@ -339,6 +380,36 @@ test('both processors give two code-tabs groups the same two ids', async () => {
     assert.equal(ids(a).length, 2)
     assert.notEqual(ids(a)[0], ids(a)[1])
     assert.deepEqual(ids(a), ids(b))
+})
+
+test("a project's own `:::note` comes before the aside", async () => {
+    const source = ':::note\nMine.\n:::\n'
+    const claimed = { hName: 'section' }
+
+    const remarkNote: Plugin<[], MdastRoot> = () => {
+        return (tree) => {
+            visit(tree, 'containerDirective', (node) => {
+                node.data = claimed
+            })
+        }
+    }
+    const { remarkPlugins } = unifiedPlugins({ remarkPlugins: [remarkNote] })
+    const viaUnified = await unified()
+        .use(remarkParse)
+        .use(remarkPlugins)
+        .use(remarkRehype)
+        .use(rehypeStringify)
+        .process(source)
+    assert.equal(String(viaUnified), '<section><p>Mine.</p></section>')
+
+    const satteriNote: MdastPluginDefinition = {
+        name: 'project-note',
+        containerDirective(node, ctx) {
+            ctx.setProperty(node, 'data', claimed)
+        },
+    }
+    const viaSatteri = await markdownToHtml(source, satteriPlugins({ mdastPlugins: [satteriNote] }))
+    assert.match(viaSatteri.html, /^<section><p>Mine\.<\/p><\/section>\s*$/)
 })
 
 test('a code tab label stops where the annotations start', () => {

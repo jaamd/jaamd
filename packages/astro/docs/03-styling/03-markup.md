@@ -26,6 +26,7 @@ it unless [`selector`](../04-configuration/03-selector.md) names another.
 | Table wrapper     | `div.jaamd-table-wrapper` around `table`                         | —                                                                     |
 | Alert             | `div.markdown-alert.markdown-alert-<type>`                       | `dir="auto"`; type `note`, `tip`, `important`, `warning` or `caution` |
 | Alert title       | `p.markdown-alert-title` with an `svg.octicon`                   | —                                                                     |
+| Aside             | An alert: `:::caution` has type `warning`, `:::danger` `caution` | —                                                                     |
 | Code tabs         | `div.jaamd-code-tabs#jaamd-tabs-<hash>`                          | —                                                                     |
 | Tab list          | `div.jaamd-code-tab-buttons[role=tablist]`, first in the group   | —                                                                     |
 | Tab               | `button.jaamd-code-tab-btn[role=tab]`, in the list               | `aria-selected`, roving `tabindex`, `data-tab-index`, `aria-controls` |

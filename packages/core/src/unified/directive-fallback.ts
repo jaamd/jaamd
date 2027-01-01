@@ -1,6 +1,7 @@
 import type { Root, Text } from 'mdast'
 import type { Plugin } from 'unified'
 import { visit } from 'unist-util-visit'
+import { isClaimed } from '../render.ts'
 
 /**
  * Gives inline directives no plugin claimed back their source text: `10:30`
@@ -17,7 +18,7 @@ export const remarkDirectiveFallback: Plugin<[], Root> = () => {
             if (index === undefined || !parent) {
                 return
             }
-            if (node.data && 'hName' in node.data) {
+            if (isClaimed(node)) {
                 return
             }
 

@@ -1,6 +1,6 @@
 ---
 description: The blocks JAAMD adds to CommonMark and GitHub Flavored Markdown, each with its result.
-keywords: [alerts, code tabs, toc, spoilers, directives]
+keywords: [alerts, asides, code tabs, toc, spoilers, directives]
 ---
 
 # Markdown syntax
@@ -32,6 +32,43 @@ GitHub-style blockquote alerts, in five types: `NOTE`, `TIP`, `IMPORTANT`,
 
 As on GitHub, the marker is the first line of the blockquote, alone on it.
 `> [!NOTE] Some text` stays a plain blockquote.
+
+## Asides
+
+The asides of [Starlight](https://starlight.astro.build/guides/authoring-content/#asides),
+drawn as alerts: `:::note`, `:::tip`, `:::caution` and `:::danger`. The text in
+brackets is an optional title, which alerts cannot have.
+
+```markdown
+:::note
+Useful information the reader should know.
+:::
+
+:::tip[Did you know?]
+A title can hold `code` and _emphasis_.
+:::
+```
+
+:::note
+Useful information the reader should know.
+:::
+
+:::tip[Did you know?]
+A title can hold `code` and _emphasis_.
+:::
+
+Each aside keeps the colour it has in Starlight, so `caution` is not the same in
+the two syntaxes:
+
+| Aside        | Looks like the alert |
+| ------------ | -------------------- |
+| `:::note`    | `> [!NOTE]`          |
+| `:::tip`     | `> [!TIP]`           |
+| `:::caution` | `> [!WARNING]`       |
+| `:::danger`  | `> [!CAUTION]`       |
+
+Starlight's `{icon="…"}` is ignored: the icon is the one of the alert. A plugin
+of your own that renders `:::note` comes first.
 
 ## Code tabs
 

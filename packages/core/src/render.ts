@@ -2,7 +2,7 @@
  *  so that what an author types stays text in every renderer. */
 
 import type { Element, ElementContent } from 'hast'
-import type { Blockquote, Code, Data, Emphasis, Paragraph, RootContent } from 'mdast'
+import type { Blockquote, Code, Data, Emphasis, Paragraph, RootContent, Text } from 'mdast'
 import { CLASS, HEADING_LINK_ICON, ID, labelled } from './markup.ts'
 
 /** mdast `data` that renders the node as another hast element. */
@@ -53,20 +53,62 @@ export function alertParts(blockquote: Pick<Blockquote, 'children'>): { data: Da
     const inline = [...afterMarker, ...others]
     const body: Block[] = inline.length > 0 ? [{ ...paragraph, children: inline }, ...blocks] : blocks
     return {
-        data: asHast({ className: [CLASS.alert, `${CLASS.alert}-${alertType}`], dir: 'auto' }, 'div'),
-        children: [alertTitle(alertType), ...body],
+        data: asHast(alertProperties(alertType), 'div'),
+        children: [alertTitle(alertType, typeName(alertType)), ...body],
     }
 }
 
-/** Title paragraph: icon plus the type, as GitHub writes it: "Note". */
-function alertTitle(alertType: string): Paragraph {
-    const title = alertType.charAt(0).toUpperCase() + alertType.slice(1)
+function alertProperties(alertType: string): Record<string, unknown> {
+    return { className: [CLASS.alert, `${CLASS.alert}-${alertType}`], dir: 'auto' }
+}
 
+/** A type as GitHub writes it in a title: "Note". */
+function typeName(type: string): Text {
+    return { type: 'text', value: type.charAt(0).toUpperCase() + type.slice(1) }
+}
+
+/** Title paragraph: the icon of the type, then the title. */
+function alertTitle(alertType: string, title: Paragraph['children'][number]): Paragraph {
     return {
         type: 'paragraph',
-        children: [alertIcon(alertType), { type: 'text', value: title }],
+        children: [alertIcon(alertType), title],
         data: asHast({ className: CLASS.alertTitle, dir: 'auto' }),
     }
+}
+
+/** Starlight's asides, and the alert each one is drawn as: its "caution" is
+ *  GitHub's warning, its "danger" GitHub's caution. */
+const ASIDE_ALERTS = new Map([
+    ['note', 'note'],
+    ['tip', 'tip'],
+    ['caution', 'warning'],
+    ['danger', 'caution'],
+])
+
+/** The alert a `:::note` becomes, titled with its `[label]` or its own name.
+ *  Null for a directive that is not an aside, or that another plugin claimed. */
+export function asideBlock(directive: Pick<ContainerDirective, 'name' | 'children' | 'data'>): Blockquote | null {
+    const alertType = ASIDE_ALERTS.get(directive.name)
+    if (!alertType || isClaimed(directive)) {
+        return null
+    }
+
+    const [first, ...others] = directive.children
+    const label = isDirectiveLabel(first) ? first : null
+    const title = label && label.children.length > 0 ? asideTitle(label) : typeName(directive.name)
+    const body = label ? others : directive.children
+
+    return box('div', alertProperties(alertType), [alertTitle(alertType, title), ...body])
+}
+
+/** In a span of its own: the title is a flex row, where code or emphasis would each become a column. */
+function asideTitle(label: Paragraph): Emphasis {
+    return { type: 'emphasis', data: asHast({}, 'span'), children: label.children }
+}
+
+/** Whether a plugin has already said how a directive renders. */
+export function isClaimed(node: { data?: object | null | undefined }): boolean {
+    return !!node.data && 'hName' in node.data
 }
 
 function alertIcon(type: string): Emphasis {

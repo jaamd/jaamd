@@ -12,10 +12,12 @@ import { resolveFeatures, type CommonOptions } from '../features.ts'
 import { CLASS, DEFAULT_LABELS, withLabels } from '../markup.ts'
 import {
     alertParts,
+    asideBlock,
     codeTabsBlocks,
     codeTabsIds,
     hasExpression,
     headingLinkElement,
+    isClaimed,
     spoilerData,
     tocBlock,
 } from '../render.ts'
@@ -93,8 +95,18 @@ export function satteriSpoiler(): MdastPluginDefinition {
     }
 }
 
-function isClaimed(node: { data?: object | null | undefined }): boolean {
-    return !!node.data && 'hName' in node.data
+/** Starlight's asides: `:::note`, `:::tip`, `:::caution` and `:::danger`. Runs
+ *  after the project's plugins, which can claim these names for themselves. */
+export function satteriAside(): MdastPluginDefinition {
+    return {
+        name: 'jaamd-aside',
+        containerDirective(node, ctx) {
+            const aside = asideBlock(node)
+            if (aside) {
+                ctx.replaceNode(node, aside)
+            }
+        },
+    }
 }
 
 function keepAsDiv(node: Directive, ctx: MdastVisitorContext): void {
@@ -174,7 +186,7 @@ export interface SatteriOptions extends CommonOptions {
     /** The plugin that gives headings their ids, placed before the links that
      *  read them. Without one, only headings that already have an id get a link. */
     headingIds?: HastPluginEntry | undefined
-    /** The project's own mdast plugins, placed between the blocks and the directive fallback. */
+    /** The project's own mdast plugins, placed between the blocks and the asides. */
     mdastPlugins?: MdastPluginList | undefined
     /** Render the directives no plugin claims. Off where another tool does.
      *  @default true */
@@ -199,6 +211,7 @@ export function satteriPlugins(options: SatteriOptions = {}): {
             ...(on.toc ? [satteriToc({ label: labels.toc })] : []),
             ...(on.spoilers ? [satteriSpoiler()] : []),
             ...((options.mdastPlugins ?? []) as MdastPluginEntry[]),
+            ...(on.asides ? [satteriAside()] : []),
             ...(on.directives && options.directiveFallback !== false ? [satteriDirectiveFallback()] : []),
         ],
         hastPlugins: [

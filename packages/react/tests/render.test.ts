@@ -54,8 +54,9 @@ test('every block of JAAMD is in the HTML, with nothing left for the browser to 
 })
 
 test('an attribute written on a directive stays out of the HTML', () => {
-    const html = renderMarkdown(':spoiler[x]{onclick="run()"}\n\n:::note{onclick="run()"}\nx\n:::\n')
+    const html = renderMarkdown(':spoiler[x]{onclick="run()"}\n\n:::other{onclick="run()"}\nx\n:::\n')
     assert.equal(html, '<p><span class="jaamd-spoiler">x</span></p>\n<div><p>x</p></div>')
+    assert.doesNotMatch(renderMarkdown(':::note{onclick="run()"}\nx\n:::\n'), /onclick/)
 })
 
 test('`features` and `labels` are those of the Astro integration', () => {

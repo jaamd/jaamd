@@ -9,6 +9,7 @@ styles as a single Astro integration. Your pages, layouts and routes stay
 yours; JAAMD only changes how Markdown looks and behaves.
 
 - **In the Markdown you write:** [alerts](./01-getting-started/02-markdown.md#alerts),
+  [asides](./01-getting-started/02-markdown.md#asides),
   [code tabs](./01-getting-started/02-markdown.md#code-tabs), a
   [table of contents](./01-getting-started/02-markdown.md#table-of-contents) and
   [spoilers](./01-getting-started/02-markdown.md#spoilers).

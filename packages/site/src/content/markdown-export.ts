@@ -2,7 +2,7 @@
  *  and "Copy page". Links lead to other pages' Markdown, and JAAMD's directives
  *  become the plain Markdown they stand for. */
 
-import type { Heading, Nodes, Parent, Root, RootContent, Text } from 'mdast'
+import type { BlockContent, Heading, Nodes, Paragraph, Parent, Root, RootContent, Text } from 'mdast'
 import { posix } from 'node:path'
 import remarkDirective from 'remark-directive'
 import remarkGfm from 'remark-gfm'
@@ -115,6 +115,32 @@ function rewriteUrl(url: string, page: ExportablePage, context: MarkdownExportCo
     return hash ? `${target}#${hash}` : target
 }
 
+/** The GitHub alert each of JAAMD's asides is drawn as. */
+const ASIDE_ALERTS = new Map([
+    ['note', 'NOTE'],
+    ['tip', 'TIP'],
+    ['caution', 'WARNING'],
+    ['danger', 'CAUTION'],
+])
+
+/** An aside as a GitHub alert, which has no title of its own: the aside's opens the text, in bold. */
+function asideAsAlert(alertType: string, children: BlockContent[]): RootContent {
+    const marker: Text = { type: 'text', value: `[!${alertType}]` }
+    const lineEnd: Text = { type: 'text', value: '\n' }
+
+    const [first, ...others] = children
+    if (first?.type !== 'paragraph') {
+        return { type: 'blockquote', children: [{ type: 'paragraph', children: [marker] }, ...children] }
+    }
+
+    const isTitle = first.data?.directiveLabel === true
+    const opening: Paragraph['children'] = isTitle ? [{ type: 'strong', children: first.children }] : first.children
+    return {
+        type: 'blockquote',
+        children: [{ type: 'paragraph', children: [marker, lineEnd, ...opening] }, ...others],
+    }
+}
+
 /** The nodes a directive becomes, or null to keep it as it is. */
 function flattenDirective(node: Nodes, body: string): RootContent[] | null {
     if (node.type !== 'containerDirective' && node.type !== 'leafDirective' && node.type !== 'textDirective') {
@@ -143,6 +169,11 @@ function flattenDirective(node: Nodes, body: string): RootContent[] | null {
 
     if (node.name === 'spoiler') {
         return node.children as RootContent[]
+    }
+
+    const alertType = ASIDE_ALERTS.get(node.name)
+    if (alertType && node.type === 'containerDirective') {
+        return [asideAsAlert(alertType, node.children as BlockContent[])]
     }
 
     // Like JAAMD's fallback: a block keeps its content, an inline or leaf
