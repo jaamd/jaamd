@@ -198,9 +198,13 @@ function isDirectiveLabel(node: RootContent | undefined): node is Paragraph {
 /**
  * What a `:::code-tabs` becomes, or null without code: each code block opens a
  * tab, and what follows it up to the next goes in its panel. What comes before
- * the first one stays ahead of the tabs; a `[label]` is dropped.
+ * the first one stays ahead of the tabs; a `[label]` is dropped. Groups with the
+ * same `{sync="…"}` change tab together, in the client script.
  */
-export function codeTabsBlocks(directive: Pick<ContainerDirective, 'children'>, nextId: () => string): Block[] | null {
+export function codeTabsBlocks(
+    directive: Pick<ContainerDirective, 'children' | 'attributes'>,
+    nextId: () => string,
+): Block[] | null {
     const leading: Block[] = []
     const tabs: { code: Code; after: Block[] }[] = []
 
@@ -213,14 +217,15 @@ export function codeTabsBlocks(directive: Pick<ContainerDirective, 'children'>, 
         }
     }
 
-    return tabs.length > 0 ? [...leading, codeTabsNode(nextId(), tabs)] : null
+    const sync = directive.attributes?.sync?.trim() || null
+    return tabs.length > 0 ? [...leading, codeTabsNode(nextId(), tabs, sync)] : null
 }
 
 /**
  * One `:::code-tabs` group: the list of tabs, then a panel for each, around its
  * code block and what follows it.
  */
-function codeTabsNode(group: string, tabs: readonly { code: Code; after: Block[] }[]): Blockquote {
+function codeTabsNode(group: string, tabs: readonly { code: Code; after: Block[] }[], sync: string | null): Blockquote {
     const tabId = (i: number) => {
         return `${group}-tab-${i}`
     }
@@ -267,7 +272,8 @@ function codeTabsNode(group: string, tabs: readonly { code: Code; after: Block[]
         return box('div', properties, [{ ...code, meta: splitCodeTabMeta(code.meta).annotations }, ...after])
     })
 
-    return box('div', { className: [CLASS.codeTabs], id: group }, [list, ...panels])
+    const properties = { className: [CLASS.codeTabs], id: group, ...(sync ? { dataSync: sync } : {}) }
+    return box('div', properties, [list, ...panels])
 }
 
 /** Plain text of a `[label]`: an image counts for its alt text, an MDX expression for nothing. */

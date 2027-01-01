@@ -106,6 +106,26 @@ pnpm install
 
 :::
 
+### Synced tabs
+
+Groups with the same `sync` key change tab together: a reader who picks `pnpm`
+once sees it in all of them. Tabs are matched by label, and a group without that
+label stays as it is. The choice lasts until the page is left.
+
+````markdown
+:::code-tabs{sync="pm"}
+
+```bash npm
+npm install
+```
+
+```bash pnpm
+pnpm install
+```
+
+:::
+````
+
 ## Table of contents
 
 A `:::toc` block wraps the list you write in a navigation landmark. Nothing is

@@ -183,6 +183,17 @@ for (const [name, render] of Object.entries(processors)) {
             assert.equal(count(html, /class="jaamd-code-tab-panel" data-active/g), 1)
         })
 
+        test('code tabs carry the key that syncs them, and no other attribute', async () => {
+            const tabs = '```bash npm\nx\n```\n:::\n'
+            const html = await render({}, `:::code-tabs{sync="pm" onclick="x"}\n${tabs}`)
+            assert.match(html, /<div class="jaamd-code-tabs" id="[^"]+" data-sync="pm">/)
+            assert.doesNotMatch(html, /onclick/)
+
+            for (const empty of ['', '{sync}', '{sync=" "}']) {
+                assert.doesNotMatch(await render({}, `:::code-tabs${empty}\n${tabs}`), /data-sync/)
+            }
+        })
+
         test('each tab names its panel and each panel its tab, and Tab stops on the open one alone', async () => {
             const page = new Window().document
             page.body.innerHTML = await render()

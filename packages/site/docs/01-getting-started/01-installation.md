@@ -9,7 +9,7 @@ Astro project you have, see [Manual installation](#manual-installation).
 
 ## Create a project
 
-:::code-tabs
+:::code-tabs{sync="pm"}
 
 ```bash npm
 npm create @jaamd@latest
@@ -72,7 +72,7 @@ following [Docs pages](02-pages.md), and posts to `blog/`, following
 Install the package in a project on Astro 7, from 7.3.1, with Node.js 22.23.4 or
 later:
 
-:::code-tabs
+:::code-tabs{sync="pm"}
 
 ```bash npm
 npm install @jaamd/site

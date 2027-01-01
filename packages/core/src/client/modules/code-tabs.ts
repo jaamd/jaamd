@@ -28,6 +28,39 @@ function select(group: Element, index: number, moveFocus: boolean): void {
     }
 }
 
+/** Opens the tab with the same label in every group with the same `data-sync`. */
+function selectInSynced(group: HTMLElement, label: string | null): void {
+    document.querySelectorAll<HTMLElement>(GROUP).forEach((other) => {
+        if (other === group || other.dataset.sync !== group.dataset.sync) {
+            return
+        }
+
+        const index = buttonsOf(other).findIndex((btn) => {
+            return btn.textContent === label
+        })
+        // A group without that tab stays as it is.
+        if (index !== -1) {
+            select(other, index, false)
+        }
+    })
+}
+
+/** What the reader asked for: the tab, and the same one in the synced groups. */
+function choose(group: HTMLElement, index: number, moveFocus: boolean): void {
+    select(group, index, moveFocus)
+    if (!group.dataset.sync) {
+        return
+    }
+
+    // A panel above can change height: the tab stays under the pointer.
+    const before = group.getBoundingClientRect().top
+    selectInSynced(group, buttonsOf(group)[index]?.textContent ?? null)
+    const moved = group.getBoundingClientRect().top - before
+    if (moved !== 0) {
+        window.scrollBy({ top: moved, behavior: 'instant' })
+    }
+}
+
 /** Marks the tablists emitted by the `:::code-tabs` plugin as live. */
 export function initCodeTabs(root: ParentNode): void {
     root.querySelectorAll<HTMLElement>(`.${CLASS.codeTabs}`).forEach((group) => {
@@ -40,9 +73,9 @@ export function initCodeTabs(root: ParentNode): void {
     })
 }
 
-function locate(target: Element): { group: Element; index: number; last: number } | null {
+function locate(target: Element): { group: HTMLElement; index: number; last: number } | null {
     const btn = target.closest<HTMLButtonElement>(BUTTON)
-    const group = btn?.closest(GROUP)
+    const group = btn?.closest<HTMLElement>(GROUP)
     if (!btn || !group) {
         return null
     }
@@ -54,7 +87,7 @@ function locate(target: Element): { group: Element; index: number; last: number 
 export function onTabClick(target: Element): void {
     const tab = locate(target)
     if (tab) {
-        select(tab.group, tab.index, false)
+        choose(tab.group, tab.index, false)
     }
 }
 
@@ -84,5 +117,5 @@ export function onTabKeydown(target: Element, e: KeyboardEvent): void {
     // Stop the host page treating these as page-level shortcuts.
     e.preventDefault()
     e.stopPropagation()
-    select(tab.group, next, true)
+    choose(tab.group, next, true)
 }

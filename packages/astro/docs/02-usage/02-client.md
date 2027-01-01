@@ -23,7 +23,7 @@ whose text only the page knows.
 | Copy buttons      | Adds a copy button to every `pre`. Without clipboard access it selects the code instead. The only clipboard write in the package.                         |
 | Image lightbox    | Wraps each image in a button that opens it in a modal `<dialog>`. Closes on <kbd>Esc</kbd>, the ✕ button or a click outside the image.                    |
 | Responsive tables | Wraps a `table` in a horizontally scrollable container where the build did not.                                                                           |
-| Code tabs         | Drives the `:::code-tabs` tablist.                                                                                                                        |
+| Code tabs         | Drives the `:::code-tabs` tablist, and the groups [synced](../01-getting-started/02-markdown.md#synced-tabs) with it.                                     |
 | Spoilers          | Reveals a spoiler on click or <kbd>Enter</kbd>/<kbd>Space</kbd>.                                                                                          |
 
 ## Keyboard

@@ -6,7 +6,7 @@ description: Install the @jaamd/astro integration and wrap your Markdown with it
 
 Let Astro add the integration and register it for you:
 
-:::code-tabs
+:::code-tabs{sync="pm"}
 
 ```bash npm
 npx astro add @jaamd/astro
@@ -28,7 +28,7 @@ bunx astro add @jaamd/astro
 
 Or install it and register it yourself:
 
-:::code-tabs
+:::code-tabs{sync="pm"}
 
 ```bash npm
 npm install @jaamd/astro

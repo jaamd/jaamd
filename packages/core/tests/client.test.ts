@@ -326,6 +326,52 @@ test('arrow keys, Home and End move between tabs, wrapping at the ends', () => {
     assert.deepEqual(selected(root), ['false', 'true'])
 })
 
+/** A `:::code-tabs` group as the plugins write it, in its own wrapper. */
+function mountTabs(labels: string[], sync?: string): HTMLElement {
+    const buttons = labels.map((label, i) => {
+        return `<button class="jaamd-code-tab-btn" data-tab-index="${i}" aria-selected="${i === 0}">${label}</button>`
+    })
+    const panels = labels.map((_, i) => {
+        return `<div class="jaamd-code-tab-panel" data-tab-index="${i}"></div>`
+    })
+    const key = sync ? ` data-sync="${sync}"` : ''
+    return mount(`<div class="jaamd-code-tabs"${key}>${buttons.join('')}${panels.join('')}</div>`)
+}
+
+test('a tab opens the one with its label in the groups with its key, by click or keyboard', () => {
+    const first = mountTabs(['npm', 'pnpm'], 'pm')
+    const reordered = mountTabs(['yarn', 'pnpm', 'npm'], 'pm')
+    const without = mountTabs(['yarn', 'bun'], 'pm')
+    const otherKey = mountTabs(['npm', 'pnpm'], 'os')
+    const noKey = mountTabs(['npm', 'pnpm'])
+    enhanced()
+
+    click(first.querySelectorAll('.jaamd-code-tab-btn')[1])
+    assert.deepEqual(selected(first), ['false', 'true'])
+    assert.deepEqual(selected(reordered), ['false', 'true', 'false'])
+    assert.ok(reordered.querySelectorAll('.jaamd-code-tab-panel')[1].hasAttribute('data-active'))
+    assert.deepEqual(selected(without), ['true', 'false'])
+    assert.deepEqual(selected(otherKey), ['true', 'false'])
+    assert.deepEqual(selected(noKey), ['true', 'false'])
+
+    press(reordered.querySelectorAll('.jaamd-code-tab-btn')[1], 'End')
+    assert.deepEqual(selected(first), ['true', 'false'])
+    assert.equal(
+        document.activeElement,
+        reordered.querySelectorAll('.jaamd-code-tab-btn')[2],
+        'the focus left the group',
+    )
+})
+
+test('groups with no key stay apart', () => {
+    const first = mountTabs(['npm', 'pnpm'])
+    const second = mountTabs(['npm', 'pnpm'])
+    enhanced()
+
+    click(first.querySelectorAll('.jaamd-code-tab-btn')[1])
+    assert.deepEqual(selected(second), ['true', 'false'])
+})
+
 /** Replaces the clipboard for one test; `undefined` leaves none. */
 function withClipboard(writeText: ((text: string) => Promise<void>) | undefined) {
     const descriptor = Object.getOwnPropertyDescriptor(globalThis.navigator, 'clipboard')
