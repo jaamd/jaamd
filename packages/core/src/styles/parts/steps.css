@@ -1,0 +1,60 @@
+.jaamd-content {
+    & .jaamd-steps {
+        /* A circle as tall as the line it sits beside. */
+        --_step-size: calc(var(--jaamd-font-size) * var(--jaamd-line-height));
+        list-style: none;
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
+        padding-left: 0;
+
+        & > li {
+            position: relative;
+            margin-top: 0;
+            margin-bottom: 0;
+            padding-bottom: 1.5rem;
+            padding-inline-start: calc(var(--_step-size) + 1rem);
+
+            &:last-child {
+                padding-bottom: 0;
+            }
+
+            /* The list's own counter: a list that starts from 3 does here too. */
+            &::before {
+                content: counter(list-item);
+                position: absolute;
+                top: 0;
+                inset-inline-start: 0;
+                display: grid;
+                place-items: center;
+                box-sizing: border-box;
+                width: var(--_step-size);
+                height: var(--_step-size);
+                border: 1px solid var(--jaamd-steps-border);
+                border-radius: 50%;
+                background-color: var(--jaamd-steps-bg);
+                color: var(--jaamd-steps-fg);
+                font-size: calc(var(--jaamd-font-size) * 0.78);
+                font-weight: 600;
+                line-height: 1;
+            }
+
+            /* The line down to the next step. */
+            &:not(:last-child)::after {
+                content: '';
+                position: absolute;
+                top: calc(var(--_step-size) + 0.375rem);
+                bottom: 0.375rem;
+                inset-inline-start: calc(var(--_step-size) / 2);
+                border-inline-start: 1px solid var(--jaamd-steps-line);
+            }
+
+            & > :first-child {
+                margin-top: 0;
+            }
+
+            & > :last-child {
+                margin-bottom: 0;
+            }
+        }
+    }
+}

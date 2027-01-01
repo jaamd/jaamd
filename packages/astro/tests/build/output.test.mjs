@@ -21,7 +21,14 @@ const headings = [...article.matchAll(/<h[1-6]([^>]*)>([\s\S]*?)<\/h[1-6]>/g)].m
 })
 
 test('every block of the Markdown is rendered', () => {
-    const blocks = ['markdown-alert', 'jaamd-code-tabs', 'jaamd-toc', 'jaamd-spoiler', 'jaamd-table-wrapper']
+    const blocks = [
+        'markdown-alert',
+        'jaamd-code-tabs',
+        'jaamd-toc',
+        'jaamd-spoiler',
+        'jaamd-steps',
+        'jaamd-table-wrapper',
+    ]
 
     for (const name of blocks) {
         assert.match(article, new RegExp(`<\\w+ class="${name}[" ]`), `${name}: its plugin did not run`)

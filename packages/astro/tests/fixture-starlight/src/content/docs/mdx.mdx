@@ -43,3 +43,15 @@ pnpm add @jaamd/astro
 :::
 
 The butler :spoiler[did it].
+
+:::steps
+
+1. Install the package:
+
+    ```bash
+    npm install @jaamd/astro
+    ```
+
+2. Add the plugin.
+
+:::

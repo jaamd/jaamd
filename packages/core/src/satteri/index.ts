@@ -19,6 +19,7 @@ import {
     headingLinkElement,
     isClaimed,
     spoilerData,
+    stepsBlocks,
     tocBlock,
 } from '../render.ts'
 
@@ -109,6 +110,20 @@ export function satteriAside(): MdastPluginDefinition {
     }
 }
 
+/** `:::steps` container: its numbered list, drawn as a sequence. Runs after the
+ *  project's plugins, which can claim the name for themselves. */
+export function satteriSteps(): MdastPluginDefinition {
+    return {
+        name: 'jaamd-steps',
+        containerDirective(node, ctx) {
+            const blocks = stepsBlocks(node)
+            if (blocks) {
+                ctx.replaceNode(node, blocks)
+            }
+        },
+    }
+}
+
 function keepAsDiv(node: Directive, ctx: MdastVisitorContext): void {
     if (isClaimed(node)) {
         return
@@ -186,7 +201,7 @@ export interface SatteriOptions extends CommonOptions {
     /** The plugin that gives headings their ids, placed before the links that
      *  read them. Without one, only headings that already have an id get a link. */
     headingIds?: HastPluginEntry | undefined
-    /** The project's own mdast plugins, placed between the blocks and the asides. */
+    /** The project's own mdast plugins, placed ahead of the asides and the steps. */
     mdastPlugins?: MdastPluginList | undefined
     /** Render the directives no plugin claims. Off where another tool does.
      *  @default true */
@@ -212,6 +227,7 @@ export function satteriPlugins(options: SatteriOptions = {}): {
             ...(on.spoilers ? [satteriSpoiler()] : []),
             ...((options.mdastPlugins ?? []) as MdastPluginEntry[]),
             ...(on.asides ? [satteriAside()] : []),
+            ...(on.steps ? [satteriSteps()] : []),
             ...(on.directives && options.directiveFallback !== false ? [satteriDirectiveFallback()] : []),
         ],
         hastPlugins: [

@@ -4,7 +4,7 @@ import type { AstroIntegration } from 'astro'
 import { own, pageScript, setupPlugins } from './setup.ts'
 
 /** What JAAMD adds to Starlight. */
-type StarlightFeature = 'alerts' | 'codeTabs' | 'toc' | 'spoilers' | 'lightbox'
+type StarlightFeature = 'alerts' | 'codeTabs' | 'toc' | 'spoilers' | 'steps' | 'lightbox'
 
 export interface JaamdStarlightOptions extends CommonOptions {
     /** Features to turn off. All on by default. */

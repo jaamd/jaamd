@@ -10,7 +10,8 @@ yours; JAAMD only changes how Markdown looks and behaves.
 
 - **In the Markdown you write:** [alerts](./01-getting-started/02-markdown.md#alerts),
   [asides](./01-getting-started/02-markdown.md#asides),
-  [code tabs](./01-getting-started/02-markdown.md#code-tabs), a
+  [code tabs](./01-getting-started/02-markdown.md#code-tabs),
+  [steps](./01-getting-started/02-markdown.md#steps), a
   [table of contents](./01-getting-started/02-markdown.md#table-of-contents) and
   [spoilers](./01-getting-started/02-markdown.md#spoilers).
 - **In the built HTML:** heading anchors and scrollable tables.

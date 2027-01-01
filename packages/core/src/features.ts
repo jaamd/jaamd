@@ -4,6 +4,7 @@ import type { Labels } from './markup.ts'
 const FEATURES = [
     'alerts',
     'asides',
+    'steps',
     'codeTabs',
     'toc',
     'spoilers',
@@ -30,7 +31,8 @@ export interface CommonOptions {
 type ResolvedFeatures = Record<Feature, boolean>
 
 /** Every feature, with `directives` forced on while a block written in it is.
- *  Unset, `asides` follow `directives`: a project that turns the syntax off says nothing of them. */
+ *  Unset, `asides` and `steps` follow `directives`: a project that turns the
+ *  syntax off says nothing of them. */
 export function resolveFeatures(features: Features = {}): ResolvedFeatures {
     const resolved = Object.fromEntries(
         FEATURES.map((name) => {
@@ -38,7 +40,9 @@ export function resolveFeatures(features: Features = {}): ResolvedFeatures {
         }),
     ) as ResolvedFeatures
     const asides = features.asides ?? resolved.directives
-    const { directives, codeTabs, toc, spoilers } = resolved
+    const steps = features.steps ?? resolved.directives
+    const { codeTabs, toc, spoilers } = resolved
+    const directives = resolved.directives || asides || steps || codeTabs || toc || spoilers
 
-    return { ...resolved, asides, directives: directives || asides || codeTabs || toc || spoilers }
+    return { ...resolved, asides, steps, directives }
 }

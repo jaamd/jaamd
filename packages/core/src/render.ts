@@ -2,7 +2,7 @@
  *  so that what an author types stays text in every renderer. */
 
 import type { Element, ElementContent } from 'hast'
-import type { Blockquote, Code, Data, Emphasis, Paragraph, RootContent, Text } from 'mdast'
+import type { Blockquote, Code, Data, Emphasis, List, Paragraph, RootContent, Text } from 'mdast'
 import { CLASS, HEADING_LINK_ICON, ID, labelled } from './markup.ts'
 
 /** mdast `data` that renders the node as another hast element. */
@@ -104,6 +104,22 @@ export function asideBlock(directive: Pick<ContainerDirective, 'name' | 'childre
 /** In a span of its own: the title is a flex row, where code or emphasis would each become a column. */
 function asideTitle(label: Paragraph): Emphasis {
     return { type: 'emphasis', data: asHast({}, 'span'), children: label.children }
+}
+
+/** What a `:::steps` holds, with its numbered lists marked as steps. Null without
+ *  one, or for a directive that another plugin claimed. */
+export function stepsBlocks(directive: Pick<ContainerDirective, 'name' | 'children' | 'data'>): Block[] | null {
+    const isOrdered = (child: Block): child is List => {
+        return child.type === 'list' && child.ordered === true
+    }
+    if (directive.name !== 'steps' || isClaimed(directive) || !directive.children.some(isOrdered)) {
+        return null
+    }
+
+    return directive.children.map((child) => {
+        // With `list-style: none`, Safari stops announcing a list that has no role.
+        return isOrdered(child) ? { ...child, data: asHast({ className: [CLASS.steps], role: 'list' }) } : child
+    })
 }
 
 /** Whether a plugin has already said how a directive renders. */

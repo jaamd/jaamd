@@ -10,6 +10,7 @@ import { remarkCodeTabs } from './code-tabs.ts'
 import { remarkDirectiveFallback } from './directive-fallback.ts'
 import { rehypeHeadingLinks, rehypeLightbox, rehypeTableWrapper } from './rehype.ts'
 import { remarkSpoiler } from './spoiler.ts'
+import { remarkSteps } from './steps.ts'
 import { remarkToc } from './toc.ts'
 
 export interface UnifiedOptions extends CommonOptions {
@@ -19,7 +20,7 @@ export interface UnifiedOptions extends CommonOptions {
     /** Wrap images in the lightbox's buttons, for a page whose client script
      *  runs with `wrap: false`. Off by default: the script wraps them. */
     wrapImages?: boolean | undefined
-    /** The project's own remark plugins, placed between the blocks and the asides. */
+    /** The project's own remark plugins, placed ahead of the asides and the steps. */
     remarkPlugins?: PluggableList | undefined
     /** Render the directives no plugin claims. Off where another tool does.
      *  @default true */
@@ -44,6 +45,7 @@ export function unifiedPlugins(options: UnifiedOptions = {}): {
             ...(on.spoilers ? [remarkSpoiler] : []),
             ...(options.remarkPlugins ?? []),
             ...(on.asides ? [remarkAside] : []),
+            ...(on.steps ? [remarkSteps] : []),
             ...(on.directives && options.directiveFallback !== false ? [remarkDirectiveFallback] : []),
         ],
         rehypePlugins: [
@@ -68,6 +70,7 @@ export {
     remarkDirective,
     remarkDirectiveFallback,
     remarkSpoiler,
+    remarkSteps,
     remarkToc,
     rehypeHeadingLinks,
     rehypeLightbox,

@@ -15,6 +15,7 @@ client script.
 | -------------- | ---------------------------------------------- | ------------- |
 | `alerts`       | `> [!NOTE]` blockquotes                        | build         |
 | `asides`       | `:::note`, `:::tip`, `:::caution`, `:::danger` | build         |
+| `steps`        | `:::steps` blocks                              | build         |
 | `codeTabs`     | `:::code-tabs` blocks                          | build, client |
 | `toc`          | `:::toc` blocks                                | build, client |
 | `spoilers`     | `:spoiler[…]` and `:::spoiler`                 | build, client |
@@ -39,7 +40,8 @@ To leave out a single image instead, see
 
 A directive no plugin claims keeps its content: `10:30` and `Error:Fatal` read
 as written. To leave the `:::` syntax out entirely, turn off the three features
-below as well. `asides` follow `directives`, unless you set them:
+below as well. `asides` and `steps` follow `directives`, unless you
+set them:
 
 ```ts
 jaamd({ features: { directives: false, codeTabs: false, toc: false, spoilers: false } })
@@ -47,5 +49,5 @@ jaamd({ features: { directives: false, codeTabs: false, toc: false, spoilers: fa
 
 ## Limits
 
-`directives` stays on while `codeTabs`, `toc` or `spoilers` is, or `asides` set to
-`true`.
+`directives` stays on while `codeTabs`, `toc` or `spoilers` is, or while `asides`
+or `steps` is set to `true`.

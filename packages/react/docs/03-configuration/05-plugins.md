@@ -5,8 +5,9 @@ description: Add remark and rehype plugins of your own to JAAMD's.
 # `remarkPlugins` and `rehypePlugins`
 
 [unified](https://unifiedjs.com) plugins of your own. Yours for remark run after
-JAAMD's, all but the [asides](../../../astro/docs/01-getting-started/02-markdown.md#asides),
-so a `:::note` of your own comes first. Yours for rehype run before them.
+JAAMD's, all but the [asides](../../../astro/docs/01-getting-started/02-markdown.md#asides)
+and the [steps](../../../astro/docs/01-getting-started/02-markdown.md#steps), so a
+`:::note` of your own comes first. Yours for rehype run before them.
 
 | Type    | Default |
 | ------- | ------- |

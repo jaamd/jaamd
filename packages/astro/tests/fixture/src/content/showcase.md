@@ -13,6 +13,7 @@ you see below is the integration's own output.
 - [Image lightbox](#image-lightbox)
 - [Details](#details)
 - [Spoilers](#spoilers)
+- [Steps](#steps)
 - [Tables](#tables)
 - [Typography scale](#typography-scale)
     - [Third level](#third-level)
@@ -205,6 +206,26 @@ Click the blurred text, or focus it with <kbd>Tab</kbd> and press
 
 ---
 
+## Steps
+
+::::steps
+1. Install the package:
+
+    ```bash
+    npx astro add @jaamd/astro
+    ```
+
+2. Wrap your content in `<MarkdownContent>`.
+
+    :::tip[One wrapper is enough]
+    Put it in the layout of your pages.
+    :::
+
+3. Start the server.
+::::
+
+---
+
 ## Tables
 
 Wrapped in a scroll container, so a wide table never pushes the page sideways.
@@ -220,6 +241,7 @@ Wrapped in a scroll container, so a wide table never pushes the page sideways.
 | Image lightbox    | any `img`        | Backdrop + Esc to close  |
 | Details           | `<details>`      | Animated in CSS          |
 | Spoilers          | `:spoiler[text]` | Click or Enter to reveal |
+| Steps             | `:::steps`       | Numbered by the list     |
 
 ---
 

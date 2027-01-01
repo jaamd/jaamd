@@ -12,6 +12,7 @@ export const CLASS = {
     codeTabButton: 'jaamd-code-tab-btn',
     codeTabPanel: 'jaamd-code-tab-panel',
     spoiler: 'jaamd-spoiler',
+    steps: 'jaamd-steps',
     copyButton: 'jaamd-copy-btn',
     copyIcon: 'jaamd-copy-icon',
     copiedIcon: 'jaamd-copied-icon',

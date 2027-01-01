@@ -28,7 +28,7 @@
 
 .sl-markdown-content {
     /* Starlight's own spacing between blocks. */
-    & :is(.jaamd-code-tabs, .markdown-alert, .jaamd-toc, div.jaamd-spoiler) {
+    & :is(.jaamd-code-tabs, .markdown-alert, .jaamd-toc, .jaamd-steps, div.jaamd-spoiler) {
         margin-block: revert-layer;
     }
 
@@ -39,6 +39,11 @@
 
     & .jaamd-code-tab-btn {
         font-size: var(--sl-text-xs);
+    }
+
+    /* The circle of a step is as tall as its first line. */
+    & .jaamd-steps {
+        --jaamd-line-height: var(--sl-line-height);
     }
 
     & .markdown-alert {

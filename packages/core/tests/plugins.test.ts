@@ -174,6 +174,28 @@ for (const [name, render] of Object.entries(processors)) {
             assert.match(html, /<span class="jaamd-spoiler">butler<\/span>/)
         })
 
+        test('steps, numbered from where the list starts, with blocks in them', async () => {
+            const html = await render({}, '::::steps\n3. One\n\n   :::note\n   Inner.\n   :::\n\n4. Two\n::::\n')
+            const page = new Window().document
+            page.body.innerHTML = html
+
+            const list = page.querySelector('body > ol.jaamd-steps')
+            assert.ok(list, html)
+            assert.equal(list.getAttribute('role'), 'list')
+            assert.equal(list.getAttribute('start'), '3')
+            assert.equal(list.children.length, 2)
+            assert.ok(list.querySelector('li:first-child > .markdown-alert-note'))
+        })
+
+        test('steps keep what is around the list, and need a numbered one', async () => {
+            const around = await render({}, ':::steps\nBefore.\n\n1. One\n\nAfter.\n:::\n')
+            assert.match(around, /<p>Before\.<\/p>\s*<ol class="jaamd-steps"[\s\S]*<\/ol>\s*<p>After\.<\/p>/)
+
+            const bullets = await render({}, ':::steps\n- One\n:::\n')
+            assert.doesNotMatch(bullets, /jaamd-steps/)
+            assert.match(bullets, /<div>\s*<ul>/)
+        })
+
         test('code tabs', async () => {
             const html = await render()
             assert.match(html, /<div class="jaamd-code-tabs" id="jaamd-tabs-[a-z0-9]+"/)
@@ -359,10 +381,17 @@ for (const [name, render] of Object.entries(processors)) {
             assert.match(html, /<div><p>Plain\.<\/p><\/div>/)
         })
 
-        test('asides follow `directives`, unless they are turned on by name', async () => {
+        test('asides and steps follow `directives`, unless they are turned on by name', async () => {
             const off = { directives: false, codeTabs: false, toc: false, spoilers: false }
-            const html = await render({ features: { ...off, asides: true } }, ':::note\nBody.\n:::\n')
-            assert.match(html, /markdown-alert-note/)
+            const source = ':::note\nBody.\n:::\n\n:::steps\n1. One\n:::\n'
+
+            const asides = await render({ features: { ...off, asides: true } }, source)
+            assert.match(asides, /markdown-alert-note/)
+            assert.doesNotMatch(asides, /jaamd-steps/)
+
+            const steps = await render({ features: { ...off, steps: true } }, source)
+            assert.match(steps, /jaamd-steps/)
+            assert.doesNotMatch(steps, /markdown-alert/)
         })
 
         test('a block keeps the directive syntax on, whatever `directives` says', async () => {
@@ -393,8 +422,8 @@ test('both processors give two code-tabs groups the same two ids', async () => {
     assert.deepEqual(ids(a), ids(b))
 })
 
-test("a project's own `:::note` comes before the aside", async () => {
-    const source = ':::note\nMine.\n:::\n'
+test("a project's own `:::note` and `:::steps` come before JAAMD's", async () => {
+    const source = ':::note\nMine.\n:::\n\n:::steps\n1. Mine.\n:::\n'
     const claimed = { hName: 'section' }
 
     const remarkNote: Plugin<[], MdastRoot> = () => {
@@ -411,7 +440,9 @@ test("a project's own `:::note` comes before the aside", async () => {
         .use(remarkRehype)
         .use(rehypeStringify)
         .process(source)
-    assert.equal(String(viaUnified), '<section><p>Mine.</p></section>')
+    const sections =
+        /^<section><p>Mine\.<\/p><\/section>\s*<section>\s*<ol>\s*<li>Mine\.<\/li>\s*<\/ol>\s*<\/section>\s*$/
+    assert.match(String(viaUnified), sections)
 
     const satteriNote: MdastPluginDefinition = {
         name: 'project-note',
@@ -420,7 +451,7 @@ test("a project's own `:::note` comes before the aside", async () => {
         },
     }
     const viaSatteri = await markdownToHtml(source, satteriPlugins({ mdastPlugins: [satteriNote] }))
-    assert.match(viaSatteri.html, /^<section><p>Mine\.<\/p><\/section>\s*$/)
+    assert.match(viaSatteri.html, sections)
 })
 
 test('a code tab label stops where the annotations start', () => {

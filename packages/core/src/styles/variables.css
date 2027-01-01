@@ -146,6 +146,13 @@
         --jaamd-details-bg: var(--jaamd-surface-1);
         --jaamd-details-border: var(--jaamd-border);
 
+        /* ── Steps (.jaamd-steps) ───────────────────────────────── */
+
+        --jaamd-steps-bg: var(--jaamd-surface-1);
+        --jaamd-steps-border: var(--jaamd-border-strong);
+        --jaamd-steps-fg: var(--jaamd-color-fg-bright);
+        --jaamd-steps-line: var(--jaamd-border);
+
         /* ── Spoiler ────────────────────────────────────────────── */
 
         /** Hidden spoiler text+background color (same value hides text) */

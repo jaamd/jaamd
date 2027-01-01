@@ -1,6 +1,6 @@
 ---
 description: The blocks JAAMD adds to CommonMark and GitHub Flavored Markdown, each with its result.
-keywords: [alerts, asides, code tabs, toc, spoilers, directives]
+keywords: [alerts, asides, code tabs, steps, toc, spoilers, directives]
 ---
 
 # Markdown syntax
@@ -125,6 +125,43 @@ pnpm install
 
 :::
 ````
+
+## Steps
+
+A `:::steps` block draws a numbered list as a sequence. Each step can hold code,
+images and the other blocks.
+
+````markdown
+:::steps
+
+1. Install the package:
+
+    ```bash
+    npm install
+    ```
+
+2. Start the server.
+
+:::
+````
+
+:::steps
+
+1. Install the package:
+
+    ```bash
+    npm install
+    ```
+
+2. Start the server.
+
+:::
+
+The numbers are those of the list, so one that starts from `3.` does here too. A
+block without a numbered list stays as it is.
+
+With a `:::` block inside a step, write the outer one with four colons, `::::steps`
+and `::::`: some parsers would otherwise end it where the inner one ends.
 
 ## Table of contents
 

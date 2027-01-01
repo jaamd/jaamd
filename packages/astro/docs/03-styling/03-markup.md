@@ -32,6 +32,7 @@ it unless [`selector`](../04-configuration/03-selector.md) names another.
 | Tab               | `button.jaamd-code-tab-btn[role=tab]`, in the list               | `aria-selected`, roving `tabindex`, `data-tab-index`, `aria-controls` |
 | Tab panel         | `div.jaamd-code-tab-panel[role=tabpanel]` around the `pre`       | `data-active` on the open one, `data-tab-index`, `aria-labelledby`    |
 | Table of contents | `nav.jaamd-toc`: an optional `p.jaamd-toc-title`, then your list | `aria-label`                                                          |
+| Steps             | `ol.jaamd-steps`, the numbered list of a `:::steps`              | `role="list"`                                                         |
 | Inline spoiler    | `span.jaamd-spoiler`, from `:spoiler[…]`                         | —                                                                     |
 | Block spoiler     | `div.jaamd-spoiler`, from `:::spoiler`                           | —                                                                     |
 

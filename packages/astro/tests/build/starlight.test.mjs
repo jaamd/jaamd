@@ -23,6 +23,7 @@ for (const [name, page] of [
             assert.equal(countOf(html, /class="jaamd-code-tab-panel"/g), 2)
             assert.match(html, /<nav class="jaamd-toc" aria-label="On this page">/)
             assert.match(html, /<span class="jaamd-spoiler">did it<\/span>/)
+            assert.match(html, /<ol class="jaamd-steps" role="list">/)
         })
 
         test('keeps the asides, and the directives nobody claims as they are written', () => {
@@ -32,7 +33,7 @@ for (const [name, page] of [
 
         test('leaves anchors, tables and code blocks to Starlight', () => {
             assert.equal(countOf(html, /class="sl-anchor-link"/g), 2)
-            assert.equal(countOf(html, /<div class="expressive-code"/g), 3)
+            assert.equal(countOf(html, /<div class="expressive-code"/g), 4)
             assert.doesNotMatch(html, /jaamd-heading-link|jaamd-table-wrapper/)
         })
     })

@@ -73,6 +73,7 @@ test('Sätteri: blocks ahead of the user, the directive fallback last, the hast 
         'jaamd-spoiler',
         'user',
         'jaamd-aside',
+        'jaamd-steps',
         'jaamd-directive-fallback',
     ])
     assert.deepEqual(names(processor.options.hastPlugins), [
@@ -97,6 +98,7 @@ test('unified: remark ahead of the user, the directive fallback last, Astro ids 
         'remarkSpoiler',
         'user',
         'remarkAside',
+        'remarkSteps',
         'remarkDirectiveFallback',
     ])
     assert.deepEqual(names(processor.options.rehypePlugins), [
@@ -113,8 +115,8 @@ test('the directive fallback can be left to another tool, on either processor', 
     register(onSatteri, { directiveFallback: false })
     register(onUnified, { directiveFallback: false })
 
-    assert.equal(names(onSatteri.options.mdastPlugins).at(-1), 'jaamd-aside')
-    assert.equal(names(onUnified.options.remarkPlugins).at(-1), 'remarkAside')
+    assert.equal(names(onSatteri.options.mdastPlugins).at(-1), 'jaamd-steps')
+    assert.equal(names(onUnified.options.remarkPlugins).at(-1), 'remarkSteps')
     // The blocks still need the syntax.
     assert.equal(onSatteri.options.features.directive, true)
 })
