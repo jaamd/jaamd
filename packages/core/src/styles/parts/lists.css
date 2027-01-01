@@ -21,6 +21,26 @@
         line-height: var(--jaamd-line-height);
     }
 
+    & dl {
+        margin-top: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    & dt {
+        color: var(--jaamd-color-fg-bright);
+        font-weight: 600;
+    }
+
+    /* Not between two terms: they share a description. */
+    & dd + dt {
+        margin-top: 1rem;
+    }
+
+    & dd {
+        margin: 0.25rem 0 0;
+        padding-left: 1.5rem;
+    }
+
     /* The checkbox takes the bullet's place; a numbered item keeps its number. */
     & ul > .task-list-item {
         list-style-type: none;

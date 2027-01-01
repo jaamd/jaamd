@@ -31,6 +31,32 @@
         box-decoration-break: clone;
     }
 
+    & kbd {
+        display: inline-block;
+        min-width: 1.6em;
+        padding: 0.1em 0.4em;
+        border: 1px solid var(--jaamd-kbd-border);
+        /* The thicker edge of a key seen from above. */
+        border-bottom-width: 2px;
+        border-radius: 0.25rem;
+        background-color: var(--jaamd-kbd-bg);
+        color: var(--jaamd-kbd-fg);
+        font-size: 0.78em;
+        font-family: var(--jaamd-font-mono);
+        line-height: 1.4;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    & mark {
+        padding: 0.05em 0.2em;
+        border-radius: 0.2em;
+        background-color: var(--jaamd-mark-bg);
+        color: var(--jaamd-mark-fg);
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+    }
+
     & strong {
         color: var(--jaamd-color-fg-bright);
         font-weight: 600;

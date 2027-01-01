@@ -159,6 +159,17 @@ CSS alone.
     Shorter wavelengths scatter more.
 </details>
 
+## Keys, highlights and definitions
+
+`<kbd>`, `<mark>` and `<dl>` have no Markdown syntax of their own. Written in
+HTML, they are styled too:
+
+```html
+Press <kbd>Ctrl</kbd> + <kbd>C</kbd> to copy the <mark>highlighted</mark> text.
+```
+
+Press <kbd>Ctrl</kbd> + <kbd>C</kbd> to copy the <mark>highlighted</mark> text.
+
 ## Without writing anything
 
 Some enhancements need no syntax. Every heading gets an anchor link, every code

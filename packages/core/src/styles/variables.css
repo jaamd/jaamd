@@ -83,6 +83,17 @@
         --jaamd-code-border: var(--jaamd-surface-4);
         --jaamd-code-fg: var(--jaamd-color-fg-bright);
 
+        /* ── Keyboard keys (<kbd>) ──────────────────────────────── */
+
+        --jaamd-kbd-bg: var(--jaamd-surface-1);
+        --jaamd-kbd-border: var(--jaamd-border-strong);
+        --jaamd-kbd-fg: var(--jaamd-color-fg-bright);
+
+        /* ── Highlighted text (<mark>) ──────────────────────────── */
+
+        --jaamd-mark-bg: color-mix(in oklab, #facc15 45%, transparent);
+        --jaamd-mark-fg: var(--jaamd-color-fg-bright);
+
         /* ── Fenced code blocks (<pre>) ─────────────────────────── */
 
         --jaamd-pre-bg: var(--jaamd-surface-1);
@@ -181,6 +192,7 @@
 
         --jaamd-table-border: var(--jaamd-border);
         --jaamd-copy-btn-hover-border: var(--jaamd-border-strong);
+        --jaamd-mark-bg: color-mix(in oklab, #facc15 30%, transparent);
 
         --jaamd-alert-note-color: #58a6ff;
         --jaamd-alert-tip-color: #3fb950;
