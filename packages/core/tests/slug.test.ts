@@ -26,6 +26,9 @@ const cases = [
     // No trimming at either end.
     '  padded  ',
     'trailing dash -',
+    // Only the ASCII space becomes a dash: no-break and ideographic spaces go.
+    'Section\u00a02',
+    '第\u3000章',
 ]
 
 for (const text of cases) {

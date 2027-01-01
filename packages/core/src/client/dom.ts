@@ -3,12 +3,13 @@
  * Reimplemented, not imported: the package would nearly double the client.
  *
  * `-` and `_` survive, only the literal space becomes a dash ("a / b" → "a--b"),
- * nothing is trimmed. Property escapes, not `\w`, which drops CJK and Cyrillic.
+ * other separators (`&nbsp;`) are dropped, nothing is trimmed. Property escapes,
+ * not `\w`, which drops CJK and Cyrillic.
  */
 export function slugify(text: string): string {
     return text
         .toLowerCase()
-        .replace(/(?![-_])[\p{P}\p{S}\p{C}]/gu, '')
+        .replace(/(?![-_ ])[\p{P}\p{S}\p{C}\p{Z}]/gu, '')
         .replace(/ /g, '-')
 }
 
